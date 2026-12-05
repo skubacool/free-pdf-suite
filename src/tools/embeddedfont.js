@@ -187,9 +187,35 @@ export async function loadEmbeddedFonts(bytes) {
       if (kind === 'cid') {
         toUniMap.forEach((cps, code) => {
           if (cps.length !== 1) return; // ligatures are not rebuilt
+          // Microsoft Print to PDF: a glyph number written as the character (see textlayer fixMsThai)
+          if (cps[0] === code && code >= 0xC3 && code <= 0xCF) cps = [0x0E42 + code - 0xC3];
+          else if (cps[0] === code && code >= 0x158 && code <= 0x161) cps = [0x30 + code - 0x158];
+          if (cps[0] === 0) return; // no character given: identified below
           codeToUni.set(code, cps);
           (uni2codes.get(cps[0]) || uni2codes.set(cps[0], []).get(cps[0])).push(code);
         });
+        // Canva and others give the raised / lowered copies of Thai marks no character at all.
+        // A moved copy has the same outline, so match it against the marks this font does name;
+        // a glyph we cannot prove stays unnamed (a wrong tone mark would be worse than none).
+        const hasThai = [...uni2codes.keys()].some((u) => u >= 0x0E01 && u <= 0x0E5B);
+        const shape = (gid) => {
+          try {
+            const g = fk.getGlyph(gid); const b = g.bbox; const cmds = g.path.commands;
+            if (!cmds.length) return null;
+            return cmds.map((c) => c.command + c.args.map((v, i) => Math.round((v - (i % 2 ? b.minY : b.minX)) / 4)).join(',')).join(' ');
+          } catch (_) { return null; }
+        };
+        if (hasThai) {
+          const known = new Map();
+          uni2codes.forEach((codes, u) => { if ((u >= 0x0E31 && u <= 0x0E3A) || (u >= 0x0E47 && u <= 0x0E4E)) codes.forEach((c) => { const sh = shape(c); if (sh && !known.has(sh)) known.set(sh, u); }); });
+          toUniMap.forEach((cps, code) => {
+            if (cps.length !== 1 || cps[0] !== 0 || (widths.has(code) && widths.get(code) !== 0)) return;
+            let u = known.get(shape(code));
+            if (!u) return;
+            codeToUni.set(code, [u]);
+            (uni2codes.get(u) || uni2codes.set(u, []).get(u)).push(code);
+          });
+        }
       } else {
         // WinAnsi: code -> unicode, kept only where the embedded glyph has an outline
         for (let code = 32; code < 256; code++) {

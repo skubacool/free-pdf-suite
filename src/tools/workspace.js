@@ -35,6 +35,7 @@ export function initWorkspace() {
         { key: 'rmwatermark', icon: '🧼', name: 'Remove watermark' },
         { key: 'erase',       icon: '🧽', name: 'Smart erase' },
         { key: 'edittext',    icon: '✏️', name: 'Edit text' },
+        { key: 'editimages',  icon: '🖼️', name: 'Edit images' },
         { key: 'annotate',    icon: '🖍️', name: 'Annotate' },
         { key: 'formcreate',  icon: '📋', name: 'Create form' },
         { key: 'ocr',         icon: '🔎', name: 'Make searchable' },

@@ -12,7 +12,17 @@ const THAI = /[฀-๿]/;
 // Some Thai fonts (Microsoft/Linux style) return stacked tone marks and vowels
 // as private-use alternates; map them back to the standard Thai characters.
 const PUA = { '\uF700': '\u0E10', '\uF701': '\u0E34', '\uF702': '\u0E35', '\uF703': '\u0E36', '\uF704': '\u0E37', '\uF705': '\u0E48', '\uF706': '\u0E49', '\uF707': '\u0E4A', '\uF708': '\u0E4B', '\uF709': '\u0E4C', '\uF70A': '\u0E48', '\uF70B': '\u0E49', '\uF70C': '\u0E4A', '\uF70D': '\u0E4B', '\uF70E': '\u0E4C', '\uF70F': '\u0E0D', '\uF710': '\u0E31', '\uF711': '\u0E4D', '\uF712': '\u0E47', '\uF713': '\u0E48', '\uF714': '\u0E49', '\uF715': '\u0E4A', '\uF716': '\u0E4B', '\uF717': '\u0E4C', '\uF718': '\u0E38', '\uF719': '\u0E39', '\uF71A': '\u0E3A' };
-const fixPua = (s) => s.replace(/[\uF700-\uF71A]/g, (c) => PUA[c] || c);
+const fixPua0 = (s) => s.replace(/[\uF700-\uF71A]/g, (c) => PUA[c] || c);
+// Microsoft "Print to PDF" labels some Thai glyphs with the glyph number instead of the
+// character: tone marks come out as \u00C3..\u00CF (glyph 195.. = U+0E42..) after a Thai letter, and
+// digits as \u0158..\u0161 (glyph 344.. = 0..9). Put the real characters back (same length, so
+// character positions stay valid).
+export const fixMsThai = (s) => {
+  let out = s.replace(/([\u0E01-\u0E4E])([\u00C3-\u00CF]+)/g, (m, a, b) => a + [...b].map((c) => String.fromCharCode(0x0E42 + c.charCodeAt(0) - 0xC3)).join(''));
+  out = out.replace(/(^|[^A-Za-z\u00C0-\u017F])([\u0158-\u0161]+)(?=$|[^A-Za-z\u00C0-\u017F])/g, (m, a, d) => a + [...d].map((c) => String(c.charCodeAt(0) - 0x158)).join(''));
+  return out;
+};
+const fixPua = (s) => fixMsThai(fixPua0(s));
 export const damagedCount = (s) => (String(s).match(/[\u0000\uFFFD\uE000-\uF8FF]/g) || []).length;
 
 // ---- read lines off a pdf.js page --------------------------------------
@@ -65,6 +75,7 @@ export async function extractLines(page, { measure = false, split = false } = {}
       });
     });
   }
+  kept.forEach((l) => { if (typeof l.str === 'string') l.str = fixMsThai(l.str); }); // marks split into their own pdf.js item
   return { width: vp.width, height: vp.height, lines: kept };
 }
 

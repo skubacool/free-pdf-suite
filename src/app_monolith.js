@@ -619,7 +619,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   //    <body data-default-tool="..."> and ship without #home-view. They never
   //    write to the URL, so each route remains a clean, individually indexable
   //    document with its own immutable <head> metadata.
-  const TOOLS = ['rmwatermark', 'merge', 'split', 'rotate', 'compress', 'unlock', 'protect', 'sign', 'seal', 'type', 'pagenum', 'watermark', 'word2pdf', 'pdf2word', 'img2pdf', 'pdf2jpg', 'pdf2png', 'grayscale', 'redact', 'extractimg', 'addpage', 'pdf2ppt', 'pdf2excel', 'excel2pdf', 'delete', 'organize', 'crop', 'nup', 'ocr', 'targetsize', 'pdf2text', 'pdf2md', 'pdf2html', 'text2pdf', 'wordcount', 'metaview', 'metaedit', 'metaremove', 'flatten', 'unannotate', 'reverse', 'duplicate', 'interleave', 'zippdf', 'resize', 'invert', 'flip', 'scanned', 'longpage', 'split-horiz', 'addcover', 'removeblank', 'pdf2webp', 'svg2pdf', 'md2pdf', 'bgcolor', 'dimensions', 'links', 'compare', 'booklet', 'formfiller', 'png2pdf', 'webp2pdf', 'bmp2pdf', 'gif2pdf', 'tiff2pdf', 'divide', 'addimage', 'embedfile', 'extractfiles', 'xml2pdf', 'inspect', 'html2pdf', 'imgcompress', 'imgresize', 'imgconvert', 'heic2jpg', 'imgtargetsize', 'imgcrop', 'photoid', 'imgbgremove', 'imgocr', 'imgrotate', 'imgwatermark', 'imground', 'faviconmk', 'imgpalette', 'imgmerge', 'scan', 'letterhead', 'pdfgrid', 'headfoot', 'bates', 'qrcode', 'textdiff', 'batchrename', 'highlighter', 'bookmark', 'tableextract', 'invoice', 'imagecollage', 'workspace', 'erase', 'edittext', 'annotate', 'formcreate', 'certsign', 'findredact', 'pdfa'];
+  const TOOLS = ['editimages', 'rmwatermark', 'merge', 'split', 'rotate', 'compress', 'unlock', 'protect', 'sign', 'seal', 'type', 'pagenum', 'watermark', 'word2pdf', 'pdf2word', 'img2pdf', 'pdf2jpg', 'pdf2png', 'grayscale', 'redact', 'extractimg', 'addpage', 'pdf2ppt', 'pdf2excel', 'excel2pdf', 'delete', 'organize', 'crop', 'nup', 'ocr', 'targetsize', 'pdf2text', 'pdf2md', 'pdf2html', 'text2pdf', 'wordcount', 'metaview', 'metaedit', 'metaremove', 'flatten', 'unannotate', 'reverse', 'duplicate', 'interleave', 'zippdf', 'resize', 'invert', 'flip', 'scanned', 'longpage', 'split-horiz', 'addcover', 'removeblank', 'pdf2webp', 'svg2pdf', 'md2pdf', 'bgcolor', 'dimensions', 'links', 'compare', 'booklet', 'formfiller', 'png2pdf', 'webp2pdf', 'bmp2pdf', 'gif2pdf', 'tiff2pdf', 'divide', 'addimage', 'embedfile', 'extractfiles', 'xml2pdf', 'inspect', 'html2pdf', 'imgcompress', 'imgresize', 'imgconvert', 'heic2jpg', 'imgtargetsize', 'imgcrop', 'photoid', 'imgbgremove', 'imgocr', 'imgrotate', 'imgwatermark', 'imground', 'faviconmk', 'imgpalette', 'imgmerge', 'scan', 'letterhead', 'pdfgrid', 'headfoot', 'bates', 'qrcode', 'textdiff', 'batchrename', 'highlighter', 'bookmark', 'tableextract', 'invoice', 'imagecollage', 'workspace', 'erase', 'edittext', 'annotate', 'formcreate', 'certsign', 'findredact', 'pdfa'];
   const DEDICATED_TOOL = document.body.dataset.defaultTool || '';
   const activate = (view, scroll = true) => {
     const isTool = TOOLS.includes(view);
@@ -1509,61 +1509,141 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   }
 
   // ====================================================== ORGANIZE / REORDER
+  // Thumbnails of every page: drag (or use the arrows on phones) to reorder, rotate a
+  // single page, duplicate it, remove it, insert pages from other PDFs or pictures, or
+  // add a blank page. The toolbar is built here so every page that carries this panel
+  // gets it without changing its markup.
   if ($('#dz-organize')) {
-    const orgState = { file: null };
+    const orgState = { file: null, sources: [], size: [595, 842] };
     const wrap = $('#thumbs-organize');
     const updateOrgReady = () => {
       $('#btn-organize').disabled = !(orgState.file && wrap.querySelectorAll('.thumb').length > 0);
+      const n = wrap.querySelectorAll('.thumb').length;
+      const cnt = $('#org-count'); if (cnt) cnt.textContent = n ? `${n} page${n > 1 ? 's' : ''}` : '';
     };
+    const BTN = 'w-6 h-6 flex items-center justify-center text-[11px] bg-white/95 border border-slate-300 text-slate-700 rounded-full hover:bg-brand-50 shadow-sm';
+    const renumber = () => { [...wrap.querySelectorAll('.thumb')].forEach((t, i) => { const tag = t.querySelector('.org-num'); if (tag) tag.textContent = i + 1; }); updateOrgReady(); };
+    const makeThumb = (canvas, data) => {
+      const div = document.createElement('div');
+      div.className = 'thumb relative border border-slate-200 rounded-lg bg-white p-1 cursor-move select-none';
+      div.draggable = true;
+      Object.entries(data).forEach(([k, v]) => { div.dataset[k] = v; });
+      div.dataset.rot = data.rot || 0;
+      const box = document.createElement('div');
+      box.className = 'flex items-center justify-center overflow-hidden';
+      canvas.className = 'w-full h-auto rounded pointer-events-none transition-transform';
+      canvas.style.transform = `rotate(${div.dataset.rot}deg)`;
+      box.appendChild(canvas);
+      div.appendChild(box);
+      const tag = document.createElement('div');
+      tag.className = 'org-num absolute bottom-1 left-1 text-[10px] font-bold text-white bg-slate-900/70 rounded px-1.5 py-0.5 pointer-events-none';
+      div.appendChild(tag);
+      const bar = document.createElement('div');
+      bar.className = 'absolute top-1 right-1 flex gap-1';
+      const mk = (label, title, fn, extra = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = BTN + extra; b.textContent = label; b.title = title; b.setAttribute('aria-label', title); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return b; };
+      bar.append(
+        mk('⟳', 'Rotate this page', () => { div.dataset.rot = (+div.dataset.rot + 90) % 360; canvas.style.transform = `rotate(${div.dataset.rot}deg)`; }),
+        mk('⧉', 'Duplicate this page', () => {
+          const c2 = document.createElement('canvas'); c2.width = canvas.width; c2.height = canvas.height; c2.getContext('2d').drawImage(canvas, 0, 0);
+          const copy = makeThumb(c2, { src: div.dataset.src, page: div.dataset.page, blank: div.dataset.blank || '', rot: div.dataset.rot });
+          div.after(copy); renumber();
+        }),
+        mk('✕', 'Remove this page', () => {
+          if (wrap.querySelectorAll('.thumb').length > 1) { div.remove(); renumber(); }
+          else setStatus('organize', 'At least one page must remain.', 'error');
+        }, ' text-red-600 border-red-200'),
+      );
+      div.appendChild(bar);
+      // arrows: reordering by touch, where drag and drop is not available
+      const nav = document.createElement('div');
+      nav.className = 'absolute bottom-1 right-1 flex gap-1';
+      nav.append(
+        mk('◀', 'Move earlier', () => { const p = div.previousElementSibling; if (p) { wrap.insertBefore(div, p); renumber(); } }),
+        mk('▶', 'Move later', () => { const n = div.nextElementSibling; if (n) { wrap.insertBefore(n, div); renumber(); } }),
+      );
+      div.appendChild(nav);
+      return div;
+    };
+    const addPdf = async (buf, label) => {
+      const srcIdx = orgState.sources.push(buf.slice(0)) - 1;
+      const src = await loadPdfJs(buf.slice(0));
+      for (let i = 1; i <= src.numPages; i++) {
+        setStatus('organize', `Rendering ${label ? `${label}, ` : ''}page ${i} of ${src.numPages}…`);
+        const page = await src.getPage(i);
+        if (!orgState.sources.length || (srcIdx === 0 && i === 1)) { const v1 = page.getViewport({ scale: 1 }); orgState.size = [v1.width, v1.height]; }
+        const vp = page.getViewport({ scale: 0.4 });
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        setTimeout(() => { try { page.cleanup(); } catch (e) { /* ignore */ } }, 0);
+        wrap.appendChild(makeThumb(c, { src: srcIdx, page: i - 1 }));
+      }
+      renumber();
+      return src.numPages;
+    };
+    // a picture becomes a page of its own (sized like the picture, fitted to A4 width)
+    const imageToPdf = async (file) => {
+      const doc = await PDFDocument.create();
+      let bytes = new Uint8Array(await file.arrayBuffer()); let isPng = /png/i.test(file.type);
+      if (!/jpe?g|png/i.test(file.type)) {
+        const bmp = await createImageBitmap(file); const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
+        bytes = new Uint8Array(await (await new Promise((r) => cv.toBlob(r, 'image/png'))).arrayBuffer()); isPng = true;
+      }
+      const img = isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+      const w = 595, h = (img.height / img.width) * 595;
+      const p = doc.addPage([w, h]);
+      p.drawImage(img, { x: 0, y: 0, width: w, height: h });
+      return (await doc.save()).buffer;
+    };
+    // toolbar, inserted once above the thumbnails
+    const tools = document.createElement('div');
+    tools.className = 'mb-3 flex flex-wrap items-center gap-2 text-sm';
+    tools.innerHTML = '<label class="btn cursor-pointer rounded-lg px-3 py-1.5 border border-brand-600 text-brand-700 font-semibold hover:bg-brand-50">➕ Insert PDF or pictures<input type="file" id="org-insert" accept="application/pdf,.pdf,image/*" multiple class="hidden" /></label>'
+      + '<button type="button" id="org-blank" class="btn rounded-lg px-3 py-1.5 border border-slate-300">⬜ Add blank page</button>'
+      + '<button type="button" id="org-rotall" class="btn rounded-lg px-3 py-1.5 border border-slate-300">⟳ Rotate all</button>'
+      + '<span id="org-count" class="text-xs font-semibold text-slate-500"></span>'
+      + '<span class="w-full text-xs text-slate-500">Drag pages to reorder (or use ◀ ▶). ⟳ rotates, ⧉ duplicates, ✕ removes a page.</span>';
+    wrap.parentNode.insertBefore(tools, wrap);
+    $('#org-insert').addEventListener('change', async () => {
+      const files = [...$('#org-insert').files]; $('#org-insert').value = '';
+      if (!orgState.file || !files.length) return;
+      try {
+        for (const f of files) {
+          if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) await addPdf(await f.arrayBuffer(), f.name);
+          else await addPdf(await imageToPdf(f), f.name);
+        }
+        setStatus('organize', `✅ Added ${files.length} file${files.length > 1 ? 's' : ''} at the end. Drag the new pages where you want them.`, 'success');
+      } catch (err) { setStatus('organize', `❌ ${err?.name === 'PasswordException' ? 'That PDF is password-protected — unlock it first.' : err.message || err}`, 'error'); }
+    });
+    $('#org-blank').addEventListener('click', () => {
+      if (!orgState.file) return;
+      const [w, h] = orgState.size;
+      const c = document.createElement('canvas'); c.width = Math.ceil(w * 0.4); c.height = Math.ceil(h * 0.4);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      wrap.appendChild(makeThumb(c, { src: -1, page: -1, blank: `${w}x${h}` }));
+      renumber();
+    });
+    $('#org-rotall').addEventListener('click', () => {
+      wrap.querySelectorAll('.thumb').forEach((t) => { t.dataset.rot = (+t.dataset.rot + 90) % 360; const c = t.querySelector('canvas'); if (c) c.style.transform = `rotate(${t.dataset.rot}deg)`; });
+    });
     setupDropzone('organize', async ([f]) => {
       hideResult('organize');
       try {
         setStatus('organize', 'Rendering page thumbnails…');
-        orgState.file = f;
-        const src = await loadPdfJs(await f.arrayBuffer());
+        orgState.file = f; orgState.sources = [];
         wrap.innerHTML = '';
-        for (let i = 1; i <= src.numPages; i++) {
-          setStatus('organize', `Rendering page ${i} of ${src.numPages}…`);
-          const page = await src.getPage(i);
-          const vp = page.getViewport({ scale: 0.4 });
-          const c = document.createElement('canvas');
-          c.width = Math.ceil(vp.width);
-          c.height = Math.ceil(vp.height);
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(0, 0, c.width, c.height);
-          await page.render({ canvasContext: ctx, viewport: vp }).promise;
-setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
-          const div = document.createElement('div');
-          div.className = 'thumb relative border border-slate-200 rounded-lg bg-white p-1 cursor-move';
-          div.draggable = true;
-          div.dataset.page = i - 1;
-          c.className = 'w-full h-auto rounded pointer-events-none';
-          div.appendChild(c);
-          const tag = document.createElement('div');
-          tag.className = 'absolute bottom-1 left-1 text-[10px] font-bold text-white bg-slate-900/70 rounded px-1.5 py-0.5 pointer-events-none';
-          tag.textContent = i;
-          div.appendChild(tag);
-          const rm = document.createElement('button');
-          rm.type = 'button';
-          rm.className = 'absolute top-1 right-1 w-5 h-5 flex items-center justify-center text-xs bg-white border border-red-200 text-red-600 rounded-full hover:bg-red-50';
-          rm.textContent = '✕';
-          rm.addEventListener('click', () => {
-            if (wrap.querySelectorAll('.thumb').length > 1) { div.remove(); updateOrgReady(); }
-            else setStatus('organize', 'At least one page must remain.', 'error');
-          });
-          div.appendChild(rm);
-          wrap.appendChild(div);
-        }
+        const n = await addPdf(await f.arrayBuffer());
         $('#work-organize').classList.remove('hidden');
-        $('#picked-organize').textContent = `Selected: ${f.name} (${fmtBytes(f.size)}) — ${src.numPages} pages. Drag to reorder, ✕ to remove.`;
+        $('#picked-organize').textContent = `Selected: ${f.name} (${fmtBytes(f.size)}) — ${n} pages.`;
         setStatus('organize', '');
         updateOrgReady();
       } catch (err) {
         setStatus('organize', `❌ ${err?.name === 'PasswordException' ? 'This PDF is password-protected — unlock it first.' : err.message || err}`, 'error');
       }
     });
-    // HTML5 drag-and-drop reordering
+    // HTML5 drag-and-drop reordering (mouse)
     let dragEl = null;
     wrap.addEventListener('dragstart', (e) => {
       const t = e.target.closest('.thumb');
@@ -1574,14 +1654,13 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
     wrap.addEventListener('dragend', () => {
       if (dragEl) dragEl.classList.remove('opacity-40');
       dragEl = null;
+      renumber();
     });
     wrap.addEventListener('dragover', (e) => {
       e.preventDefault();
       const t = e.target.closest('.thumb');
-      if (!t || t === dragEl) return;
+      if (!t || !dragEl || t === dragEl) return;
       const r = t.getBoundingClientRect();
-      const after = (e.clientY < r.top + r.height / 2) ? false : true;
-      // primarily horizontal grid: decide by x when on same row
       const afterX = (e.clientX - r.left) > r.width / 2;
       wrap.insertBefore(dragEl, afterX ? t.nextSibling : t);
     });
@@ -1592,15 +1671,22 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       btn.disabled = true;
       hideResult('organize');
       try {
-        const order = [...wrap.querySelectorAll('.thumb')].map((d) => +d.dataset.page);
-        if (!order.length) throw new Error('No pages left to save.');
+        const thumbs = [...wrap.querySelectorAll('.thumb')];
+        if (!thumbs.length) throw new Error('No pages left to save.');
         setStatus('organize', 'Rebuilding PDF in the new order…');
-        const src = await loadPdfForEdit(await f.arrayBuffer());
+        const docs = [];
+        for (const buf of orgState.sources) docs.push(await loadPdfForEdit(buf.slice(0)));
         const out = await PDFDocument.create();
-        (await out.copyPages(src, order)).forEach((p) => out.addPage(p));
+        for (const t of thumbs) {
+          let p;
+          if (t.dataset.blank) { const [w, h] = t.dataset.blank.split('x').map(Number); p = out.addPage([w, h]); }
+          else { [p] = await out.copyPages(docs[+t.dataset.src], [+t.dataset.page]); out.addPage(p); }
+          const r = +t.dataset.rot || 0;
+          if (r) p.setRotation(degrees(((p.getRotation().angle || 0) + r) % 360));
+        }
         const bytes = await out.save({ useObjectStreams: true });
         showResult('organize', bytes, `${baseName(f.name)}_organized.pdf`, 'application/pdf',
-          `${order.length} pages · ${fmtBytes(bytes.length)}`);
+          `${thumbs.length} pages · ${fmtBytes(bytes.length)}`);
       } catch (err) {
         setStatus('organize', `❌ ${err.message || err}`, 'error');
       } finally {
