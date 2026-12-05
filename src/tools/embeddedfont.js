@@ -1,3 +1,4 @@
+import { referenceMarks, identifyMark } from './thaimarks.js';
 // Reuse the fonts that are embedded INSIDE a PDF to write new text in exactly the
 // same typeface. A PDF normally embeds only a subset of each font (the glyphs the
 // document uses), so this works for every character the document already
@@ -47,13 +48,39 @@ function parseToUnicode(text) {
   return map;
 }
 
+// glyph names used by /Differences encodings -> Unicode (the common ones)
+const GLYPH_NAMES = { space: 32, exclam: 33, quotedbl: 34, numbersign: 35, dollar: 36, percent: 37, ampersand: 38, quotesingle: 39, quoteright: 0x2019, parenleft: 40, parenright: 41, asterisk: 42, plus: 43, comma: 44, hyphen: 45, minus: 0x2212, period: 46, slash: 47, zero: 48, one: 49, two: 50, three: 51, four: 52, five: 53, six: 54, seven: 55, eight: 56, nine: 57, colon: 58, semicolon: 59, less: 60, equal: 61, greater: 62, question: 63, at: 64, bracketleft: 91, backslash: 92, bracketright: 93, asciicircum: 94, underscore: 95, grave: 96, quoteleft: 0x2018, braceleft: 123, bar: 124, braceright: 125, asciitilde: 126, quotedblleft: 0x201C, quotedblright: 0x201D, endash: 0x2013, emdash: 0x2014, bullet: 0x2022, degree: 0xB0, copyright: 0xA9, registered: 0xAE, trademark: 0x2122, ellipsis: 0x2026, plusminus: 0xB1, multiply: 0xD7, divide: 0xF7, mu: 0xB5, section: 0xA7, paragraph: 0xB6, nbspace: 0xA0, sterling: 0xA3, yen: 0xA5, Euro: 0x20AC, cent: 0xA2, fi: 0xFB01, fl: 0xFB02 };
+export const glyphNameToUni = (name) => {
+  const n = String(name).replace(/^\//, '').replace(/\..*$/, '');
+  if (/^[A-Za-z]$/.test(n)) return n.charCodeAt(0);
+  let m = /^uni([0-9A-Fa-f]{4})$/.exec(n); if (m) return parseInt(m[1], 16);
+  m = /^u([0-9A-Fa-f]{4,6})$/.exec(n); if (m) return parseInt(m[1], 16);
+  return GLYPH_NAMES[n] || 0;
+};
+
 export class EmbFont {
   constructor(o) { Object.assign(this, o); }
   // glyph for a code
-  glyph(code) { try { return this.fk.getGlyph(this.kind === 'cid' ? code : this.simpleGid(code)); } catch (_) { return null; } }
+  glyph(code) { try { return this.fk.getGlyph(this.kind === 'cid' ? (this.cidToGid ? (this.cidToGid.get(code) || 0) : code) : this.simpleGid(code)); } catch (_) { return null; } }
   simpleGid(code) {
+    // a simple font's own character map may be by Unicode, by "symbol" code (0xF000 + code),
+    // or by the raw code; take the first that finds a glyph
     const cps = this.codeToUni.get(code);
-    return cps ? this.fk.glyphForCodePoint(cps[0]).id : 0;
+    // a symbol-style (3,0) or Mac (1,0) map is keyed by the byte code itself: try that first,
+    // otherwise a Unicode value can land on an unrelated glyph
+    let symbolic = false;
+    if (this.symbolic === undefined) {
+      // symbol-style fonts list their characters at 0xF000 + code (or only by byte code)
+      try { const set = this.fk.characterSet || []; this.symbolic = set.length > 0 && (set.filter((c) => c >= 0xF000 && c <= 0xF0FF).length >= set.length * 0.6 || set.every((c) => c < 256)); /* 0xF0xx symbol map, or a map by byte code */ } catch (_) { this.symbolic = false; }
+      if (!this.symbolic) { try { const g = this.fk.glyphForCodePoint(0x0E01); this.symbolic = !(g && g.id) && !!(this.fk.glyphForCodePoint(0xF0A1) || {}).id; } catch (_) { /* keep */ } }
+    }
+    symbolic = this.symbolic;
+    const order = symbolic ? [code, 0xF000 + code, cps && cps[0]] : [cps && cps[0], 0xF000 + code, code];
+    for (const cp of order) {
+      if (cp == null) continue;
+      try { const g = this.fk.glyphForCodePoint(cp); if (g && g.id) return g.id; } catch (_) { /* next */ }
+    }
+    return 0;
   }
   widthOf(code) { // thousandths of an em
     const w = this.widths.get(code);
@@ -145,12 +172,17 @@ export async function loadEmbeddedFonts(bytes) {
     const sub = nm(obj.get(PDFName.of('Subtype')));
     const baseFont = nm(obj.get(PDFName.of('BaseFont')));
     try {
-      let fdDict, widths = new Map(), defaultWidth = 1000, kind;
+      let fdDict, widths = new Map(), defaultWidth = 1000, kind, cidToGid = null;
       const toUniStream = obj.get(PDFName.of('ToUnicode'));
       const toUni = toUniStream ? streamBytes(toUniStream) : null;
       const toUniMap = toUni ? parseToUnicode(new TextDecoder('latin1').decode(toUni)) : new Map();
       if (sub === 'Type0') {
-        const enc = nm(obj.get(PDFName.of('Encoding')));
+        let enc = nm(obj.get(PDFName.of('Encoding')));
+        if (!enc) { // an embedded CMap that maps every 2-byte code to the same CID works like Identity-H
+          const cm = streamBytes(obj.get(PDFName.of('Encoding')));
+          const t = cm ? new TextDecoder('latin1').decode(cm) : '';
+          if (!/\/WMode\s+1/.test(t) && /begincidrange\s*<0000>\s*<ffff>\s*0\s*endcidrange/i.test(t)) enc = 'Identity-H';
+        }
         if (enc !== 'Identity-H') continue;
         const desc = L(L(obj.get(PDFName.of('DescendantFonts'))).get(0));
         fdDict = L(desc.get(PDFName.of('FontDescriptor')));
@@ -167,7 +199,13 @@ export async function loadEmbeddedFonts(bytes) {
           }
         }
         const map = L(desc.get(PDFName.of('CIDToGIDMap')));
-        if (map && !(map.decodeText && map.decodeText() === 'Identity')) continue; // only identity CID->GID
+        if (map && !(map.decodeText && map.decodeText() === 'Identity')) {
+          // an explicit CID -> glyph table (Word often writes one): two bytes per CID
+          const mb = streamBytes(map);
+          if (!mb) continue;
+          cidToGid = new Map();
+          for (let c = 0; c * 2 + 1 < mb.length; c++) { const g = (mb[c * 2] << 8) | mb[c * 2 + 1]; if (g) cidToGid.set(c, g); }
+        }
       } else if (sub === 'TrueType' || sub === 'Type1') {
         fdDict = L(obj.get(PDFName.of('FontDescriptor')));
         kind = 'simple';
@@ -184,52 +222,91 @@ export async function loadEmbeddedFonts(bytes) {
       const fk = window.fontkit.create(fbytes);
       const upem = fk.unitsPerEm;
       const uni2codes = new Map(), codeToUni = new Map();
+      const msPrint = /^(CIDFont\+)?F\d+$/.test(baseFont.replace(/^[A-Z]{6}\+/, '')); // Microsoft "Print to PDF" names
+      const add = (code, cps) => { codeToUni.set(code, cps); (uni2codes.get(cps[0]) || uni2codes.set(cps[0], []).get(cps[0])).push(code); };
       if (kind === 'cid') {
         toUniMap.forEach((cps, code) => {
           if (cps.length !== 1) return; // ligatures are not rebuilt
           // Microsoft Print to PDF: a glyph number written as the character (see textlayer fixMsThai)
-          if (cps[0] === code && code >= 0xC3 && code <= 0xCF) cps = [0x0E42 + code - 0xC3];
-          else if (cps[0] === code && code >= 0x158 && code <= 0x161) cps = [0x30 + code - 0x158];
-          if (cps[0] === 0) return; // no character given: identified below
-          codeToUni.set(code, cps);
-          (uni2codes.get(cps[0]) || uni2codes.set(cps[0], []).get(cps[0])).push(code);
+          if (msPrint && cps[0] === code && code >= 0xC3 && code <= 0xCF) cps = [0x0E42 + code - 0xC3];
+          else if (msPrint && cps[0] === code && code >= 0x158 && code <= 0x161) cps = [0x30 + code - 0x158];
+          if (cps[0] === 0) return; // no character given: identified by shape below
+          add(code, cps);
         });
-        // Canva and others give the raised / lowered copies of Thai marks no character at all.
-        // A moved copy has the same outline, so match it against the marks this font does name;
-        // a glyph we cannot prove stays unnamed (a wrong tone mark would be worse than none).
-        const hasThai = [...uni2codes.keys()].some((u) => u >= 0x0E01 && u <= 0x0E5B);
-        const shape = (gid) => {
-          try {
-            const g = fk.getGlyph(gid); const b = g.bbox; const cmds = g.path.commands;
-            if (!cmds.length) return null;
-            return cmds.map((c) => c.command + c.args.map((v, i) => Math.round((v - (i % 2 ? b.minY : b.minX)) / 4)).join(',')).join(' ');
-          } catch (_) { return null; }
-        };
-        if (hasThai) {
-          const known = new Map();
-          uni2codes.forEach((codes, u) => { if ((u >= 0x0E31 && u <= 0x0E3A) || (u >= 0x0E47 && u <= 0x0E4E)) codes.forEach((c) => { const sh = shape(c); if (sh && !known.has(sh)) known.set(sh, u); }); });
-          toUniMap.forEach((cps, code) => {
-            if (cps.length !== 1 || cps[0] !== 0 || (widths.has(code) && widths.get(code) !== 0)) return;
-            let u = known.get(shape(code));
-            if (!u) return;
-            codeToUni.set(code, [u]);
-            (uni2codes.get(u) || uni2codes.set(u, []).get(u)).push(code);
-          });
+        // Microsoft Print to PDF leaves its raised tone marks and digits with no entry at
+        // all (readers then show the glyph number, "É" ...): give them their characters
+        if (msPrint) {
+          const has = (c) => { try { const g = fk.getGlyph(c); return g && g.id && g.path.commands.length; } catch (_) { return false; } };
+          for (let c = 0xC3; c <= 0xCF; c++) if (!codeToUni.has(c) && !toUniMap.has(c) && has(c)) add(c, [0x0E42 + c - 0xC3]);
+          for (let c = 0x158; c <= 0x161; c++) if (!codeToUni.has(c) && !toUniMap.has(c) && has(c)) add(c, [0x30 + c - 0x158]);
         }
+      } else if (!toUniMap.size && (() => { const e = L(obj.get(PDFName.of('Encoding'))); return e instanceof PDFDict && e.get(PDFName.of('Differences')); })()) {
+        // a font re-numbered through a /Differences list of glyph names (common in subset
+        // TrueType fonts): code -> glyph name -> character; other codes keep WinAnsi
+        const e = L(obj.get(PDFName.of('Encoding')));
+        const d = L(e.get(PDFName.of('Differences')));
+        let code = 0;
+        (d instanceof PDFArray ? d.asArray() : []).forEach((v) => { const o = L(v); if (o && o.asNumber) code = o.asNumber(); else { const u = glyphNameToUni(o && o.asString ? o.asString() : String(o)); if (u) add(code, [u]); code++; } });
+        for (let c = 32; c < 256; c++) if (!codeToUni.has(c)) add(c, [WIN1252[c] || c]);
+      } else if (toUniMap.size) {
+        // a simple font that says what each code means (Thai Word documents in Angsana,
+        // Browallia ... store Thai this way): trust that over the WinAnsi default
+        toUniMap.forEach((cps, code) => { if (code < 256 && cps.length === 1 && cps[0] !== 0) add(code, cps); });
+        for (let code = 32; code < 256; code++) if (!codeToUni.has(code) && !toUniMap.has(code)) add(code, [WIN1252[code] || code]);
       } else {
         // WinAnsi: code -> unicode, kept only where the embedded glyph has an outline
-        for (let code = 32; code < 256; code++) {
-          const cp = WIN1252[code] || code;
-          codeToUni.set(code, [cp]);
-          (uni2codes.get(cp) || uni2codes.set(cp, []).get(cp)).push(code);
+        for (let code = 32; code < 256; code++) add(code, [WIN1252[code] || code]);
+      }
+      // Thai fonts often keep raised / shifted copies of vowel and tone marks with no
+      // character, or with a stray one ("." "Y" "=" ...). Such a glyph has no width;
+      // name it by its shape (thaimarks.js) so it reads and edits as the real mark.
+      const remapped = [];
+      if ([...uni2codes.keys()].some((u) => u >= 0x0E01 && u <= 0x0E2E)) {
+        const refs = await referenceMarks();
+        const codes = new Set([...toUniMap.keys(), ...codeToUni.keys()]);
+        for (const code of codes) {
+          const cps = codeToUni.get(code) || toUniMap.get(code) || [0];
+          const cp = cps.length === 1 ? cps[0] : -1;
+          if (cp < 0 || (cp >= 0x0E31 && cp <= 0x0E4E) || cp > 0x7E) continue; // only unnamed or stray ASCII labels
+          if (!widths.has(code) || widths.get(code) !== 0) continue; // a real letter or punctuation has width
+          let g = null;
+          try {
+            if (kind === 'cid') g = fk.getGlyph(cidToGid ? (cidToGid.get(code) || 0) : code);
+            else { const t = fk.glyphForCodePoint(0xF000 + code); g = t && t.id ? t : fk.glyphForCodePoint(code); }
+          } catch (_) { g = null; }
+          if (!g || !g.id) continue;
+          const u = identifyMark(g, refs, upem);
+          if (!u) continue;
+          if (cp && uni2codes.has(cp)) { const l = uni2codes.get(cp).filter((c) => c !== code); if (l.length) uni2codes.set(cp, l); else uni2codes.delete(cp); }
+          add(code, [u]);
+          remapped.push(code);
+        }
+        // a mark the PDF labels as one character but is clearly drawn as another (some
+        // fonts label the small nikhahit circle as a tone mark): file it under what it is,
+        // so typing that tone mark never picks the wrong glyph
+        if (kind === 'cid') for (const [cp, list] of [...uni2codes.entries()]) {
+          if (!((cp >= 0x0E31 && cp <= 0x0E3A && cp !== 0x0E32 && cp !== 0x0E33) || (cp >= 0x0E47 && cp <= 0x0E4D))) continue;
+          for (const code of list.slice()) {
+            if (remapped.includes(code)) continue;
+            let g = null;
+            try { g = kind === 'cid' ? fk.getGlyph(cidToGid ? (cidToGid.get(code) || 0) : code) : null; } catch (_) { g = null; }
+            if (!g || !g.id) continue;
+            const u = identifyMark(g, refs, upem);
+            if (!u || u === cp) continue;
+            const rest = uni2codes.get(cp).filter((c) => c !== code);
+            if (rest.length) uni2codes.set(cp, rest); else uni2codes.delete(cp);
+            add(code, [u]);
+            remapped.push(code);
+          }
         }
       }
-      fonts.push(new EmbFont({ ref, dict: obj, ctx, rawName: baseFont, name: baseFont.replace(/^[A-Z]{6}\+/, ''), kind, fk, upem, widths, defaultWidth, uni2codes, codeToUni }));
+      fonts.push(new EmbFont({ cidToGid, remapped, bytes: fbytes, ref, dict: obj, ctx, rawName: baseFont, name: baseFont.replace(/^[A-Z]{6}\+/, ''), kind, fk, upem, widths, defaultWidth, uni2codes, codeToUni }));
     } catch (_) { /* a font we cannot read is simply skipped */ }
   }
   return {
     fonts,
-    byRawName: (raw) => fonts.find((f) => f.rawName === raw) || null,
+    // PDF names may spell a space as #20; compare the decoded names
+    byRawName: (raw) => { const dec = (t) => String(t || '').replace(/#([0-9a-fA-F]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16))); const r = dec(raw); return fonts.find((f) => dec(f.rawName) === r) || null; },
   };
 }
 

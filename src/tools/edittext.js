@@ -15,6 +15,7 @@ import { extractLines, addTextLayer, fixMsThai } from './textlayer.js';
 import { parseFontName } from './fontmatch.js';
 import { loadEmbeddedFonts } from './embeddedfont.js';
 import { makeContext, planLine, emitLine } from './textwriter.js';
+import { localFontBytes } from './ttc.js';
 import { planVectorErase, pageContentText, setPageContent, setFormContent, makeStdFonts, scanShows } from './vectoredit.js';
 
 // ---- user-supplied font files, remembered in this browser (never uploaded)
@@ -24,7 +25,7 @@ const idb = () => new Promise((res, rej) => {
   r.onsuccess = () => res(r.result);
   r.onerror = () => rej(r.error);
 });
-const idbGetAll = async () => {
+export const idbGetAll = async () => {
   try {
     const db = await idb();
     return await new Promise((res) => {
@@ -35,12 +36,12 @@ const idbGetAll = async () => {
     });
   } catch (_) { return new Map(); }
 };
-const idbPut = async (k, v) => { try { const db = await idb(); db.transaction('fonts', 'readwrite').objectStore('fonts').put(v, k); } catch (_) {} };
+export const idbPut = async (k, v) => { try { const db = await idb(); db.transaction('fonts', 'readwrite').objectStore('fonts').put(v, k); } catch (_) {} };
 const fontKey = (family, weight, italic) => `${family.toLowerCase().replace(/[^a-z0-9฀-๿]/g, '').replace(/^thsarabunpsk/, 'thsarabunnew')}|${weight}|${italic ? 'i' : 'n'}`; // PSK shares the New design
-const keyOfName = (raw, weightOverride) => { const p = parseFontName(raw); return fontKey(p.family, weightOverride || p.weight, p.italic); };
+export const keyOfName = (raw, weightOverride) => { const p = parseFontName(raw); return fontKey(p.family, weightOverride || p.weight, p.italic); };
 // Company fonts hosted on the site itself (fonts/manifest.json lists the files). When a PDF uses a
 // family listed there, its full font is loaded automatically for every visitor on every device.
-const appBase = () => { const a = document.querySelector('script[src*="app.js"]'); return a ? new URL('.', a.src).href : '/'; };
+export const appBase = () => { const a = document.querySelector('script[src*="app.js"]'); return a ? new URL('.', a.src).href : '/'; };
 const NUMERIC = /^[\s\d,.\-+%()฿$]+(บาท|THB|Baht)?\s*$/i;
 
 export function initEditText() {
@@ -305,7 +306,7 @@ export function initEditText() {
       for (const fd of list) {
         if (keyOfName(fd.postscriptName || fd.fullName || '').split('|')[0] !== fam) continue;
         try {
-          const bytes = new Uint8Array(await (await fd.blob()).arrayBuffer());
+          const bytes = await localFontBytes(fd); // .ttc collections (Angsana, Cordia ...) are unpacked
           const fk = window.fontkit.create(bytes);
           const own = (fk.familyName || '').toLowerCase().replace(/[^a-z0-9฀-๿]/g, '');
           if (!own || (own !== fam && !own.startsWith(fam) && !fam.startsWith(own))) continue; // a different family that merely shares a prefix

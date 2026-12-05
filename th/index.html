@@ -117,7 +117,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/tailwind.css?v=6" />
+  <link rel="stylesheet" href="/tailwind.css?v=7" />
   <style>
     ::selection { background:#2563EB; color:#fff; }
     .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
@@ -159,7 +159,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=31"></script>
+  <script defer src="../app.js?v=32"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 
@@ -248,7 +248,15 @@
       </section>
 
       <section class="pb-10">
-        <a href="../pdf-workspace/" class="toolcard flex flex-col sm:flex-row sm:items-center gap-4 bg-gradient-to-r from-brand-600 to-indigo-600 text-white rounded-2xl p-5 md:p-6 mb-8 border border-brand-700">
+        <a href="../pdf-editor/" class="toolcard flex flex-col sm:flex-row sm:items-center gap-4 bg-gradient-to-r from-slate-900 to-brand-700 text-white rounded-2xl p-5 md:p-6 mb-8 border border-slate-900">
+          <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">&#x1F4DD;</span>
+          <span class="grow">
+            <span class="block font-bold text-lg">ใหม่: โปรแกรมแก้ไข PDF &mdash; แก้ไฟล์ได้เหมือน Acrobat ฟรี</span>
+            <span class="block text-sm text-slate-200 mt-0.5">คลิกข้อความแล้วพิมพ์ทับได้ทันทีด้วยฟอนต์เดิม ย้ายหรือเปลี่ยนรูป เพิ่มข้อความ ไฮไลต์ วาด เซ็นชื่อ และจัดเรียงหน้า ในหน้าจอเดียว ไม่มีการอัปโหลดไฟล์</span>
+          </span>
+          <span class="shrink-0 inline-flex items-center gap-1 bg-white text-slate-900 font-bold rounded-xl px-4 py-2 text-sm">เปิดโปรแกรมแก้ไข PDF &rarr;</span>
+        </a>
+        <a href="../pdf-workspace/" class="toolcard flex flex-col sm:flex-row sm:items-center gap-4 bg-gradient-to-r from-brand-600 to-indigo-600 text-white rounded-2xl p-5 md:p-6 -mt-4 mb-8 border border-brand-700">
           <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">🧰</span>
           <span class="grow">
             <span class="block font-bold text-lg">ใหม่: พื้นที่ทำงาน PDF &mdash; เปิดครั้งเดียว แก้ไขได้ทุกอย่าง</span>
@@ -706,6 +714,11 @@
             <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-indigo-50 text-2xl">🖼️</span>
             <div class="font-bold mt-3">แก้ไขรูปภาพใน PDF</div>
             <p class="text-sm text-slate-500 mt-1">ย้าย ย่อขยาย เปลี่ยน หมุน หรือลบรูปและโลโก้</p>
+          </a>
+          <a href="../pdf-editor/" class="toolcard block bg-white border border-slate-200 rounded-2xl p-5 text-left">
+            <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-blue-50 text-2xl">📝</span>
+            <div class="font-bold mt-3">โปรแกรมแก้ไข PDF</div>
+            <p class="text-sm text-slate-500 mt-1">แก้ข้อความและรูปบนหน้าได้ทันที เซ็น ไฮไลต์ จัดหน้า เหมือน Acrobat ฟรี</p>
           </a>
           <a href="../pdf-to-scanned-look/" class="toolcard block bg-white border border-slate-200 rounded-2xl p-5 text-left">
             <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-rose-50 text-2xl">🖨️</span>

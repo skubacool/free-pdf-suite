@@ -57,7 +57,14 @@ function fontInfoFactory(PL, ctx, resDict, stdFont) {
       if (fd) {
         const sub = String(fd.get(PDFName.of('Subtype')) || '');
         if (sub === '/Type0') {
-          const enc = String(fd.get(PDFName.of('Encoding')) || '');
+          let enc = String(fd.get(PDFName.of('Encoding')) || '');
+          let split = null;
+          if (!enc.startsWith('/')) {
+            try {
+              const t = toStr(PL.decodePDFRawStream(ctx.lookup(fd.get(PDFName.of('Encoding')))).decode());
+              if (!/\/WMode\s+1/.test(t)) { split = cmapSplitter(t); if (split) enc = '/Identity-H'; }
+            } catch (_) { /* unknown CMap: not measured */ }
+          }
           const dfa = fd.lookupMaybe(PDFName.of('DescendantFonts'), PDFArray);
           const desc = dfa && dfa.lookupMaybe(0, PDFDict);
           if (enc === '/Identity-H' && desc) {
@@ -72,7 +79,16 @@ function fontInfoFactory(PL, ctx, resDict, stdFont) {
                 else { const last = n(a[i + 1]); const w = n(a[i + 2]); for (let c = first; c <= last && c - first < 70000; c++) map.set(c, w); i += 3; }
               }
             }
-            info = { bytes: 2, width: (c) => (map.has(c) ? map.get(c) : DW) };
+            info = { bytes: 2, split, width: (c) => (map.has(c) ? map.get(c) : DW) };
+          }
+        } else if (sub === '/Type3') {
+          const W = fd.lookupMaybe(PDFName.of('Widths'), PDFArray);
+          const fm = fd.lookupMaybe(PDFName.of('FontMatrix'), PDFArray);
+          if (W) {
+            const fc = fd.lookupMaybe(PDFName.of('FirstChar'), PDFNumber); const first = fc ? fc.asNumber() : 0;
+            const k = fm ? n(fm.asArray()[0]) * 1000 : 1;
+            const ws = W.asArray().map((v) => n(v) * k);
+            info = { bytes: 1, width: (c) => (c >= first && c - first < ws.length ? ws[c - first] : 0) };
           }
         } else if (sub === '/TrueType' || sub === '/Type1' || sub === '/MMType1') {
           const W = fd.lookupMaybe(PDFName.of('Widths'), PDFArray);
@@ -111,13 +127,51 @@ function fontInfoFactory(PL, ctx, resDict, stdFont) {
   };
 }
 
+// Minimal reader for an embedded CMap (code space ranges and cidrange / cidchar maps), so
+// fonts whose codes are 1 or 2 bytes long (or a mix) can be measured.
+function cmapSplitter(text) {
+  const hex = (h) => parseInt(h, 16);
+  const spaces = [];
+  for (const blk of text.matchAll(/begincodespacerange([\s\S]*?)endcodespacerange/g)) {
+    for (const m of blk[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) spaces.push({ lo: hex(m[1]), hi: hex(m[2]), len: m[1].length / 2 });
+  }
+  const ranges = [];
+  for (const blk of text.matchAll(/begincidrange([\s\S]*?)endcidrange/g)) {
+    for (const m of blk[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(\d+)/g)) ranges.push({ lo: hex(m[1]), hi: hex(m[2]), cid: +m[3], len: m[1].length / 2 });
+  }
+  for (const blk of text.matchAll(/begincidchar([\s\S]*?)endcidchar/g)) {
+    for (const m of blk[1].matchAll(/<([0-9a-fA-F]+)>\s*(\d+)/g)) ranges.push({ lo: hex(m[1]), hi: hex(m[1]), cid: +m[2], len: m[1].length / 2 });
+  }
+  if (!spaces.length) return null;
+  return (b) => {
+    const out = []; let i = 0;
+    while (i < b.length) {
+      let taken = 0;
+      for (let len = 1; len <= 4 && !taken; len++) {
+        if (i + len > b.length) break;
+        let code = 0; for (let k = 0; k < len; k++) code = (code << 8) | b[i + k];
+        if (spaces.some((sp) => sp.len === len && code >= sp.lo && code <= sp.hi)) {
+          const r = ranges.find((q) => q.len === len && code >= q.lo && code <= q.hi);
+          out.push({ cid: r ? r.cid + (code - r.lo) : 0, len });
+          taken = len;
+        }
+      }
+      if (!taken) { out.push({ cid: 0, len: 1 }); taken = 1; }
+      i += taken;
+    }
+    return out;
+  };
+}
+
 const cmyk2rgb = (c, m, y, k) => [(1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k)];
 
 // Walk the page (and any form objects it draws, up to 3 deep) and list every
 // text-showing instruction with its position, width, the stream it lives in
 // (owner: null = the page itself, else {ref, stream, text}) and, when
 // `decode(fontRef, code)` is given, the text it draws.
-export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode) {
+// disp: optional transform from PDF space to the page as displayed (pdf.js viewport at
+// scale 1). With it, positions are in display coordinates, which keeps rotated pages simple.
+export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) {
   const { PDFName, PDFDict, PDFArray, PDFRef } = PL;
   const ctx = pdfDoc.context;
   const shows = [];
@@ -133,32 +187,41 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode) {
     let tm = ID, tlm = ID, fs = 0, font = null, Tc = 0, Tw = 0, Th = 1, TL = 0, Tr = 0;
     const show = (op, items, pre) => {
       const info = font ? fontInfo(font) : null;
-      const fref = decode && font ? fontRefOf(font) : null;
+      const fref = font ? fontRefOf(font) : null;
       const startM = mul(tm, ctm);
       let adv = 0; let codes = 0; const ok = !!info; let str = '';
+      const parts = []; // [{num}] or [{glyph: bytes, a0, a1}] in drawing order, for glyph-level erasing
       if (info) {
         for (const it of items) {
-          if (typeof it === 'number') { adv -= (it / 1000) * fs * Th; continue; }
+          if (typeof it === 'number') { adv -= (it / 1000) * fs * Th; parts.push({ num: it }); continue; }
           const b = strBytes(it);
-          for (let i = 0; i + info.bytes - 1 < b.length; i += info.bytes) {
-            const code = info.bytes === 2 ? (b[i] << 8) | b[i + 1] : b[i];
+          const steps = info.split ? info.split(b) : null;
+          for (let i = 0, k = 0; steps ? k < steps.length : i + info.bytes - 1 < b.length; k++) {
+            const len = steps ? steps[k].len : info.bytes;
+            const code = steps ? steps[k].cid : info.bytes === 2 ? (b[i] << 8) | b[i + 1] : b[i];
+            const a0 = adv;
             adv += ((info.width(code) / 1000) * fs + Tc + (info.bytes === 1 && code === 32 ? Tw : 0)) * Th;
+            parts.push({ glyph: b.slice(i, i + len), a0, a1: adv });
+            i += len;
             codes++;
             if (decode) str += decode(fref, code) || '';
           }
         }
       }
-      const [sx, sy] = apply(startM, 0, 0);
-      const [ex, ey] = apply(startM, adv, 0);
-      const scaleY = Math.hypot(startM[2], startM[3]);
-      shows.push({ op, pre, ok, adv, codes, text: str, owner, sx, sy, ex, ey, size: Math.abs(fs) * scaleY, horiz: Math.abs(startM[1]) < 1e-3 * Math.abs(startM[0]) && startM[0] > 0 && Math.abs(startM[2]) < 1e-3 * Math.abs(startM[3]), fs, Th, Tr, color: fill.slice() });
+      const posM = disp ? mul(startM, disp) : startM;
+      const [sx, sy] = apply(posM, 0, 0);
+      const [ex, ey] = apply(posM, adv, 0);
+      const scaleY = Math.hypot(posM[2], posM[3]);
+      shows.push({ op, pre, ok, adv, codes, text: str, owner, parts, startM: posM, fref, sx, sy, ex, ey, size: Math.abs(fs) * scaleY, horiz: Math.abs(posM[1]) < 1e-3 * Math.abs(posM[0]) && posM[0] > 0 && Math.abs(posM[2]) < 1e-3 * Math.abs(posM[3]), fs, Th, Tr, color: fill.slice() });
       tm = mul([1, 0, 0, 1, adv, 0], tm);
     };
     for (const op of ops) {
       const a = op.args;
       switch (op.op) {
-        case 'q': stack.push([ctm, fill]); break;
-        case 'Q': if (stack.length) { const s = stack.pop(); ctm = s[0]; fill = s[1]; } break;
+        // text state (font, size, spacing, scaling, leading, render mode) is part of the
+        // graphics state: Q restores it just like the transform and colour
+        case 'q': stack.push([ctm, fill, font, fs, Tc, Tw, Th, TL, Tr]); break;
+        case 'Q': if (stack.length) { const s = stack.pop(); [ctm, fill, font, fs, Tc, Tw, Th, TL, Tr] = s; } break;
         case 'cm': ctm = mul([num(a, 0), num(a, 1), num(a, 2), num(a, 3), num(a, 4), num(a, 5)], ctm); break;
         case 'g': fill = [num(a, 0), num(a, 0), num(a, 0)]; break;
         case 'rg': fill = [num(a, 0), num(a, 1), num(a, 2)]; break;
@@ -226,36 +289,60 @@ const formUse = (PL, pdfDoc) => {
 
 // targets: [{ id, x0, x1, y (PDF baseline, from bottom), size, text }]
 // Returns { ok, reason, content (new page stream text), forms: [{ref, stream, content}], colors: {id: [r,g,b]} }
-export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont) {
-  const shows = scanShows(PL, pdfDoc, page, contentText, stdFont);
+export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont, disp) {
+  const shows = scanShows(PL, pdfDoc, page, contentText, stdFont, null, disp);
 
   // which instructions sit on an edited line?
   const hits = new Map(); // show -> true
-  const perTarget = new Map(targets.map((t) => [t.id, { codes: 0, color: null }]));
+  const perTarget = new Map(targets.map((t) => [t.id, { codes: 0, color: null, hidden: 0 }]));
   for (const sh of shows) {
     if (!sh.horiz) continue;
     const lo = Math.min(sh.sx, sh.ex), hi = Math.max(sh.sx, sh.ex);
     const on = targets.filter((t) => Math.abs(sh.sy - t.y) <= Math.max(1, t.size * 0.3) && hi > t.x0 - 0.5 && lo < t.x1 + 0.5 && sh.size > t.size * 0.55 && sh.size < t.size * 1.8);
     if (!on.length) continue;
     if (!sh.ok) return { ok: false, reason: 'font without width data' };
-    if (sh.Tr === 3 || sh.Tr === 7) return { ok: false, reason: 'invisible text over a picture' };
-    // the instruction must not also carry words outside the edited line(s)
-    const span = hi - lo;
-    if (span > 1) {
-      const iv = on.map((t) => [t.x0 - t.size * 0.4, t.x1 + t.size * 0.4]).sort((p, q) => p[0] - q[0]);
-      let covered = 0, cur = null;
-      for (const [p, q] of iv) { if (!cur || p > cur[1]) { if (cur) covered += Math.max(0, Math.min(cur[1], hi) - Math.max(cur[0], lo)); cur = [p, q]; } else cur[1] = Math.max(cur[1], q); }
-      if (cur) covered += Math.max(0, Math.min(cur[1], hi) - Math.max(cur[0], lo));
-      if (covered < span * 0.9) return { ok: false, reason: 'shared instruction' };
-    }
-    hits.set(sh, true);
-    on.forEach((t) => { const p = perTarget.get(t.id); p.codes += sh.codes; if (!p.color) p.color = sh.color; });
+    const invisible = sh.Tr === 3 || sh.Tr === 7;
+    // If the instruction also carries words outside the edited line(s), only the glyphs
+    // whose middle falls on an edited line are taken out; the others stay exactly in place.
+    const inside = (x) => on.some((t) => x > t.x0 - t.size * 0.12 && x < t.x1 + t.size * 0.12);
+    let partial = false; let removed = 0;
+    const drop = sh.parts.map((g) => {
+      if (!g.glyph) return false;
+      const mid = apply(sh.startM, (g.a0 + g.a1) / 2, 0)[0];
+      const d = inside(mid); if (d) removed++; else partial = true;
+      return d;
+    });
+    if (!removed) continue;
+    hits.set(sh, partial ? drop : true);
+    on.forEach((t) => { const p = perTarget.get(t.id); if (invisible) p.hidden += removed; else { p.codes += removed; if (!p.color) p.color = sh.color; } });
   }
   for (const t of targets) {
     const p = perTarget.get(t.id);
     const chars = t.text.replace(/\s/g, '').length;
+    if (!p.codes && p.hidden) {
+      // Some reports put an invisible, searchable copy over the visible text, at slightly
+      // different positions and sizes. Take the visible glyphs in the same spot too.
+      for (const sh of shows) {
+        if (!sh.horiz || hits.has(sh) || sh.Tr === 3 || sh.Tr === 7 || !sh.ok) continue;
+        if (Math.abs(sh.sy - t.y) > t.size * 0.8 || sh.ex < t.x0 - 1 || sh.sx > t.x1 + 1) continue;
+        let removed = 0, partial = false;
+        const drop = sh.parts.map((g) => {
+          if (!g.glyph) return false;
+          const mid = apply(sh.startM, (g.a0 + g.a1) / 2, 0)[0];
+          const d = mid > t.x0 - t.size * 0.12 && mid < t.x1 + t.size * 0.12;
+          if (d) removed++; else partial = true;
+          return d;
+        });
+        if (!removed) continue;
+        hits.set(sh, partial ? drop : true);
+        p.codes += removed; if (!p.color) p.color = sh.color;
+      }
+      if (!p.codes) return { ok: false, reason: 'invisible text over a picture' };
+      continue;
+    }
     if (!p.codes) return { ok: false, reason: 'line not found in page instructions' };
-    if (chars && (p.codes < chars * 0.45 || p.codes > chars * 2.6)) return { ok: false, reason: 'character count mismatch' };
+    // text drawn two or three times over itself (fake bold) is normal; far more means a mismatch
+    if (chars && (p.codes < chars * 0.45 || p.codes > chars * 4.5)) return { ok: false, reason: 'character count mismatch' };
   }
   // group by the stream each instruction lives in
   const groups = new Map();
@@ -267,10 +354,26 @@ export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont)
   // rewrite: each hit becomes a same-width pen advance
   const rewrite = (text, list) => {
     let out = text;
+    const hex = (bytes) => bytes.map((v) => v.toString(16).padStart(2, '0')).join('');
     for (const sh of list.sort((p, q) => q.op.s - p.op.s)) {
       const k = sh.fs * sh.Th;
-      const n = k ? -(sh.adv * 1000) / k : 0;
-      out = out.slice(0, sh.op.s) + `${sh.pre}[${Number.isFinite(n) ? n.toFixed(3) : 0}] TJ` + out.slice(sh.op.e);
+      const drop = hits.get(sh);
+      let body;
+      if (drop === true) {
+        const n = k ? -(sh.adv * 1000) / k : 0;
+        body = `[${Number.isFinite(n) ? n.toFixed(3) : 0}]`;
+      } else {
+        const out2 = []; let buf = []; let gap = 0;
+        const flushGap = () => { if (gap) { out2.push((k ? -(gap * 1000) / k : 0).toFixed(3)); gap = 0; } };
+        const flushBuf = () => { if (buf.length) { out2.push(`<${hex(buf)}>`); buf = []; } };
+        sh.parts.forEach((g, i) => {
+          if (g.num !== undefined) { flushBuf(); flushGap(); out2.push(String(g.num)); return; }
+          if (drop[i]) { flushBuf(); gap += g.a1 - g.a0; } else { flushGap(); buf.push(...g.glyph); }
+        });
+        flushBuf(); flushGap();
+        body = `[${out2.join(' ')}]`;
+      }
+      out = out.slice(0, sh.op.s) + `${sh.pre}${body} TJ` + out.slice(sh.op.e);
     }
     return out;
   };
@@ -329,4 +432,18 @@ export async function makeStdFonts(PL) {
     if (!cache.has(k)) { try { cache.set(k, doc.embedStandardFont(PL.StandardFonts[k])); } catch (_) { cache.set(k, null); } }
     return cache.get(k);
   };
+}
+
+// which embedded font (by object reference) draws the text at a line's position
+// (font names can repeat in one PDF, so a name is not enough)
+export function fontRefAt(shows, x, y, w, size) {
+  let best = null, bd = 1e9;
+  for (const h of shows) {
+    if (!h.horiz || !h.fref || h.Tr === 3 || h.Tr === 7) continue;
+    if (Math.abs(h.sy - y) > Math.max(1.5, size * 0.35)) continue;
+    if (h.ex < x - 1 || h.sx > x + Math.max(2, w) + 1) continue;
+    const d = Math.abs(h.sx - x) + Math.abs(h.sy - y) * 4;
+    if (d < bd) { bd = d; best = h.fref; }
+  }
+  return best;
 }

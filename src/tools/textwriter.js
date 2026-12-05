@@ -12,7 +12,30 @@ import { parseFontName, googleFontBytes } from './fontmatch.js';
 const THAI = /[฀-๿]/;
 const THAI_CANDIDATES = ['Sarabun', 'Noto Sans Thai', 'Prompt', 'Kanit', 'IBM Plex Sans Thai', 'Anuphan', 'Niramit', 'K2D', 'Krub'];
 const THAI_FAMILIES = new Set([...THAI_CANDIDATES, 'Noto Serif Thai', 'Mitr', 'Athiti', 'Pridi', 'Trirong']);
-const LATIN_CANDIDATES = ['Arimo', 'Noto Sans', 'Inter', 'Roboto', 'Open Sans'];
+const LATIN_CANDIDATES = ['Arimo', 'Tinos', 'Noto Sans', 'Inter', 'Roboto', 'Open Sans'];
+// the 14 fonts every PDF reader has built in: text in one of these that is not embedded
+// is rewritten in the very same font (Arial is drawn as Helvetica by readers anyway)
+const STD14 = {
+  helvetica: ['Helvetica', 'HelveticaBold', 'HelveticaOblique', 'HelveticaBoldOblique'],
+  arial: ['Helvetica', 'HelveticaBold', 'HelveticaOblique', 'HelveticaBoldOblique'],
+  times: ['TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'],
+  'times new roman': ['TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'],
+  courier: ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'],
+  'courier new': ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'],
+};
+const stdFor = (rawName, bold) => {
+  if (!rawName) return null;
+  const p = parseFontName(rawName);
+  const fam = p.family.toLowerCase().replace(/\s*(roman|mt|ps)$/, '').trim();
+  const set = STD14[fam]; if (!set) return null;
+  return set[(bold ? 1 : 0) + (p.italic ? 2 : 0)];
+};
+const WINANSI = /^[\x20-\x7E -ÿ€‘’“”–—•…]$/;
+async function stdFont(ctx, name) {
+  ctx.std = ctx.std || new Map();
+  if (!ctx.std.has(name)) ctx.std.set(name, await ctx.out.embedFont(window.PDFLib.StandardFonts[name]));
+  return ctx.std.get(name);
+}
 const NAMED = { arial: 'Arimo', arialmt: 'Arimo', helvetica: 'Arimo', 'times new roman': 'Tinos', times: 'Tinos', 'courier new': 'Cousine', courier: 'Cousine', calibri: 'Noto Sans', verdana: 'Noto Sans', tahoma: 'Noto Sans' };
 const GENERIC = { sans: { latin: 'Arimo', thai: 'Noto Sans Thai' }, serif: { latin: 'Tinos', thai: 'Noto Serif Thai' }, mono: { latin: 'Cousine', thai: 'Noto Sans Thai' } };
 
@@ -80,7 +103,11 @@ async function bestSub(ctx, emb, script, bold) {
     if ((script === 'thai' && isThai) || (script === 'latin' && isLatin)) { const c = codes.find((q) => emb.hasInk(q, cp)); if (c != null) sample.push([cp, emb.widthOf(c) / 1000]); }
   });
   let best = null;
-  for (const family of script === 'thai' ? THAI_CANDIDATES : LATIN_CANDIDATES) {
+  // a Thai font's own digits and Latin letters are designed like its Thai letters, so for a
+  // Thai font the Thai families (which also carry Latin and digits) are tried first
+  const hasThai = [...emb.uni2codes.keys()].some((cp) => cp >= 0x0E01 && cp <= 0x0E3A);
+  const list = script === 'thai' ? THAI_CANDIDATES : hasThai ? [...THAI_CANDIDATES, ...LATIN_CANDIDATES] : LATIN_CANDIDATES;
+  for (const family of list) {
     let fk;
     try { fk = await fkFor(family, bold); } catch (_) { fk = null; }
     if (!fk) continue; // measured only: nothing is embedded unless it wins
@@ -164,12 +191,19 @@ export async function planLine(ctx, opts) {
     }
   };
 
-  if (opts.userBytes && orig && !opts.forceSub) {
+  // the full copy of the same font (one the user added, or hosted on the site) can draw any letter
+  const fullRun = async (str) => {
     const uf = await userFont(ctx, opts.userBytes, `user|${opts.userKey || opts.rawName}`);
-    runs.push({ kind: 'sub', text, sf: uf, scale: 1, width: uf.font.widthOfTextAtSize(text, size) });
-    usedFont = opts.userLabel || 'your font file';
-    fromFile = true;
-  } else if (emb && orig && !opts.forceSub) {
+    const t = /[฀-๿]/.test(str) ? str.replace(/ำ/g, 'ํา') : str;
+    const g = [...t].filter((ch) => { try { return uf.fk.glyphForCodePoint(ch.codePointAt(0)).id; } catch (_) { return false; } }).length;
+    if (g < [...t].length) return false; // that file lacks some of these letters too
+    runs.push({ kind: 'sub', text: t, sf: uf, scale: 1, width: uf.font.widthOfTextAtSize(t, size) });
+    return true;
+  };
+  const std = orig && !emb ? stdFor(opts.rawName, bold) : null;
+  if (emb && orig && !opts.forceSub) {
+    // 1) the PDF's own font for every letter it has; 2) the full font file for the rest;
+    // 3) the closest matching font only for what is still missing
     const parts = [];
     for (const ch of text) {
       const cp = ch.codePointAt(0);
@@ -182,12 +216,41 @@ export async function planLine(ctx, opts) {
         const c = emb.compose(part.s, size);
         runs.push({ kind: 'emb', hex: c.hex, width: c.width });
         c.missing.forEach((m) => missing.push(m));
+      } else if (opts.userBytes && await fullRun(part.s)) {
+        fromFile = true;
       } else {
         for (const ch of part.s) missing.push(ch);
         await addSub(part.s);
       }
     }
     usedFont = emb.name;
+  } else if (opts.userBytes && orig && !opts.forceSub) {
+    if (!(await fullRun(text))) await addSub(text);
+    usedFont = opts.userLabel || 'your font file';
+    fromFile = true;
+  } else if (opts.refFont && orig && !opts.forceSub) {
+    // a font the PDF names but does not include (Arial, Tahoma ... from the reader's own
+    // system): write with that very font object, so readers draw it like the rest of the page
+    const rf = opts.refFont;
+    const parts = [];
+    for (const ch of text) { const code = rf.codeOf(ch); const ok = code != null; const l = parts[parts.length - 1]; if (l && l.ok === ok) l.s += ch; else parts.push({ ok, s: ch }); }
+    for (const part of parts) {
+      if (part.ok) {
+        const codes = [...part.s].map((ch) => rf.codeOf(ch));
+        runs.push({ kind: 'ref', ref: rf.ref, hex: codes.map((c) => c.toString(16).padStart(2, '0')).join(''), width: codes.reduce((a, c) => a + rf.width(c), 0) / 1000 * size });
+      } else await addSub(part.s);
+    }
+    usedFont = rf.name || 'the document font';
+  } else if (std) {
+    // the same built-in font the original used; letters it cannot draw (Thai) use the closest match
+    const f = await stdFont(ctx, std);
+    const parts = [];
+    for (const ch of text) { const ok = WINANSI.test(ch); const l = parts[parts.length - 1]; if (l && l.ok === ok) l.s += ch; else parts.push({ ok, s: ch }); }
+    for (const part of parts) {
+      if (part.ok) runs.push({ kind: 'sub', text: part.s, sf: { font: f, family: std }, scale: 1, width: f.widthOfTextAtSize(part.s, size) });
+      else await addSub(part.s);
+    }
+    usedFont = std.replace(/([a-z])([A-Z])/g, '$1-$2');
   } else {
     await addSub(text);
     usedFont = runs[0] && runs[0].sf ? runs[0].sf.family : '';
@@ -204,10 +267,10 @@ export function emitLine(ctx, outPage, plan) {
   const [cr, cg, cb] = opts.color || [0, 0, 0];
   let pen = plan.x;
   for (const r of plan.runs) {
-    if (r.kind === 'emb') {
-      let ref = ctx.copied.get(emb);
+    if (r.kind === 'emb' || r.kind === 'ref') {
+      let ref = r.kind === 'ref' ? r.ref : ctx.copied.get(emb);
       if (!ref) { ref = copyFontInto(ctx.out, emb); ctx.copied.set(emb, ref); }
-      const tag = outPage.node.newFontDictionary(`UPMF${ctx.copied.size}`, ref);
+      const tag = outPage.node.newFontDictionary(`UPMF${ctx.copied.size + (r.kind === 'ref' ? 100 : 0)}`, ref);
       outPage.pushOperators(
         pushGraphicsState(), setFillingRgbColor(cr, cg, cb), beginText(), setFontAndSize(tag, opts.size), moveText(pen, y),
         showText(PDFHexString.of(r.hex)), endText(), popGraphicsState(),
