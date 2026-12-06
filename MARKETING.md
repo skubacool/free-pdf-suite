@@ -61,8 +61,7 @@ Body: short, mention the 70+ tools + the privacy/no-limit angle + that it instal
 ---
 
 ## 3. AlternativeTo.net
-Add a new app **upmypdf**, then list it as an alternative to **iLovePDF, Smallpdf,
-other desktop PDF software, PDF24**.
+Add a new app **upmypdf**, then list it under the popular online and desktop PDF suites.
 **Short description:**
 > Free suite of 70+ browser-based PDF tools (merge, split, compress, sign, redact,
 > convert, company seal). 100% client-side — files never leave your device. No
