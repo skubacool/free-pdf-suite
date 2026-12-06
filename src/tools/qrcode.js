@@ -6,13 +6,15 @@ export function initQRCode() {
   if (!dz) return;
 
   // Dynamically load qrcode generator library from CDN
-  const loadQRLib = () => new Promise((resolve) => {
+  let qrLib = null;
+  const loadQRLib = () => qrLib || (qrLib = new Promise((resolve, reject) => {
     if (window.QRCode) { resolve(); return; }
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js';
+    script.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js';
     script.onload = resolve;
+    script.onerror = () => { qrLib = null; reject(new Error('Could not load the QR code library. Check your connection and try again.')); };
     document.head.appendChild(script);
-  });
+  }));
 
   setupDropzone('qrcode', ([f]) => {
     st.file = f;
@@ -27,7 +29,7 @@ export function initQRCode() {
     const val = txtInput.value.trim();
     if (val.length > 0) {
       btn.disabled = false;
-      await loadQRLib();
+      try { await loadQRLib(); } catch (e) { setStatus('qrcode', `❌ ${e.message}`, 'error'); return; }
       QRCode.toCanvas(canvas, val, { margin: 1, width: 150 }, (err) => {
         if (err) console.error(err);
       });
@@ -72,32 +74,14 @@ export function initQRCode() {
         }
         
         const out = await pdfDoc.save();
-        const blob = new Blob([out], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        
-        const dlBtn = $('#dl-qrcode');
-        dlBtn.textContent = '⬇️ Download Stamped PDF';
-        dlBtn.onclick = () => {
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `QR_${st.file.name}`;
-          a.click();
-        };
-        $('#info-qrcode').textContent = 'QR Code added to the first page of the PDF.';
+        $('#dl-qrcode').textContent = '⬇️ Download Stamped PDF';
+        showResult('qrcode', out, `QR_${st.file.name}`, 'application/pdf', 'QR Code added to the first page of the PDF.');
       } else {
         // No PDF provided, just allow downloading the QR image
-        const dlBtn = $('#dl-qrcode');
-        dlBtn.textContent = '⬇️ Download QR Image';
-        dlBtn.onclick = () => {
-          const a = document.createElement('a');
-          a.href = qrDataUrl;
-          a.download = 'qrcode.png';
-          a.click();
-        };
-        $('#info-qrcode').textContent = 'QR Code generated as PNG.';
+        const png = await (await fetch(qrDataUrl)).blob();
+        $('#dl-qrcode').textContent = '⬇️ Download QR Image';
+        showResult('qrcode', png, 'qrcode.png', 'image/png', 'QR Code generated as PNG.');
       }
-
-      showResult('qrcode');
       setStatus('qrcode', '✅ Success!', 'success');
 
     } catch (e) {

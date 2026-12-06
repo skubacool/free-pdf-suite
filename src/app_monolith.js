@@ -2366,6 +2366,11 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
         const cx = c.getContext('2d');
+        if (img.bitmap) { // pdf.js 3.x: decoded image arrives as an ImageBitmap
+          cx.drawImage(img.bitmap, 0, 0);
+          c.toBlob((b) => (b ? b.arrayBuffer().then(resolve, () => resolve(null)) : resolve(null)), 'image/png');
+          return;
+        }
         const id = cx.createImageData(w, h);
         const data = img.data;
         if (img.kind === 3 && data.length >= w * h * 4) {
@@ -2399,7 +2404,6 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
           const vp = page.getViewport({ scale: 1 });
           throwaway.width = Math.ceil(vp.width); throwaway.height = Math.ceil(vp.height);
           await page.render({ canvasContext: tctx, viewport: vp }).promise; // forces image objs to resolve
-setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
           const ops = await page.getOperatorList();
           for (let k = 0; k < ops.fnArray.length; k++) {
             const fn = ops.fnArray[k];
@@ -2408,7 +2412,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
               if (typeof name !== 'string' || seen.has(i + ':' + name)) continue;
               seen.add(i + ':' + name);
               let img = null;
-              try { img = page.objs.get(name); } catch (_) {}
+              try { img = (name.startsWith('g_') ? page.commonObjs : page.objs).get(name); } catch (_) {}
               if (!img) continue;
               const buf = await imgObjToBuf(img);
               if (buf) found.push({ page: i, buf });
@@ -3065,7 +3069,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       const f = st.file; if (!f) return; const btn = $('#btn-scanned'); btn.disabled = true; hideResult('scanned');
       try {
         setStatus('scanned', 'Initializing scan emulator…');
-        const dpi = +$('select#res-scanned')?.value || 150;
+        const dpi = +$('#dpi-scanned')?.value || 150;
         const scale = dpi === 72 ? 1.0 : dpi === 150 ? 2.0 : 2.7;
         const skew = $('#skew-scanned').value;
         const noise = $('#noise-scanned').value;
@@ -6171,20 +6175,38 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
     } catch (_) {}
   }
 
+  // Home page start cards: a file dropped (or chosen) on a card opens straight in the PDF
+  // Editor / Image Workspace. The bytes travel through IndexedDB - nothing is uploaded.
+  $$('[data-handoff]').forEach((box) => {
+    const input = box.querySelector('input[type=file]');
+    const go = async (file) => {
+      if (!file) return;
+      box.classList.add('opacity-70', 'pointer-events-none');
+      try {
+        if ('indexedDB' in window) await handoffPut({ name: file.name, type: file.type, buf: await file.arrayBuffer(), target: box.dataset.handoff });
+      } catch (_) { /* open the tool empty; the person can choose the file there */ }
+      location.href = box.dataset.url;
+    };
+    if (input) input.addEventListener('change', () => go(input.files[0]));
+    box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('bg-white/10'); });
+    box.addEventListener('dragleave', () => box.classList.remove('bg-white/10'));
+    box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('bg-white/10'); go(e.dataTransfer.files[0]); });
+  });
+
   // On load, if a file was handed over, drop it straight into this tool.
   (async () => {
     try {
       if (!('indexedDB' in window)) return;
       const rec = await handoffTake();
       if (!rec || !rec.target) return;
-      const input = document.getElementById(`file-${rec.target}`);
+      const input = document.getElementById(rec.target === 'pdfeditor' ? 'pe-file' : `file-${rec.target}`);
       if (!input) return; // not this page's tool - the record is simply discarded
       const file = new File([rec.buf], rec.name || 'file', { type: rec.type || '' });
       const dt = new DataTransfer();
       dt.items.add(file);
       input.files = dt.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
-      setStatus(rec.target, `✅ Brought ${rec.name} over from the previous tool — nothing was uploaded.`, 'success');
+      setStatus(rec.target, `✅ Opened ${rec.name} — nothing was uploaded.`, 'success');
     } catch (_) {}
   })();
 
@@ -6365,6 +6387,13 @@ html.dark .bg-emerald-50{background-color:#0d3b2e!important;}
 html.dark .text-emerald-700,html.dark .text-emerald-800{color:#6ee7b7!important;}
 html.dark .border-emerald-200{border-color:#15503c!important;}
 html.dark .bg-brand-50{background-color:#1e3a8a!important;}
+html.dark .bg-rose-50{background-color:#2a1621!important;}
+html.dark .border-t-brand-600{border-top-color:#3b82f6!important;}
+html.dark .border-t-rose-500{border-top-color:#f43f5e!important;}
+html.dark .border-brand-300{border-color:#3b5bdb!important;}
+html.dark .border-rose-300{border-color:#7a2a44!important;}
+html.dark .text-rose-600{color:#fda4af!important;}
+html.dark .text-brand-600{color:#93c5fd!important;}
 html.dark .text-brand-700{color:#93c5fd!important;}
 html.dark .faq summary{color:#e2e8f0;}`;
     const s = document.createElement('style'); s.id = 'dark-css'; s.textContent = css; document.head.appendChild(s);

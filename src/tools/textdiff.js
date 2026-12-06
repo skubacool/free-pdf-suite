@@ -106,7 +106,7 @@ export function initTextDiff() {
       
       resContainer.appendChild(fragment);
 
-      showResult('textdiff');
+      $('#res-textdiff').classList.remove('hidden');
       setStatus('textdiff', '✅ Comparison complete.', 'success');
 
     } catch (e) {

@@ -52,6 +52,17 @@ export function isInstalled(family) {
   return ['monospace', 'serif', 'sans-serif'].some((g) => Math.abs(widthOf(`${q},${g}`, t) - widthOf(g, t)) > 0.5);
 }
 
+// A font download that stalls (slow office or phone network, a CDN hiccup) must never
+// freeze a tool: give each file a time limit and treat a timeout like "not found".
+export async function fetchBytes(url, ms = 15000) {
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), ms) : null;
+  try {
+    const res = await fetch(url, ac ? { signal: ac.signal } : undefined);
+    return res.ok ? await res.arrayBuffer() : null;
+  } catch (_) { return null; } finally { if (timer) clearTimeout(timer); }
+}
+
 // raw bytes of a Google font (via the @expo-google-fonts packages on jsDelivr), or null
 export async function googleFontBytes(family, weight, italic) {
   const pascal = family.replace(/[^A-Za-z0-9]/g, '');
@@ -59,7 +70,7 @@ export async function googleFontBytes(family, weight, italic) {
   for (const w of [weight, weight >= 600 ? 700 : 400]) {
     const file = `${pascal}_${w}${WNAME[w]}${italic ? '_Italic' : ''}.ttf`;
     for (const url of [`https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${file}`, `https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${w}${WNAME[w]}${italic ? '_Italic' : ''}/${file}`]) {
-      try { const res = await fetch(url); if (res.ok) return await res.arrayBuffer(); } catch (_) { /* next */ }
+      const ab = await fetchBytes(url); if (ab) return ab;
     }
   }
   return null;
@@ -76,9 +87,9 @@ async function loadGoogle(family, weight, italic) {
       const file = `${pascal}_${w}${WNAME[w]}${italic ? '_Italic' : ''}.ttf`;
       for (const url of [`https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${file}`, `https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${w}${WNAME[w]}${italic ? '_Italic' : ''}/${file}`]) {
         try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const face = new FontFace(`upm_${pascal}_${w}${italic ? 'i' : ''}`, await res.arrayBuffer(), { weight: String(w), style: italic ? 'italic' : 'normal' });
+          const ab = await fetchBytes(url);
+          if (!ab) continue;
+          const face = new FontFace(`upm_${pascal}_${w}${italic ? 'i' : ''}`, ab, { weight: String(w), style: italic ? 'italic' : 'normal' });
           await face.load();
           document.fonts.add(face);
           return { family: face.family, weight: w };

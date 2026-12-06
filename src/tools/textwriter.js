@@ -112,9 +112,12 @@ async function bestSub(ctx, emb, script, bold) {
   const twinName = NAMED[parseFontName(emb.rawName || '').family.toLowerCase()];
   const twin = script === 'latin' && twinName !== 'Noto Sans' && twinName;
   if (twin) list = [twin, ...list.filter((f) => f !== twin)];
-  for (const family of list) {
-    let fk;
-    try { fk = await fkFor(family, bold); } catch (_) { fk = null; }
+  // fetch every candidate at once, but never wait more than a few seconds in all: on a slow
+  // network the best font that has arrived wins (one at a time this could take minutes)
+  const deadline = new Promise((r) => setTimeout(r, 12000, null));
+  const fks = await Promise.all(list.map((family) => Promise.race([fkFor(family, bold).catch(() => null), deadline])));
+  for (let li = 0; li < list.length; li++) {
+    const family = list[li], fk = fks[li];
     if (!fk) continue; // measured only: nothing is embedded unless it wins
     const up = fk.unitsPerEm;
     const ratios = [], diffs = [];

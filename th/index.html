@@ -117,7 +117,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/tailwind.css?v=7" />
+  <link rel="stylesheet" href="/tailwind.css?v=8" />
   <style>
     ::selection { background:#2563EB; color:#fff; }
     .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
@@ -159,7 +159,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=34"></script>
+  <script defer src="../app.js?v=36"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 
@@ -214,9 +214,44 @@
           สำหรับ<span class="text-brand-600">งานและการเรียน</span>
         </h1>
         <p class="mt-4 max-w-2xl mx-auto text-slate-600 text-lg">
-          รวมไฟล์ แยกหน้า บีบอัด แปลงไฟล์ และเซ็นเอกสาร PDF ได้ในไม่กี่วินาที
+          แก้ไข เซ็น แปลงไฟล์ และจัดการเอกสาร PDF ได้ในเบราว์เซอร์
           ฟรี ไม่ต้องสมัครสมาชิก ไม่มีลายน้ำ
         </p>
+
+        <!-- Start here: the two main workspaces -->
+        <div class="home-start mt-8 grid lg:grid-cols-3 gap-4 text-left">
+          <div class="lg:col-span-2 flex flex-col bg-white border border-slate-200 border-t-4 border-t-brand-600 rounded-2xl shadow-sm p-5 md:p-7">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-2xl">&#x1F4DD;</span>
+              <div>
+                <div class="text-xl md:text-2xl font-extrabold text-slate-900">โปรแกรมแก้ไข PDF</div>
+                <div class="text-xs font-bold uppercase tracking-wider text-brand-600">เริ่มที่นี่ &middot; ทุกเครื่องมือ PDF ในที่เดียว</div>
+              </div>
+            </div>
+            <p class="mt-3 text-sm md:text-base text-slate-600">พิมพ์ทับข้อความเดิมด้วยฟอนต์เดิม เปลี่ยนรูป เพิ่มข้อความ ไฮไลต์ เซ็นชื่อ และจัดเรียงหน้า รวมถึงใส่ลายน้ำ เลขหน้า ปิดข้อมูลลับ บีบอัด OCR ใส่รหัสผ่าน และแปลงเป็น Word หรือ Excel ได้ในไฟล์เดียวกันที่เปิดอยู่</p>
+            <label data-handoff="pdfeditor" data-url="../pdf-editor/" class="home-drop mt-5 grow flex flex-col items-center justify-center gap-1 border-2 border-dashed border-brand-300 bg-brand-50 rounded-xl px-4 py-7 text-center cursor-pointer hover:border-brand-500 transition">
+              <input type="file" accept="application/pdf,.pdf" class="hidden" />
+              <span class="text-3xl">&#x1F4C4;</span>
+              <span class="font-bold text-lg text-slate-900">ลากไฟล์ PDF มาวางที่นี่เพื่อเริ่มแก้ไข</span>
+              <span class="text-sm text-slate-500">หรือ <span class="underline font-semibold text-brand-600">เลือกไฟล์</span></span>
+            </label>
+            <a href="../pdf-editor/" class="mt-4 self-start inline-flex items-center gap-1 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-5 py-2.5 text-sm">เปิดโปรแกรมแก้ไข PDF &rarr;</a>
+          </div>
+          <div class="flex flex-col bg-white border border-slate-200 border-t-4 border-t-rose-500 rounded-2xl shadow-sm p-5 md:p-7">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-2xl">&#x1F5BC;&#xFE0F;</span>
+              <div class="text-xl md:text-2xl font-extrabold text-slate-900">พื้นที่ทำงานรูปภาพ</div>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">ปรับขนาด ครอบตัด หมุน ลบพื้นหลัง ใส่ลายน้ำ บีบอัด หรือแปลงรูปภาพ &mdash; ทำตามลำดับใดก็ได้ ยกเลิกได้ทุกเมื่อ บันทึกเป็น PDF ได้</p>
+            <label data-handoff="workspace" data-url="../image-workspace/" class="home-drop mt-5 grow flex flex-col items-center justify-center gap-1 border-2 border-dashed border-rose-300 bg-rose-50 rounded-xl px-4 py-7 text-center cursor-pointer hover:border-rose-500 transition">
+              <input type="file" accept="image/*,.heic,.heif" class="hidden" />
+              <span class="text-3xl">&#x1F4F7;</span>
+              <span class="font-bold text-slate-900">ลากรูปภาพมาวางที่นี่</span>
+              <span class="text-sm text-slate-500">หรือ <span class="underline font-semibold text-rose-600">เลือกไฟล์</span></span>
+            </label>
+            <a href="../image-workspace/" class="mt-4 self-start inline-flex items-center gap-1 border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold rounded-xl px-5 py-2.5 text-sm">เปิดพื้นที่ทำงานรูปภาพ &rarr;</a>
+          </div>
+        </div>
         <div class="mt-8 max-w-2xl mx-auto relative">
           <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">🔍</span>
           <input type="search" id="search-tools" autocomplete="off" style="padding-left:2.9rem;padding-right:2.9rem;font-size:1.05rem" class="w-full py-4 bg-white border border-slate-300 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all text-slate-900" placeholder="ค้นหาเครื่องมือ PDF — รวมไฟล์ บีบอัด เซ็นเอกสาร แปลงไฟล์…" />
@@ -234,7 +269,7 @@
         <div class="mt-10 grid sm:grid-cols-3 gap-3 max-w-3xl mx-auto text-sm">
           <div class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3">
             <span class="w-7 h-7 shrink-0 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center">1</span>
-            <span class="text-slate-700 font-medium">เลือกเครื่องมือด้านล่าง</span>
+            <span class="text-slate-700 font-medium">เปิดไฟล์ด้านบน หรือเลือกเครื่องมือ</span>
           </div>
           <div class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3">
             <span class="w-7 h-7 shrink-0 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center">2</span>
@@ -248,22 +283,6 @@
       </section>
 
       <section class="pb-10">
-        <a href="../pdf-editor/" class="toolcard flex flex-col sm:flex-row sm:items-center gap-4 bg-gradient-to-r from-slate-900 to-brand-700 text-white rounded-2xl p-5 md:p-6 mb-8 border border-slate-900">
-          <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">&#x1F4DD;</span>
-          <span class="grow">
-            <span class="block font-bold text-lg">ใหม่: โปรแกรมแก้ไข PDF &mdash; ทุกเครื่องมือในที่เดียว ฟรี</span>
-            <span class="block text-sm text-slate-200 mt-0.5">คลิกข้อความแล้วพิมพ์ทับได้ทันทีด้วยฟอนต์เดิม ย้ายหรือเปลี่ยนรูป เพิ่มข้อความ ไฮไลต์ วาด เซ็นชื่อ และจัดเรียงหน้า รวมถึงใส่ลายน้ำ เลขหน้า ปิดข้อมูลลับ บีบอัด OCR ใส่รหัสผ่าน และแปลงเป็น Word หรือ Excel ได้ในไฟล์เดียวกันที่เปิดอยู่ ไม่มีการอัปโหลดไฟล์</span>
-          </span>
-          <span class="shrink-0 inline-flex items-center gap-1 bg-white text-slate-900 font-bold rounded-xl px-4 py-2 text-sm">เปิดโปรแกรมแก้ไข PDF &rarr;</span>
-        </a>
-        <a href="../image-workspace/" class="toolcard flex flex-col sm:flex-row sm:items-center gap-4 bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-2xl p-5 md:p-6 -mt-4 mb-8 border border-rose-600">
-          <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">🖼️</span>
-          <span class="grow">
-            <span class="block font-bold text-lg">ใหม่: พื้นที่ทำงานรูปภาพ &mdash; แนวคิดเดียวกัน สำหรับรูปภาพ</span>
-            <span class="block text-sm text-rose-100 mt-0.5">เปิดไฟล์ JPG, PNG, WebP หรือ HEIC ครั้งเดียว แล้วปรับขนาด ครอบตัด หมุน ลบพื้นหลัง ใส่ลายน้ำ บีบอัด หรือแปลงไฟล์ &mdash; ใช้เครื่องมือใดก็ได้ ตามลำดับใดก็ได้ ยกเลิกได้ทุกเมื่อ บันทึกเป็น PDF ได้ด้วย</span>
-          </span>
-          <span class="shrink-0 inline-flex items-center gap-1 bg-white text-rose-600 font-bold rounded-xl px-4 py-2 text-sm">เปิดพื้นที่ทำงานรูปภาพ &rarr;</span>
-        </a>
         <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 mt-8">จัดระเบียบเอกสาร</h2>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <a href="merge-pdf/" class="toolcard block bg-white border border-slate-200 rounded-2xl p-5 text-left">

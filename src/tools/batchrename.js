@@ -41,18 +41,7 @@ export function initBatchRename() {
       }
 
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      const url = URL.createObjectURL(zipBlob);
-
-      const dlBtn = $('#dl-batchrename');
-      dlBtn.onclick = () => {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'Renamed_PDFs.zip';
-        a.click();
-      };
-
-      $('#info-batchrename').textContent = `Renamed and zipped ${files.length} files.`;
-      showResult('batchrename');
+      showResult('batchrename', zipBlob, 'Renamed_PDFs.zip', 'application/zip', `Renamed and zipped ${files.length} files.`);
       setStatus('batchrename', '✅ Files renamed successfully!', 'success');
 
     } catch (e) {
