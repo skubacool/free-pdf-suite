@@ -159,7 +159,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=33"></script>
+  <script defer src="../app.js?v=34"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 
@@ -251,18 +251,10 @@
         <a href="../pdf-editor/" class="toolcard flex flex-col sm:flex-row sm:items-center gap-4 bg-gradient-to-r from-slate-900 to-brand-700 text-white rounded-2xl p-5 md:p-6 mb-8 border border-slate-900">
           <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">&#x1F4DD;</span>
           <span class="grow">
-            <span class="block font-bold text-lg">ใหม่: โปรแกรมแก้ไข PDF &mdash; แก้ไฟล์ได้เหมือน Acrobat ฟรี</span>
-            <span class="block text-sm text-slate-200 mt-0.5">คลิกข้อความแล้วพิมพ์ทับได้ทันทีด้วยฟอนต์เดิม ย้ายหรือเปลี่ยนรูป เพิ่มข้อความ ไฮไลต์ วาด เซ็นชื่อ และจัดเรียงหน้า ในหน้าจอเดียว ไม่มีการอัปโหลดไฟล์</span>
+            <span class="block font-bold text-lg">ใหม่: โปรแกรมแก้ไข PDF &mdash; ทุกเครื่องมือในที่เดียว เหมือน Acrobat ฟรี</span>
+            <span class="block text-sm text-slate-200 mt-0.5">คลิกข้อความแล้วพิมพ์ทับได้ทันทีด้วยฟอนต์เดิม ย้ายหรือเปลี่ยนรูป เพิ่มข้อความ ไฮไลต์ วาด เซ็นชื่อ และจัดเรียงหน้า รวมถึงใส่ลายน้ำ เลขหน้า ปิดข้อมูลลับ บีบอัด OCR ใส่รหัสผ่าน และแปลงเป็น Word หรือ Excel ได้ในไฟล์เดียวกันที่เปิดอยู่ ไม่มีการอัปโหลดไฟล์</span>
           </span>
           <span class="shrink-0 inline-flex items-center gap-1 bg-white text-slate-900 font-bold rounded-xl px-4 py-2 text-sm">เปิดโปรแกรมแก้ไข PDF &rarr;</span>
-        </a>
-        <a href="../pdf-workspace/" class="toolcard flex flex-col sm:flex-row sm:items-center gap-4 bg-gradient-to-r from-brand-600 to-indigo-600 text-white rounded-2xl p-5 md:p-6 -mt-4 mb-8 border border-brand-700">
-          <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">🧰</span>
-          <span class="grow">
-            <span class="block font-bold text-lg">ใหม่: พื้นที่ทำงาน PDF &mdash; เปิดครั้งเดียว แก้ไขได้ทุกอย่าง</span>
-            <span class="block text-sm text-brand-100 mt-0.5">โปรแกรมแก้ไขสไตล์เดสก์ท็อปในเบราว์เซอร์ของคุณ: เปิด PDF แล้วปลดล็อก หมุน ใส่ลายน้ำ เพิ่มข้อความ เซ็นชื่อ ปิดข้อมูลลับ บีบอัด หรือใส่รหัสผ่าน &mdash; ใช้เครื่องมือใดก็ได้ ตามลำดับใดก็ได้ ยกเลิกได้ทุกเมื่อ</span>
-          </span>
-          <span class="shrink-0 inline-flex items-center gap-1 bg-white text-brand-700 font-bold rounded-xl px-4 py-2 text-sm">เปิดพื้นที่ทำงาน PDF &rarr;</span>
         </a>
         <a href="../image-workspace/" class="toolcard flex flex-col sm:flex-row sm:items-center gap-4 bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-2xl p-5 md:p-6 -mt-4 mb-8 border border-rose-600">
           <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">🖼️</span>
@@ -274,11 +266,6 @@
         </a>
         <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 mt-8">จัดระเบียบเอกสาร</h2>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <a href="../pdf-workspace/" class="toolcard block bg-white border border-slate-200 rounded-2xl p-5 text-left">
-            <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-brand-50 text-2xl">&#x1F9F0;</span>
-            <div class="font-bold mt-3">พื้นที่ทำงาน PDF</div>
-            <p class="text-sm text-slate-500 mt-1">เปิดไฟล์ PDF ครั้งเดียว ใช้เครื่องมือใดก็ได้ตามลำดับที่ต้องการ เหมือนโปรแกรมแก้ไข PDF บนเครื่อง</p>
-          </a>
           <a href="merge-pdf/" class="toolcard block bg-white border border-slate-200 rounded-2xl p-5 text-left">
             <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-blue-50 text-2xl">🗂️</span>
             <div class="font-bold mt-3">รวมไฟล์ PDF</div>

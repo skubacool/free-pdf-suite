@@ -55,25 +55,22 @@ const hexToRgb = (c) => { const n = parseInt(c.slice(1), 16); return [((n >> 16)
 const rgbToHex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
 
 // tools that open another page of the site with the current PDF handed over
-const HANDOFF = [
-  { key: 'pdf2word', url: 'pdf-to-word', label: 'Export to Word', icon: 'export' },
-  { key: 'pdf2excel', url: 'pdf-to-excel', label: 'Export to Excel', icon: 'export' },
-  { key: 'pdf2jpg', url: 'pdf-to-jpg', label: 'Export to JPG', icon: 'export' },
-  { key: 'merge', url: 'merge-pdf', label: 'Combine files', icon: 'combine' },
-  { key: 'compress', url: 'compress-pdf', label: 'Compress a PDF', icon: 'compress' },
-  { key: 'protect', url: 'protect-pdf', label: 'Protect a PDF', icon: 'lock' },
-  { key: 'findredact', url: 'find-and-redact-pdf', label: 'Redact a PDF', icon: 'redact' },
-  { key: 'ocr', url: 'ocr-pdf', label: 'Scan & OCR', icon: 'ocr' },
-  { key: 'rmwatermark', url: 'remove-watermark-pdf', label: 'Remove watermark', icon: 'drop' },
-  { key: 'formcreate', url: 'create-pdf-form', label: 'Create a form', icon: 'form' },
-  { key: 'certsign', url: 'digital-signature-pdf', label: 'Digital signature', icon: 'cert' },
-  { key: 'pdfa', url: 'pdf-to-pdfa', label: 'Archive (PDF/A)', icon: 'archive' },
+// The site's other tools, run inside the editor on the open document (their panels are part
+// of the editor page). 'apply': the result replaces the document (Undo takes it back);
+// 'download': the result is a separate file (a password-locked or signed copy, Word, JPG ...)
+// and the document stays open as it is.
+const MORE_TOOLS = [
+  { group: 'Page design', items: [['watermark', '💧', 'Watermark'], ['pagenum', '🔢', 'Page numbers'], ['headfoot', '📄', 'Header & footer'], ['crop', '✂️', 'Crop pages'], ['removeblank', '🧹', 'Remove blank pages']] },
+  { group: 'Redact & clean up', items: [['redact', '⬛', 'Redact areas'], ['findredact', '🕵️', 'Find & redact'], ['rmwatermark', '🧼', 'Remove watermark'], ['erase', '🧽', 'Smart erase'], ['flatten', '🧊', 'Flatten']] },
+  { group: 'Optimize', items: [['compress', '🗜️', 'Compress (smaller copy)', 'download'], ['ocr', '🔎', 'Make searchable (OCR)'], ['grayscale', '🌑', 'Grayscale copy', 'download'], ['pdfa', '🗄️', 'PDF/A archive'], ['formcreate', '📋', 'Create a form']] },
+  { group: 'Protect', items: [['protect', '🔒', 'Add a password', 'download'], ['certsign', '🔏', 'Digital signature', 'download']] },
+  { group: 'Convert & split', items: [['pdf2word', '📝', 'Export to Word', 'download'], ['pdf2excel', '📊', 'Export to Excel', 'download'], ['pdf2ppt', '📽️', 'Export to PowerPoint', 'download'], ['pdf2jpg', '🖼️', 'Export to JPG', 'download'], ['split', '🪓', 'Split PDF', 'download']] },
 ];
 
 export function initPdfEditor() {
   const root = document.getElementById('pe-app');
   if (!root) return;
-  const { loadPdfJs, PDFLib, fmtBytes, baseName } = window.appHelpers;
+  const { PDFLib, fmtBytes, baseName } = window.appHelpers;
   const PL = PDFLib;
   const { PDFDocument, rgb, degrees, BlendMode } = PL;
   const $ = (s, r = document) => r.querySelector(s);
@@ -182,7 +179,11 @@ export function initPdfEditor() {
   async function loadBytes(bytes, affected) {
     const prevCount = st.pdf ? st.pdf.numPages : 0;
     st.bytes = bytes;
-    st.pdf = await loadPdfJs(bytes.slice().buffer);
+    // the editor keeps its own pdf.js document: the shared loader closes its oldest documents
+    // when tools in the side sheet open theirs, which must never be the one on screen
+    const prevDoc = st.pdf;
+    st.pdf = await window.pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+    if (prevDoc) setTimeout(() => { try { prevDoc.destroy(); } catch (_) { /* already closed */ } }, 4000);
     st.lib = null; st.fonts = null; st.segs = {}; st.imgs = {}; st.shows = {};
     if (affected === 'all' || st.pdf.numPages !== prevCount) await buildPages();
     else for (const n of affected) await renderPage(n, true);
@@ -1083,24 +1084,80 @@ export function initPdfEditor() {
     if (a === 'open') $('#pe-file').click();
     else if (a === 'pages') showPanel('pages');
     else if (a === 'sign') openSign();
+    else if (a === 'find') openFind();
     else setTool(a);
     if (window.innerWidth < 900) root.classList.add('left-closed');
   }));
-  const tlist = $('#pe-handoff');
-  HANDOFF.forEach((h) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pe-toolitem';
-    b.innerHTML = `<span class="pe-ico pe-ico-${h.icon}"></span><span></span>`;
-    b.lastChild.textContent = h.label;
-    b.addEventListener('click', async () => {
-      if (!st.bytes) { location.href = `${appBase()}${h.url}/`; return; }
-      try {
-        endEdit(true);
-        const db = await new Promise((res, rej) => { const r = indexedDB.open('upmypdf', 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('handoff')) r.result.createObjectStore('handoff'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-        await new Promise((res, rej) => { const t = db.transaction('handoff', 'readwrite'); t.objectStore('handoff').put({ name: st.name.replace(/\.pdf$/i, '') + '.pdf', type: 'application/pdf', buf: st.bytes.slice().buffer, target: h.key }, 'pending'); t.oncomplete = res; t.onerror = () => rej(t.error); });
-        location.href = `${appBase()}${h.url}/`;
-      } catch (err) { toast(`Could not pass the file on: ${err.message || err}`, 'error'); }
+  // ---------------------------------------------------------------- more tools (side sheet)
+  const { feedTool, onResult, hideResult } = window.appHelpers;
+  const more = $('#pe-moretools');
+  const sheetTools = new Map();
+  MORE_TOOLS.forEach((g) => {
+    const items = g.items.filter(([key]) => document.getElementById(`panel-${key}`));
+    if (!items.length) return;
+    const h = document.createElement('div'); h.className = 'pe-moregrp'; h.textContent = g.group; more.appendChild(h);
+    items.forEach(([key, icon, label, mode]) => {
+      const t = { key, icon, label, mode: mode || 'apply' };
+      sheetTools.set(key, t);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pe-toolitem'; b.dataset.sheet = key;
+      b.innerHTML = '<span class="pe-emo"></span><span></span>';
+      b.firstChild.textContent = icon; b.lastChild.textContent = label;
+      b.addEventListener('click', () => openSheet(key));
+      more.appendChild(b);
     });
-    tlist.appendChild(b);
+  });
+  const docFile = () => new File([st.bytes], st.name.replace(/\.pdf$/i, '') + '.pdf', { type: 'application/pdf' });
+  function closeSheet() {
+    const t = st.sheet; if (!t) return;
+    const panel = document.getElementById(`panel-${t.key}`);
+    if (panel) { panel.classList.add('hidden'); $('#pe-panels').appendChild(panel); }
+    $('#pe-sheet').classList.toggle('show', false);
+    root.classList.toggle('sheet-open', false); window.dispatchEvent(new Event('resize'));
+    $$('[data-sheet]').forEach((b) => b.classList.toggle('on', false));
+    st.sheet = null;
+  }
+  async function openSheet(key) {
+    const t = sheetTools.get(key); if (!t) return;
+    if (!st.bytes) { $('#pe-file').click(); return; }
+    await endEdit(true);
+    await queue; // pending edits are in the document first
+    closeSheet();
+    closeFind();
+    const panel = document.getElementById(`panel-${key}`);
+    $('#pe-sheet-body').appendChild(panel);
+    panel.classList.toggle('hidden', false);
+    hideResult(key);
+    $('#pe-sheet-ico').textContent = t.icon;
+    $('#pe-sheet-title').textContent = t.label;
+    $('#pe-sheet-note').textContent = t.mode === 'apply'
+      ? 'Works on the open document. The result appears on your pages (Undo takes it back).'
+      : 'Makes a separate file from the open document; your document stays open here.';
+    $('#pe-sheet').classList.add('show');
+    root.classList.add('sheet-open'); window.dispatchEvent(new Event('resize'));
+    $$('[data-sheet]').forEach((b) => b.classList.toggle('on', b.dataset.sheet === key));
+    st.sheet = t;
+    if (window.innerWidth < 900) root.classList.add('left-closed');
+    try { await feedTool(key, docFile()); } catch (err) { toast(`❌ ${err.message || err}`, 'error'); }
+    $('#pe-sheet-body').scrollTop = 0;
+  }
+  $('#pe-sheet-close').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.sheet && !st.editing) closeSheet(); });
+  onResult(async (tool, blob) => {
+    const t = st.sheet;
+    if (!t || t.key !== tool || t.mode !== 'apply' || blob.type !== 'application/pdf') return;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    closeSheet();
+    hideResult(tool);
+    await enqueue(`${t.label}…`, async () => {
+      const before = st.bytes;
+      try {
+        await loadBytes(bytes, 'all');
+        st.undo.push(before); if (st.undo.length > 40) st.undo.shift();
+        st.redo = [];
+        updateUndo();
+        toast(`${t.icon} ${t.label} applied. Undo takes it back.`);
+      } catch (err) { await loadBytes(before, 'all'); toast(`❌ ${err.message || err}`, 'error'); }
+    });
   });
 
   // ---------------------------------------------------------------- find & replace
