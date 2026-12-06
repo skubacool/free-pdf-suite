@@ -175,9 +175,10 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
   const { PDFName, PDFDict, PDFArray, PDFRef } = PL;
   const ctx = pdfDoc.context;
   const shows = [];
-  const walk = (text, res, owner, ctm0, fill0, depth) => {
+  const walk = (text, res, owner, ctm0, fill0, depth, alpha0 = 1) => {
     const fontInfo = fontInfoFactory(PL, ctx, res, stdFont);
-    let fontsDict = null; let xoDict = null;
+    let fontsDict = null; let xoDict = null; let gsDict = null;
+    try { gsDict = res ? res.lookupMaybe(PDFName.of('ExtGState'), PDFDict) : null; } catch (_) { /* none */ }
     try { fontsDict = res ? res.lookupMaybe(PDFName.of('Font'), PDFDict) : null; } catch (_) { /* none */ }
     try { xoDict = res ? res.lookupMaybe(PDFName.of('XObject'), PDFDict) : null; } catch (_) { /* none */ }
     const fontRefOf = (name) => { try { const r = fontsDict && fontsDict.get(PDFName.of(name)); return r instanceof PDFRef ? r : null; } catch (_) { return null; } };
@@ -185,6 +186,7 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
     let ctm = ctm0; const stack = [];
     let fill = fill0;
     let tm = ID, tlm = ID, fs = 0, font = null, Tc = 0, Tw = 0, Th = 1, TL = 0, Tr = 0;
+    let alpha = alpha0; // fill opacity from /ca (PowerPoint draws some text fully transparent over a picture of it)
     const show = (op, items, pre) => {
       const info = font ? fontInfo(font) : null;
       const fref = font ? fontRefOf(font) : null;
@@ -212,7 +214,7 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
       const [sx, sy] = apply(posM, 0, 0);
       const [ex, ey] = apply(posM, adv, 0);
       const scaleY = Math.hypot(posM[2], posM[3]);
-      shows.push({ op, pre, ok, adv, codes, text: str, owner, parts, startM: posM, fref, sx, sy, ex, ey, size: Math.abs(fs) * scaleY, horiz: Math.abs(posM[1]) < 1e-3 * Math.abs(posM[0]) && posM[0] > 0 && Math.abs(posM[2]) < 1e-3 * Math.abs(posM[3]), fs, Th, Tr, color: fill.slice() });
+      shows.push({ op, pre, ok, adv, codes, text: str, owner, parts, startM: posM, fref, sx, sy, ex, ey, size: Math.abs(fs) * scaleY, horiz: Math.abs(posM[1]) < 1e-3 * Math.abs(posM[0]) && posM[0] > 0 && Math.abs(posM[2]) < 1e-3 * Math.abs(posM[3]), fs, Th, Tr, alpha, color: fill.slice() });
       tm = mul([1, 0, 0, 1, adv, 0], tm);
     };
     for (const op of ops) {
@@ -220,8 +222,8 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
       switch (op.op) {
         // text state (font, size, spacing, scaling, leading, render mode) is part of the
         // graphics state: Q restores it just like the transform and colour
-        case 'q': stack.push([ctm, fill, font, fs, Tc, Tw, Th, TL, Tr]); break;
-        case 'Q': if (stack.length) { const s = stack.pop(); [ctm, fill, font, fs, Tc, Tw, Th, TL, Tr] = s; } break;
+        case 'q': stack.push([ctm, fill, font, fs, Tc, Tw, Th, TL, Tr, alpha]); break;
+        case 'Q': if (stack.length) { const s = stack.pop(); [ctm, fill, font, fs, Tc, Tw, Th, TL, Tr, alpha] = s; } break;
         case 'cm': ctm = mul([num(a, 0), num(a, 1), num(a, 2), num(a, 3), num(a, 4), num(a, 5)], ctm); break;
         case 'g': fill = [num(a, 0), num(a, 0), num(a, 0)]; break;
         case 'rg': fill = [num(a, 0), num(a, 1), num(a, 2)]; break;
@@ -238,6 +240,14 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
         case 'Tz': Th = num(a, 0) / 100; break;
         case 'TL': TL = num(a, 0); break;
         case 'Tr': Tr = num(a, 0); break;
+        case 'gs': {
+          try {
+            const g = gsDict && gsDict.lookup(PDFName.of(a[0] && a[0].name));
+            const ca = g && g.lookup ? g.lookup(PDFName.of('ca')) : null;
+            if (ca && ca.asNumber) alpha = ca.asNumber();
+          } catch (_) { /* unreadable state: keep the opacity */ }
+          break;
+        }
         case 'Tm': tm = tlm = [num(a, 0), num(a, 1), num(a, 2), num(a, 3), num(a, 4), num(a, 5)]; break;
         case 'Td': tlm = mul([1, 0, 0, 1, num(a, 0), num(a, 1)], tlm); tm = tlm; break;
         case 'TD': TL = -num(a, 1); tlm = mul([1, 0, 0, 1, num(a, 0), num(a, 1)], tlm); tm = tlm; break;
@@ -256,7 +266,7 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
             const m = mt ? mt.asArray().map((v) => (v.asNumber ? v.asNumber() : 0)) : ID;
             const fres = xo.dict.lookupMaybe(PDFName.of('Resources'), PDFDict) || res;
             const ftext = streamText(PL, xo);
-            walk(ftext, fres, { ref, stream: xo, text: ftext }, mul(m, ctm), fill, depth + 1);
+            walk(ftext, fres, { ref, stream: xo, text: ftext }, mul(m, ctm), fill, depth + 1, alpha);
           } catch (_) { /* unreadable form: its text is simply not editable this way */ }
           break;
         }
@@ -289,7 +299,9 @@ const formUse = (PL, pdfDoc) => {
 
 // targets: [{ id, x0, x1, y (PDF baseline, from bottom), size, text }]
 // Returns { ok, reason, content (new page stream text), forms: [{ref, stream, content}], colors: {id: [r,g,b]} }
-export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont, disp) {
+// hiddenOk: the line exists only as invisible text whose visible copy is a picture that the
+// caller removes, so the invisible glyphs are what gets replaced
+export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont, disp, hiddenOk) {
   const shows = scanShows(PL, pdfDoc, page, contentText, stdFont, null, disp);
 
   // which instructions sit on an edited line?
@@ -301,7 +313,7 @@ export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont,
     const on = targets.filter((t) => Math.abs(sh.sy - t.y) <= Math.max(1, t.size * 0.3) && hi > t.x0 - 0.5 && lo < t.x1 + 0.5 && sh.size > t.size * 0.55 && sh.size < t.size * 1.8);
     if (!on.length) continue;
     if (!sh.ok) return { ok: false, reason: 'font without width data' };
-    const invisible = sh.Tr === 3 || sh.Tr === 7;
+    const invisible = sh.Tr === 3 || sh.Tr === 7 || sh.alpha < 0.02;
     // If the instruction also carries words outside the edited line(s), only the glyphs
     // whose middle falls on an edited line are taken out; the others stay exactly in place.
     const inside = (x) => on.some((t) => x > t.x0 - t.size * 0.12 && x < t.x1 + t.size * 0.12);
@@ -323,7 +335,7 @@ export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont,
       // Some reports put an invisible, searchable copy over the visible text, at slightly
       // different positions and sizes. Take the visible glyphs in the same spot too.
       for (const sh of shows) {
-        if (!sh.horiz || hits.has(sh) || sh.Tr === 3 || sh.Tr === 7 || !sh.ok) continue;
+        if (!sh.horiz || hits.has(sh) || sh.Tr === 3 || sh.Tr === 7 || sh.alpha < 0.02 || !sh.ok) continue;
         if (Math.abs(sh.sy - t.y) > t.size * 0.8 || sh.ex < t.x0 - 1 || sh.sx > t.x1 + 1) continue;
         let removed = 0, partial = false;
         const drop = sh.parts.map((g) => {
@@ -337,6 +349,7 @@ export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont,
         hits.set(sh, partial ? drop : true);
         p.codes += removed; if (!p.color) p.color = sh.color;
       }
+      if (!p.codes && hiddenOk) p.codes = p.hidden;
       if (!p.codes) return { ok: false, reason: 'invisible text over a picture' };
       continue;
     }

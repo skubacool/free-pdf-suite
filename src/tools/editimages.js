@@ -43,7 +43,9 @@ export function scanImages(PL, pdfDoc, page) {
           const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
           const bbox = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
           if (bbox[2] - bbox[0] < 2 || bbox[3] - bbox[1] < 2) continue; // hairline images are decoration
-          const rec = { op, owner, res, name, ref, ctm, bbox, afterTop: null, topCtm: null };
+          // the picture's own pixel size (PowerPoint uses 2 x 2 images stretched behind text as fills)
+          const px = (k) => { try { const v = obj.dict.lookup(PDFName.of(k)); return v && v.asNumber ? v.asNumber() : 0; } catch (_) { return 0; } };
+          const rec = { op, owner, res, name, ref, ctm, bbox, pw: px('Width'), ph: px('Height'), afterTop: null, topCtm: null };
           out.push(rec);
           if (!owner) pending.push(rec);
         } else if (sub === '/Form' && lvl < 3) {
@@ -60,6 +62,46 @@ export function scanImages(PL, pdfDoc, page) {
   };
   walk(pageContentText(PL, pdfDoc, page), page.node.Resources(), null, ID, 0);
   return out;
+}
+
+// A "text picture": PowerPoint / Canva sometimes draw a line of text as a tiny one-colour
+// image (2 x 2 pixels) stretched over the line, with a sharp transparency mask that holds the
+// letter shapes. The real text sits on top, fully transparent. Returns the picture's colour
+// [r, g, b] (0..1), or null when the picture is not like that.
+export function textPictureColor(PL, pdfDoc, img) {
+  const { PDFName, PDFArray, PDFRef } = PL;
+  try {
+    if (!img.pw || !img.ph || img.pw * img.ph > 16) return null;
+    const obj = img.ref instanceof PDFRef ? pdfDoc.context.lookup(img.ref) : img.ref;
+    if (!obj || !obj.dict || !obj.dict.get(PDFName.of('SMask'))) return null;
+    const sm = obj.dict.lookup(PDFName.of('SMask'));
+    const smW = sm && sm.dict ? sm.dict.lookup(PDFName.of('Width')) : null;
+    if (!smW || !smW.asNumber || smW.asNumber() < 40) return null; // the mask must carry real shapes
+    const bpcV = obj.dict.lookup(PDFName.of('BitsPerComponent'));
+    const bpc = bpcV && bpcV.asNumber ? bpcV.asNumber() : 8;
+    let data;
+    try { data = PL.decodePDFRawStream(obj).decode(); } catch (_) { data = obj.getContents ? obj.getContents() : new Uint8Array(); }
+    const cs = obj.dict.lookup(PDFName.of('ColorSpace'));
+    const fromBase = (base, bytes) => {
+      const b = String(base);
+      if (b.includes('Gray')) return [bytes[0] / 255, bytes[0] / 255, bytes[0] / 255];
+      if (b.includes('CMYK')) { const [c, m, y, k] = bytes.slice(0, 4).map((v) => v / 255); return [(1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k)]; }
+      return [bytes[0] / 255, bytes[1] / 255, bytes[2] / 255];
+    };
+    if (cs instanceof PDFArray && String(cs.get(0)) === '/Indexed') {
+      const base = cs.lookup(1);
+      const n = String(base).includes('Gray') ? 1 : String(base).includes('CMYK') ? 4 : 3;
+      const lk = cs.lookup(3);
+      let tbl;
+      if (lk && lk.asBytes) tbl = lk.asBytes();
+      else if (lk && lk.dict) tbl = PL.decodePDFRawStream(lk).decode();
+      else return null;
+      const idx = bpc >= 8 ? data[0] : (data[0] >> (8 - bpc)) & ((1 << bpc) - 1);
+      return fromBase(base, Array.from(tbl.slice(idx * n, idx * n + n)));
+    }
+    if (bpc !== 8 || !cs) return null;
+    return fromBase(cs, Array.from(data.slice(0, 4)));
+  } catch (_) { return null; }
 }
 
 // the page-space change for one picture's edit state

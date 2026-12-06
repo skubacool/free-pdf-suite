@@ -186,7 +186,7 @@
     #pe-app[data-pt="highlight"] .pe-ov, #pe-app[data-pt="box"] .pe-ov, #pe-app[data-pt="whiteout"] .pe-ov { cursor:crosshair; }
     #pe-app[data-pt="draw"] .pe-ov { cursor:crosshair; touch-action:none; }
     #pe-app[data-pt="place"] .pe-ov { cursor:copy; }
-    .pe-line { position:absolute; border-radius:3px; cursor:text; }
+    .pe-line { position:absolute; border-radius:3px; cursor:text; z-index:6000; } /* text wins over pictures under it */
     .pe-line:hover { outline:1.5px solid rgba(37,99,235,.65); background:rgba(37,99,235,.06); }
     .pe-line.dim { pointer-events:none; }
     .pe-imgbox { position:absolute; cursor:pointer; touch-action:none; }
@@ -279,7 +279,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=32"></script>
+  <script defer src="../app.js?v=33"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 <body class="pe-body" data-ads="on">

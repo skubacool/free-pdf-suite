@@ -13,7 +13,8 @@ import { parseFontName, resolveFont } from './fontmatch.js';
 import { loadEmbeddedFonts } from './embeddedfont.js';
 import { makeContext, planLine, emitLine } from './textwriter.js';
 import { planVectorErase, pageContentText, setPageContent, setFormContent, makeStdFonts, scanShows, fontRefAt } from './vectoredit.js';
-import { scanImages, applyImageEdits, editedBox } from './editimages.js';
+import { scanImages, applyImageEdits, editedBox, textPictureColor } from './editimages.js';
+import { matchPictureFont } from './picfont.js';
 import { blendFill } from './erase.js';
 import { idbGetAll, idbPut, keyOfName, appBase } from './edittext.js';
 import { localFontBytes } from './ttc.js';
@@ -164,7 +165,7 @@ export function initPdfEditor() {
       buf = await decryptIfNeeded(buf);
       if (!buf) return;
       st.name = file.name || 'document.pdf';
-      st.undo = []; st.redo = [];
+      st.undo = []; st.redo = []; st.picFamilies = new Set();
       st.userFonts = await idbGetAll();
       await loadBytes(buf, 'all');
       $('#pe-empty').classList.add('hidden');
@@ -214,7 +215,7 @@ export function initPdfEditor() {
         updateUndo();
         return res && res.info ? res.info : true;
       } catch (err) {
-        toast(`❌ ${err.message || err}`, 'error');
+        console.error('[upmypdf] edit failed', err); toast(`❌ ${err.message || err}`, 'error');
         return false;
       }
     });
@@ -389,6 +390,7 @@ export function initPdfEditor() {
       const r = vp.convertToViewportRectangle(img.bbox);
       const x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]), w = Math.abs(r[2] - r[0]), h = Math.abs(r[3] - r[1]);
       if (w * h > vp.width * vp.height * 0.9) return; // a full-page background is not offered as a picture to edit
+      if ((img.pw && img.pw <= 4) || (img.ph && img.ph <= 4)) return; // a tiny stretched image is a colour fill (PowerPoint), not a picture
       const d = document.createElement('div');
       d.className = 'pe-imgbox' + (st.selImg && st.selImg.n === n && st.selImg.i === i ? ' sel' : '');
       d.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${Math.max(1, Math.round(5000 - (w * h) / 100))}`;
@@ -430,6 +432,16 @@ export function initPdfEditor() {
       }
       const v = pg.view; const y = v[3] - ref.line.base, x = ref.line.x + v[0];
       const near = st.shows[n].filter((h) => Math.abs(h.sy - y) < Math.max(1.5, ref.size * 0.35) && h.ex > x - 1 && h.sx < x + Math.max(2, ref.line.w) + 1)[0];
+      if (near && near.alpha < 0.02) {
+        // transparent text over a one-colour picture of it: the picture's colour is what shows
+        const lib = await getLib(); const lp = lib.getPage(n - 1);
+        for (const img of scanImages(PL, lib, lp)) {
+          const b = img.bbox; const cy = (b[1] + b[3]) / 2;
+          if (cy < y - ref.size * 0.3 || cy > y + ref.size || b[2] < x || b[0] > x + ref.line.w) continue;
+          const c = textPictureColor(PL, lib, img);
+          if (c) return c;
+        }
+      }
       return near ? near.color : null;
     } catch (_) { return null; }
   }
@@ -576,6 +588,56 @@ export function initPdfEditor() {
     } catch (_) { return null; }
   }
 
+  // Slides saved from PowerPoint / Canva may show a line as a one-colour picture with the
+  // letter shapes in its mask, under the real text drawn fully transparent. To edit such a
+  // line, the picture is removed and the text is written again, visibly, in the picture's colour.
+  async function swapTextPictures(doc, n, lp, olds, ids, text, view0) {
+    if (!olds.length) return null;
+    const imgs = scanImages(PL, doc, lp);
+    const same = (a, b) => a === b || (Math.abs(a.line.x - b.line.x) < 0.5 && Math.abs(a.line.base - b.line.base) < 0.5);
+    const others = (await getSegs(n)).filter((q) => !olds.some((it) => same(it.s, q)));
+    const rectOf = (s) => [s.line.x + view0[0], view0[3] - s.line.base - s.size * 0.3, s.line.x + s.line.w + view0[0], view0[3] - s.line.base + s.size * 1.0];
+    const hit = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0.5 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0.5;
+    const found = []; const colors = {};
+    for (const it of olds) {
+      const r = rectOf(it.s);
+      const pics = imgs.map((img, i) => ({ img, i })).filter(({ img }) => {
+        const b = img.bbox;
+        if (!hit(b, r) || b[3] - b[1] > it.s.size * 2.5) return false;
+        const cy = (b[1] + b[3]) / 2;
+        return cy > r[1] && cy < r[3];
+      });
+      let col = null;
+      for (const p of pics) {
+        const c = textPictureColor(PL, doc, p.img);
+        if (!c) continue;
+        // the picture must hold nothing but the edited line(s)
+        if (others.some((q) => hit(p.img.bbox, rectOf(q)))) return null;
+        if (!found.some((f) => f.i === p.i)) found.push(p);
+        if (!col) { col = c; it.picImg = p.img; }
+      }
+      if (!col) return null;
+      colors[ids.get(it)] = col;
+    }
+    // the font people actually see in the picture (the invisible copy names a stand-in)
+    for (const it of olds) {
+      try { const m = await matchPictureFont(PL, doc, it.picImg.ref, it.s.line.str, it.s.bold, it.s.emb && it.s.emb.fk, [...(st.picFamilies || [])]); if (m) { it.picFont = m; (st.picFamilies = st.picFamilies || new Set()).add(m.family); } } catch (_) { /* keep the PDF's font */ }
+    }
+    const plan = planVectorErase(PL, doc, lp, olds.map((it) => ({ id: ids.get(it), x0: it.s.line.x + view0[0], x1: it.s.line.x + it.s.line.w + view0[0], y: view0[3] - it.s.line.base, size: it.s.size, text: it.s.line.str })), text, st.stdFont, undefined, true);
+    if (!plan.ok) return null;
+    if (plan.content !== null) setPageContent(PL, doc, lp, plan.content);
+    (plan.forms || []).forEach((f) => setFormContent(PL, doc, f.ref, f.stream, f.content));
+    // the same pictures, found again in the rewritten content, are taken out
+    const again = scanImages(PL, doc, lp);
+    const del = {};
+    found.forEach(({ img }) => {
+      const k = again.findIndex((q) => q.name === img.name && Math.abs(q.bbox[0] - img.bbox[0]) < 0.01 && Math.abs(q.bbox[1] - img.bbox[1]) < 0.01);
+      if (k >= 0) del[k] = { del: true };
+    });
+    await applyImageEdits(PL, doc, { [n]: del });
+    return { ok: true, content: null, forms: [], colors };
+  }
+
   async function writeLines(doc, n, items) {
     items.forEach((it) => { it.e.text = String(it.e.text).replace(/[\u0000-\u001F\u007F]/g, ''); });
     const pg = await st.pdf.getPage(n);
@@ -584,7 +646,12 @@ export function initPdfEditor() {
     const wctx = makeContext(doc);
     if (!st.stdFont) st.stdFont = await makeStdFonts(PL);
     const lp = doc.getPage(n - 1);
-    const optsFor = ({ s, e }, color, pageH, dx = 0) => {
+    const optsFor = ({ s, e, picFont }, color, pageH, dx = 0) => {
+      if (picFont) {
+        // a line shown as a picture: written in the font matched to that picture
+        const align = e.align === 'auto' ? s.autoAlign : e.align;
+        return { text: e.text, size: e.size, base: s.line.base, x0: s.line.x + dx, x1: s.line.x + s.line.w + dx, align, color, emb: null, rawName: picFont.family, userKey: `pic|${picFont.family}|${picFont.w}`, userBytes: picFont.bytes, userLabel: picFont.family, tracking: (picFont.track || 0) * e.size, family: 'orig', bold: e.bold, forceSub: false, pageH };
+      }
       const align = e.align === 'auto' ? (s.isNew ? 'left' : s.autoAlign) : e.align;
       const ref = s.isNew ? s.tpl : s;
       const rawName = ref ? ref.rawName : '';
@@ -631,6 +698,7 @@ export function initPdfEditor() {
         vec = olds.length
           ? planVectorErase(PL, doc, lp, olds.map((it) => ({ id: ids.get(it), x0: it.s.line.x + view0[0], x1: it.s.line.x + it.s.line.w + view0[0], y: view0[3] - it.s.line.base, size: it.s.size, text: it.s.line.str })), text, st.stdFont)
           : { ok: true, content: null, forms: [], colors: {} };
+        if (!vec.ok && vec.reason === 'invisible text over a picture') vec = await swapTextPictures(doc, n, lp, olds, ids, text, view0) || vec;
         if (vec.ok && items.some((it) => it.s.isNew)) {
           const shows = scanShows(PL, doc, lp, text, st.stdFont).filter((h) => h.horiz);
           items.filter((it) => it.s.isNew && it.s.tpl).forEach((it) => {

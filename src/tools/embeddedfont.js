@@ -89,6 +89,10 @@ export class EmbFont {
   hasInk(code, cp) {
     const g = this.glyph(code);
     if (!g) return false;
+    // glyph 0 is the "missing letter" box; a simple font's width of 0 marks a code the
+    // subset left out (PowerPoint keeps the whole glyph table but only the used outlines)
+    if (!g.id && !(this.kind === 'cid' && code === 0)) return false;
+    if (this.kind === 'simple' && cp !== 0x20 && cp !== 0xA0 && this.widths.size && this.widths.get(code) === 0) return false;
     if (cp === 0x20 || cp === 0xA0 || cp === 0x200B) return true;
     try { return g.path.commands.length > 0 || g.bbox.maxX > g.bbox.minX; } catch (_) { return true; }
   }

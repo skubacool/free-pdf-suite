@@ -36,7 +36,7 @@ async function stdFont(ctx, name) {
   if (!ctx.std.has(name)) ctx.std.set(name, await ctx.out.embedFont(window.PDFLib.StandardFonts[name]));
   return ctx.std.get(name);
 }
-const NAMED = { arial: 'Arimo', arialmt: 'Arimo', helvetica: 'Arimo', 'times new roman': 'Tinos', times: 'Tinos', 'courier new': 'Cousine', courier: 'Cousine', calibri: 'Noto Sans', verdana: 'Noto Sans', tahoma: 'Noto Sans' };
+const NAMED = { arial: 'Arimo', arialmt: 'Arimo', helvetica: 'Arimo', 'times new roman': 'Tinos', times: 'Tinos', 'courier new': 'Cousine', courier: 'Cousine', calibri: 'Noto Sans', cambria: 'Caladea', verdana: 'Noto Sans', tahoma: 'Noto Sans' };
 const GENERIC = { sans: { latin: 'Arimo', thai: 'Noto Sans Thai' }, serif: { latin: 'Tinos', thai: 'Noto Serif Thai' }, mono: { latin: 'Cousine', thai: 'Noto Sans Thai' } };
 
 const bytesCache = new Map();
@@ -106,7 +106,12 @@ async function bestSub(ctx, emb, script, bold) {
   // a Thai font's own digits and Latin letters are designed like its Thai letters, so for a
   // Thai font the Thai families (which also carry Latin and digits) are tried first
   const hasThai = [...emb.uni2codes.keys()].some((cp) => cp >= 0x0E01 && cp <= 0x0E3A);
-  const list = script === 'thai' ? THAI_CANDIDATES : hasThai ? [...THAI_CANDIDATES, ...LATIN_CANDIDATES] : LATIN_CANDIDATES;
+  let list = script === 'thai' ? THAI_CANDIDATES : hasThai ? [...THAI_CANDIDATES, ...LATIN_CANDIDATES] : LATIN_CANDIDATES;
+  // a font with a free metric twin (Calibri -> Carlito, Cambria -> Caladea, Arial -> Arimo ...) tries it first
+  // (Carlito, the Calibri twin, is left out: pdf-lib cannot embed it)
+  const twinName = NAMED[parseFontName(emb.rawName || '').family.toLowerCase()];
+  const twin = script === 'latin' && twinName !== 'Noto Sans' && twinName;
+  if (twin) list = [twin, ...list.filter((f) => f !== twin)];
   for (const family of list) {
     let fk;
     try { fk = await fkFor(family, bold); } catch (_) { fk = null; }
@@ -197,7 +202,8 @@ export async function planLine(ctx, opts) {
     const t = /[฀-๿]/.test(str) ? str.replace(/ำ/g, 'ํา') : str;
     const g = [...t].filter((ch) => { try { return uf.fk.glyphForCodePoint(ch.codePointAt(0)).id; } catch (_) { return false; } }).length;
     if (g < [...t].length) return false; // that file lacks some of these letters too
-    runs.push({ kind: 'sub', text: t, sf: uf, scale: 1, width: uf.font.widthOfTextAtSize(t, size) });
+    const tr = opts.tracking || 0; // letter spacing in points (lines matched to a slide picture)
+    runs.push({ kind: 'sub', text: t, sf: uf, scale: 1, tracking: tr, width: uf.font.widthOfTextAtSize(t, size) + tr * [...t].length });
     return true;
   };
   const std = orig && !emb ? stdFor(opts.rawName, bold) : null;
@@ -256,7 +262,8 @@ export async function planLine(ctx, opts) {
     usedFont = runs[0] && runs[0].sf ? runs[0].sf.family : '';
   }
   const total = runs.reduce((a, r) => a + r.width, 0);
-  const x = opts.align === 'right' ? opts.x1 - total : opts.align === 'center' ? (opts.x0 + opts.x1) / 2 - total / 2 : opts.x0;
+  let x = opts.align === 'right' ? opts.x1 - total : opts.align === 'center' ? (opts.x0 + opts.x1) / 2 - total / 2 : opts.x0;
+  if (x < 0 && opts.x0 >= 0) x = opts.x0; // a longer line never runs off the left edge of the page
   return { runs, width: total, x, missing: [...new Set(missing)], dropped: [...new Set(dropped)], usedFont, fromFile, opts, emb };
 }
 
@@ -276,7 +283,9 @@ export function emitLine(ctx, outPage, plan) {
         showText(PDFHexString.of(r.hex)), endText(), popGraphicsState(),
       );
     } else {
+      if (r.tracking) outPage.pushOperators(pushGraphicsState(), window.PDFLib.setCharacterSpacing(r.tracking));
       outPage.drawText(r.text, { x: pen, y, size: opts.size * r.scale, font: r.sf.font, color: rgb(cr, cg, cb) });
+      if (r.tracking) outPage.pushOperators(popGraphicsState());
     }
     pen += r.width;
   }
