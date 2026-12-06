@@ -1,7 +1,7 @@
 // Annotate PDF — highlight, draw freehand, add boxes / ellipses / arrows and
 // pin sticky notes, then download. Marks are drawn straight into the page, so
 // they show in every viewer; sticky notes are written as real PDF /Text
-// annotations (with their own icon) so Acrobat, Preview and the browser PDF
+// annotations (with their own icon) so Preview and the browser PDF
 // viewers all show the comment popup. The original page content stays vector.
 const TOOLS = [
   ['pen', '✏️', 'Pen'],

@@ -1,4 +1,4 @@
-// Workspace — an Acrobat-style editor: the file is opened once and stays
+// Workspace — a full-page editor: the file is opened once and stays
 // loaded; a tool rail lets the user apply any tool, in any order, as many
 // times as they like. Every tool is the site's normal panel (own options, own
 // button); this module feeds the working file into whichever tool is opened,

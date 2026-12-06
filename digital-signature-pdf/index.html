@@ -72,8 +72,8 @@
       },
       {
         "@type": "Question",
-        "name": "Why does Acrobat say the signer is unverified?",
-        "acceptedAnswer": { "@type": "Answer", "text": "A self-signed certificate is not issued by an authority Acrobat knows. The signature is still valid and tamper-evident; the recipient can add your certificate to their trusted list." }
+        "name": "Why does my PDF reader say the signer is unverified?",
+        "acceptedAnswer": { "@type": "Answer", "text": "A self-signed certificate is not issued by an authority your PDF reader already trusts. The signature is still valid and tamper-evident; the recipient can add your certificate to their trusted list." }
       },
       {
         "@type": "Question",
@@ -262,7 +262,7 @@
 
           <article class="mt-10 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
             <h2 class="text-2xl font-bold">A Signature That Proves Nothing Changed</h2>
-            <p class="mt-4 text-slate-600 leading-relaxed">A drawn or typed signature is only a picture. A digital signature is a cryptographic seal: it fingerprints the whole document, signs that fingerprint with your certificate&rsquo;s private key, and stores the result inside the PDF. Open it in Acrobat or another reader and it shows whether the file is unchanged since you signed.</p>
+            <p class="mt-4 text-slate-600 leading-relaxed">A drawn or typed signature is only a picture. A digital signature is a cryptographic seal: it fingerprints the whole document, signs that fingerprint with your certificate&rsquo;s private key, and stores the result inside the PDF. Open it in a PDF reader and it shows whether the file is unchanged since you signed.</p>
             <p class="mt-4 text-slate-600 leading-relaxed">Bring your own .p12 or .pfx certificate, or let the tool create a self-signed one in seconds. You can add a visible stamp with your name and the time on any page, or sign invisibly.</p>
             <h2 class="text-2xl font-bold mt-10">Good to Know</h2>
             <p class="mt-4 text-slate-600 leading-relaxed">A self-signed certificate proves integrity, but readers cannot vouch for who you are until the recipient chooses to trust your certificate; for contracts that need an assured identity, use a certificate from a recognised authority. The signing happens in your browser and the key is never uploaded. For a drawn-style signature use <a href="../sign-pdf/" class="text-brand-600 hover:underline">Sign PDF</a>.</p>
@@ -280,8 +280,8 @@
                 <p class="mt-2.5 text-slate-600">PKCS#12 files (.p12 or .pfx) with a private key. If a file was exported with very new encryption and will not open, re-export it with the older 3DES option.</p>
               </details>
               <details class="faq border-b border-slate-200 py-4">
-                <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold">Why does Acrobat say the signer is unverified?</summary>
-                <p class="mt-2.5 text-slate-600">A self-signed certificate is not issued by an authority Acrobat knows. The signature is still valid and tamper-evident; the recipient can add your certificate to their trusted list.</p>
+                <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold">Why does my PDF reader say the signer is unverified?</summary>
+                <p class="mt-2.5 text-slate-600">A self-signed certificate is not issued by an authority your PDF reader already trusts. The signature is still valid and tamper-evident; the recipient can add your certificate to their trusted list.</p>
               </details>
               <details class="faq border-b border-slate-200 py-4">
                 <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold">Is my private key uploaded?</summary>

@@ -256,11 +256,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://upmypdf.com/sign-pdf/sign-without-acrobat/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://upmypdf.com/compress-pdf/under-10mb/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -462,11 +457,6 @@
   </url>
   <url>
     <loc>https://upmypdf.com/free-smallpdf-alternative/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/free-adobe-acrobat-alternative/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

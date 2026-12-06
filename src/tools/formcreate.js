@@ -1,6 +1,6 @@
 // Create Fillable PDF Form — open any PDF (or start from a blank page), drag
 // to place text boxes, check boxes, drop-downs and radio buttons, and download
-// a PDF with real AcroForm fields that Acrobat, Preview and browsers can fill
+// a PDF with real AcroForm fields that PDF readers and browsers can fill
 // in. Built on pdf-lib's form API; runs entirely in the browser.
 const TYPES = [
   ['text', '🔤', 'Text box'],
