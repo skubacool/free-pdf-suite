@@ -69,6 +69,36 @@ async function helvetica(ctx) {
   return ctx.helv;
 }
 
+// A Thai font swaps in alternate glyphs (a lowered or narrower tone mark: uni0E48.narrow) that no
+// character maps to. pdf-lib's text map lists only glyphs a character maps to, so for those the
+// map held nothing and copying or searching the edited text returned e.g. "ทีˠ" for "ที่".
+// While text is laid out, add every glyph it used to the map with the characters it came from.
+const isPUA = (cp) => cp >= 0xE000 && cp <= 0xF8FF;
+function fixAlternateGlyphs(font) {
+  try {
+    const emb = font.embedder;
+    if (!emb || emb.subset || !emb.glyphCache || !emb.font.layout) return font; // a subset font's map is built from the glyphs actually used, which is already right
+    const encode = emb.encodeText.bind(emb);
+    let list = null, byId = null;
+    emb.encodeText = (text) => {
+      try {
+        const run = emb.font.layout(text, emb.fontFeatures).glyphs; // lay out first: the glyphs then keep the characters they came from
+        if (!list) { list = emb.glyphCache.access(); byId = new Map(list.map((g) => [g.id, g])); }
+        for (const g of run) {
+          const src = (g.codePoints || []).filter((cp) => cp != null);
+          if (!src.length) continue;
+          // a private-use code is not the letter it draws: fonts that name their glyphs (TH Krub ...)
+          // are read correctly by the PDF viewer already, so those are left alone
+          if (byId.has(g.id) || src.some(isPUA)) continue;
+          byId.set(g.id, g); list.push(g); list.sort((x, y) => x.id - y.id);
+        }
+      } catch (_) { /* keep the default map */ }
+      return encode(text);
+    };
+  } catch (_) { /* a font whose glyph list cannot be read keeps the default map */ }
+  return font;
+}
+
 async function subFont(ctx, family, bold) {
   const key = `${family}|${bold}`;
   if (ctx.subs.has(key)) return ctx.subs.get(key);
@@ -77,7 +107,7 @@ async function subFont(ctx, family, bold) {
   const fk = window.fontkit.create(new Uint8Array(bytes));
   // pdf-lib's subsetter renders some Latin fonts blank, so Latin fonts are embedded whole; Thai fonts subset fine
   const thaiFont = THAI_FAMILIES.has(family);
-  const font = await ctx.out.embedFont(bytes, { subset: thaiFont });
+  const font = fixAlternateGlyphs(await ctx.out.embedFont(bytes, { subset: thaiFont }));
   const o = { font, fk, family };
   ctx.subs.set(key, o);
   return o;
@@ -85,7 +115,7 @@ async function subFont(ctx, family, bold) {
 async function userFont(ctx, bytes, key) {
   if (ctx.subs.has(key)) return ctx.subs.get(key);
   const fk = window.fontkit.create(new Uint8Array(bytes));
-  const font = await ctx.out.embedFont(bytes, { subset: bytes.byteLength > 300000 });
+  const font = fixAlternateGlyphs(await ctx.out.embedFont(bytes, { subset: bytes.byteLength > 300000 }));
   const o = { font, fk, family: 'your font' };
   ctx.subs.set(key, o);
   return o;

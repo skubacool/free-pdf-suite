@@ -94,3 +94,9 @@ Terms and Conditions of the Font Computer Program
 
 DISCLAIMER
 THE FONT COMPUTER PROGRAM AND RELATED FILES ARE PROVIDED “AS IS” AND WITHOUT WARRANTY OF ANY KIND.  NO GUARANTEES ARE MADE THAT THIS FONT COMPUTER PROGRAM WILL WORK AS EXPECTED OR WILL BE DEVELOPED FURTHUR IN ANY SPECIFIC WAY.  THERE IS NO OFFER OR GUARANTEE OF TECHNICAL SUPPORT.
+
+TH Charmonman and TH Srisakdi
+The 2006 government fonts of these names are owned by Prof. Dr. Srisakdi Charmonman and are not
+redistributable by third parties, so they are NOT hosted here. Documents that use them are edited
+with the Charmonman and Srisakdi typefaces in fonts/g/ (same designs, released under the SIL Open
+Font License in 2018 - see fonts/g/LICENSES.txt).

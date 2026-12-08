@@ -41,7 +41,8 @@ export const idbPut = async (k, v) => { try { const db = await idb(); db.transac
 // ("THSarabunIT?") still means the IT๙ font
 export const famKey = (family) => {
   const f = family.toLowerCase().replace(/[๐-๙]/g, (c) => String(c.charCodeAt(0) - 0x0E50)).replace(/[^a-z0-9฀-๿]/g, '');
-  return /^th(sarabun|niramit)it$/.test(f) ? f + '9' : f;
+  if (/^th(sarabun|niramit)it$/.test(f)) return f + '9';
+  return /^th(charmonman|srisakdi)$/.test(f) ? f.slice(2) : f; // the 2006 government fonts are the same typefaces as the hosted OFL releases
 };
 const fontKey = (family, weight, italic) => `${famKey(family)}|${weight}|${italic ? 'i' : 'n'}`;
 export const keyOfName = (raw, weightOverride) => { const p = parseFontName(raw); return fontKey(p.family, weightOverride || p.weight, p.italic); };

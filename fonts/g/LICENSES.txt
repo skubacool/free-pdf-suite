@@ -13,6 +13,8 @@ Bai Jamjuree (12 files) - SIL Open Font License 1.1
   Copyright 2018 Bai Jamjuree (https://github.com/cadsondemak/Bai-Jamjuree)
 Chakra Petch (10 files) - SIL Open Font License 1.1
   Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+Charmonman (2 files) - SIL Open Font License 1.1
+  Copyright 2018 The Charmonman Project Authors (https://github.com/cadsondemak/Charmonman)
 Charm (2 files) - SIL Open Font License 1.1
   Copyright 2018 The Charm Project Authors (https://github.com/cadsondemak/charm)
 Chonburi (1 files) - SIL Open Font License 1.1
@@ -89,6 +91,8 @@ Sarabun (16 files) - SIL Open Font License 1.1
   Copyright 2018 The Sarabun Project Authors (https://github.com/cadsondemak/Sarabun)
 Source Sans 3 (16 files) - SIL Open Font License 1.1
   © 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’
+Srisakdi (2 files) - SIL Open Font License 1.1
+  Copyright 2018 The Srisakdi Project Authors (https://github.com/cadsondemak/Srisakdi)
 Sriracha (1 files) - SIL Open Font License 1.1
   Copyright (c) 2015, Cadson Demak (info@cadsondemak.com), Copyright (c) 2014, Pablo Impallari (www.impallari.com|impallari@gmail.com)
 Taviraj (18 files) - SIL Open Font License 1.1
