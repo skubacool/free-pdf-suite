@@ -37,7 +37,7 @@ export const idbGetAll = async () => {
   } catch (_) { return new Map(); }
 };
 export const idbPut = async (k, v) => { try { const db = await idb(); db.transaction('fonts', 'readwrite').objectStore('fonts').put(v, k); } catch (_) {} };
-const fontKey = (family, weight, italic) => `${family.toLowerCase().replace(/[^a-z0-9฀-๿]/g, '').replace(/^thsarabunpsk/, 'thsarabunnew')}|${weight}|${italic ? 'i' : 'n'}`; // PSK shares the New design
+const fontKey = (family, weight, italic) => `${family.toLowerCase().replace(/[^a-z0-9฀-๿]/g, '')}|${weight}|${italic ? 'i' : 'n'}`; // TH Sarabun PSK has its own files in fonts/
 export const keyOfName = (raw, weightOverride) => { const p = parseFontName(raw); return fontKey(p.family, weightOverride || p.weight, p.italic); };
 // Company fonts hosted on the site itself (fonts/manifest.json lists the files). When a PDF uses a
 // family listed there, its full font is loaded automatically for every visitor on every device.

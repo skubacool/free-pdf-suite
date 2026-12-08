@@ -4,7 +4,7 @@
  *    deploy is picked up immediately; fall back to cache only when offline.
  *  - jsdelivr libraries (version-pinned, immutable): cache-first for speed/offline.
  * This avoids the classic PWA trap where cache-first serves stale app.js forever. */
-const CACHE = 'upmypdf-v4';
+const CACHE = 'upmypdf-v5';
 const CORE = [
   '/',
   '/app.js',
@@ -51,6 +51,19 @@ self.addEventListener('fetch', (e) => {
       caches.match(req).then((cached) => cached ||
         fetch(req).then((r) => {
           if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); }
+          return r;
+        }))
+    );
+    return;
+  }
+
+  // Hosted font files never change once published — cache-first, so a font is
+  // downloaded once per device and then works instantly (and offline).
+  if (url.origin === location.origin && /\/fonts\/[^/]+\.(ttf|otf)$/i.test(url.pathname)) {
+    e.respondWith(
+      caches.match(req).then((cached) => cached ||
+        fetch(req).then((r) => {
+          if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); }
           return r;
         }))
     );
