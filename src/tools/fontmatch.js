@@ -18,20 +18,24 @@ const GENERIC = {
   serif: '"Times New Roman",Times,"Noto Serif Thai","Noto Sans Thai",serif',
   mono: '"Courier New",Courier,monospace',
 };
-const WEIGHTS = [['thin', 100], ['extralight', 200], ['ultralight', 200], ['light', 300], ['regular', 400], ['normal', 400], ['book', 400], ['medium', 500], ['semibold', 600], ['demibold', 600], ['bold', 700], ['extrabold', 800], ['heavy', 800], ['black', 900]];
+const WEIGHTS = [['thin', 100], ['hairline', 100], ['extralight', 200], ['ultralight', 200], ['light', 300], ['regular', 400], ['normal', 400], ['book', 400], ['medium', 500], ['semibold', 600], ['demibold', 600], ['bold', 700], ['extrabold', 800], ['heavy', 800], ['black', 900]];
 const WNAME = { 100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold', 900: 'Black' };
+
+// a weight/style word glued to the end of a family ("KanitSemiBold", "CalibriLight", "ArialBold")
+const STYLE_TAIL = /(Thin|Hairline|ExtraLight|UltraLight|Light|Regular|Normal|Book|Medium|SemiBold|DemiBold|ExtraBold|UltraBold|Heavy|Black|Bold|Italic|Oblique)+$/;
 
 // "ABCDEF+Sarabun-Bold" -> { family:'Sarabun', weight:700, italic:false, mono, serif }
 export function parseFontName(raw) {
   const name = String(raw || '').replace(/^[A-Z]{6}\+/, '');
   const parts = name.split(/[-,]/);
   let fam = parts[0].replace(/(PSMT|MT|PS)$/, '');
-  const style = parts.slice(1).join(' ').toLowerCase() + ' ' + (/(Bold|Italic|Oblique|Black|Light|Medium)$/.exec(fam) ? fam.toLowerCase() : '');
-  fam = fam.replace(/(Bold|Italic|Oblique)+$/, '');
+  const tail = STYLE_TAIL.exec(fam);
+  const style = parts.slice(1).join(' ').toLowerCase() + ' ' + (tail ? tail[0].toLowerCase() : '');
+  if (tail && tail.index > 0) fam = fam.slice(0, tail.index);
   const pretty = fam.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Za-z])(\d)/g, '$1 $2').trim();
-  let weight = 400;
-  for (const [k, v] of WEIGHTS) if (style.includes(k)) weight = Math.max(weight === 400 ? 0 : weight, v);
-  if (/bold/.test(style) && weight < 700) weight = 700;
+  // the most specific weight word wins: "semibold" is 600 (not "bold"), "extralight" 200 (not "light")
+  let weight = 400, best = '';
+  for (const [k, v] of WEIGHTS) if (style.includes(k) && k.length > best.length) { best = k; weight = v; }
   return {
     family: pretty || 'Arial',
     weight,
@@ -63,13 +67,27 @@ export async function fetchBytes(url, ms = 15000) {
   } catch (_) { return null; } finally { if (timer) clearTimeout(timer); }
 }
 
-// raw bytes of a Google font (via the @expo-google-fonts packages on jsDelivr), or null
+// Fonts hosted on the site itself (fonts/manifest.json): Thai National Fonts and other
+// company fonts by PostScript name, and Google fonts under g/ named like the
+// @expo-google-fonts files ("g/Kanit_600SemiBold_Italic.ttf").
+export const appBase = () => { const a = typeof document !== 'undefined' && document.querySelector('script[src*="app.js"]'); return a ? new URL('.', a.src).href : '/'; };
+let siteListP = null;
+export const siteFontList = () => siteListP || (siteListP = fetch(`${appBase()}fonts/manifest.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
+export const siteFontUrl = (file) => `${appBase()}fonts/${file.split('/').map(encodeURIComponent).join('/')}`;
+// the candidate URLs for one Google font file: the site's own copy first, then jsDelivr
+async function googleUrls(pkg, file, folder) {
+  const list = await siteFontList();
+  return [...(list.includes(`g/${file}`) ? [siteFontUrl(`g/${file}`)] : []),
+    `https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${file}`, `https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${folder}/${file}`];
+}
+
+// raw bytes of a Google font (the site's copy, else the @expo-google-fonts packages on jsDelivr), or null
 export async function googleFontBytes(family, weight, italic) {
   const pascal = family.replace(/[^A-Za-z0-9]/g, '');
   const pkg = family.replace(/\s+/g, '-').replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().replace(/[^a-z0-9-]/g, '');
   for (const w of [weight, weight >= 600 ? 700 : 400]) {
     const file = `${pascal}_${w}${WNAME[w]}${italic ? '_Italic' : ''}.ttf`;
-    for (const url of [`https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${file}`, `https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${w}${WNAME[w]}${italic ? '_Italic' : ''}/${file}`]) {
+    for (const url of await googleUrls(pkg, file, `${w}${WNAME[w]}${italic ? '_Italic' : ''}`)) {
       const ab = await fetchBytes(url); if (ab) return ab;
     }
   }
@@ -85,7 +103,7 @@ async function loadGoogle(family, weight, italic) {
     const tryWeights = [weight, weight >= 600 ? 700 : 400];
     for (const w of tryWeights) {
       const file = `${pascal}_${w}${WNAME[w]}${italic ? '_Italic' : ''}.ttf`;
-      for (const url of [`https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${file}`, `https://cdn.jsdelivr.net/npm/@expo-google-fonts/${pkg}/${w}${WNAME[w]}${italic ? '_Italic' : ''}/${file}`]) {
+      for (const url of await googleUrls(pkg, file, `${w}${WNAME[w]}${italic ? '_Italic' : ''}`)) {
         try {
           const ab = await fetchBytes(url);
           if (!ab) continue;

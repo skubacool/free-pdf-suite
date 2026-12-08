@@ -12,7 +12,7 @@
 // the font file you add).
 import { blendFill } from './erase.js';
 import { extractLines, addTextLayer, fixMsThai } from './textlayer.js';
-import { parseFontName } from './fontmatch.js';
+import { parseFontName, appBase, siteFontList, siteFontUrl } from './fontmatch.js';
 import { loadEmbeddedFonts } from './embeddedfont.js';
 import { makeContext, planLine, emitLine } from './textwriter.js';
 import { localFontBytes } from './ttc.js';
@@ -41,7 +41,43 @@ const fontKey = (family, weight, italic) => `${family.toLowerCase().replace(/[^a
 export const keyOfName = (raw, weightOverride) => { const p = parseFontName(raw); return fontKey(p.family, weightOverride || p.weight, p.italic); };
 // Company fonts hosted on the site itself (fonts/manifest.json lists the files). When a PDF uses a
 // family listed there, its full font is loaded automatically for every visitor on every device.
-export const appBase = () => { const a = document.querySelector('script[src*="app.js"]'); return a ? new URL('.', a.src).href : '/'; };
+export { appBase };
+// what a hosted file holds: "g/Kanit_600SemiBold_Italic.ttf" (Google) or a PostScript-named file
+const siteFileInfo = (file) => {
+  const m = /^g\/([A-Za-z0-9]+)_(\d{3})[A-Za-z]+(_Italic)?\.ttf$/.exec(file);
+  if (m) return { fam: m[1].toLowerCase(), weight: +m[2], italic: !!m[3], google: true };
+  const k = keyOfName(file.replace(/\.[^.]+$/, '')).split('|');
+  return { fam: k[0], weight: +k[1], italic: k[2] === 'i', google: false };
+};
+// Load the hosted fonts for the families these PDF font names use into `fonts` (key -> bytes).
+// A Google family can have 18 files, so only the weights the text can need are fetched:
+// its own weight plus regular and bold (for the Bold button), in its own style.
+export async function loadSiteFontsInto(rawNames, fonts, loaded, labels) {
+  try {
+    const list = await siteFontList();
+    const want = [];
+    for (const raw of new Set(rawNames)) {
+      const [fam, w, it] = keyOfName(raw).split('|');
+      if (!fam) continue;
+      for (const file of list) {
+        if (loaded.has(file)) continue;
+        const f = siteFileInfo(file);
+        if (f.fam !== fam || (f.google && (f.italic !== (it === 'i') || ![+w, 400, 700].includes(f.weight)))) continue;
+        loaded.add(file); want.push(file);
+      }
+    }
+    await Promise.all(want.map(async (file) => {
+      try {
+        const res = await fetch(siteFontUrl(file));
+        if (!res.ok) return;
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        const fk = window.fontkit.create(bytes);
+        const key = keyOfName(fk.postscriptName || fk.fullName || file.replace(/\.[^.]+$/, ''));
+        if (!fonts.has(key)) { fonts.set(key, bytes); if (labels) labels.set(key, fk.familyName || 'built-in font'); } // a font the user added themselves wins
+      } catch (_) { /* skip an unreadable font */ }
+    }));
+  } catch (_) { /* no site fonts: nothing to do */ }
+}
 const NUMERIC = /^[\s\d,.\-+%()฿$]+(บาท|THB|Baht)?\s*$/i;
 
 export function initEditText() {
@@ -57,26 +93,7 @@ export function initEditText() {
     $('#et-count').textContent = countEdits() ? `${countEdits()} line${countEdits() > 1 ? 's' : ''} changed` : '';
   };
 
-  const loadSiteFonts = async (rawNames) => {
-    try {
-      if (!st.siteList) { const r = await fetch(`${appBase()}fonts/manifest.json`); st.siteList = r.ok ? await r.json() : []; }
-      for (const raw of new Set(rawNames)) {
-        const fam = keyOfName(raw).split('|')[0];
-        for (const file of st.siteList) {
-          if (!fam || keyOfName(file.replace(/\.[^.]+$/, '')).split('|')[0] !== fam || st.siteLoaded.has(file)) continue; // same family only (UI variants are separate)
-          st.siteLoaded.add(file);
-          try {
-            const res = await fetch(`${appBase()}fonts/${encodeURIComponent(file)}`);
-            if (!res.ok) continue;
-            const bytes = new Uint8Array(await res.arrayBuffer());
-            const fk = window.fontkit.create(bytes);
-            const key = keyOfName(fk.postscriptName || fk.fullName || file.replace(/\.[^.]+$/, ''));
-            if (!st.userFonts.has(key)) { st.userFonts.set(key, bytes); st.fontLabels.set(key, fk.familyName || 'built-in font'); } // a font the user added themselves wins
-          } catch (_) { /* skip an unreadable font */ }
-        }
-      }
-    } catch (_) { /* no site fonts: nothing to do */ }
-  };
+  const loadSiteFonts = (rawNames) => loadSiteFontsInto(rawNames, st.userFonts, st.siteLoaded, st.fontLabels);
 
   // ---- find the editable lines on a page (merge neighbouring pdf.js runs)
   const rawNameOf = (page, fontName) => { try { return (page.commonObjs.get(fontName) || {}).name || ''; } catch (_) { return ''; } };

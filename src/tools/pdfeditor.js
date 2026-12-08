@@ -16,7 +16,7 @@ import { planVectorErase, pageContentText, setPageContent, setFormContent, makeS
 import { scanImages, applyImageEdits, editedBox, textPictureColor } from './editimages.js';
 import { matchPictureFont } from './picfont.js';
 import { blendFill } from './erase.js';
-import { idbGetAll, idbPut, keyOfName, appBase } from './edittext.js';
+import { idbGetAll, idbPut, keyOfName, appBase, loadSiteFontsInto } from './edittext.js';
 import { localFontBytes } from './ttc.js';
 
 const NUMERIC = /^[\s\d,.\-+%()฿$]+(บาท|THB|Baht)?\s*$/i;
@@ -92,26 +92,7 @@ export function initPdfEditor() {
   const busy = (on, msg) => { st.busy = on; $('#pe-busy').classList.toggle('show', on); if (msg) $('#pe-busy-msg').textContent = msg; };
   const pageEl = (n) => st.pages[n - 1];
 
-  const loadSiteFonts = async (rawNames) => {
-    try {
-      if (!st.siteList) { const r = await fetch(`${appBase()}fonts/manifest.json`); st.siteList = r.ok ? await r.json() : []; }
-      for (const raw of new Set(rawNames)) {
-        const fam = keyOfName(raw).split('|')[0];
-        for (const file of st.siteList) {
-          if (!fam || keyOfName(file.replace(/\.[^.]+$/, '')).split('|')[0] !== fam || st.siteLoaded.has(file)) continue;
-          st.siteLoaded.add(file);
-          try {
-            const res = await fetch(`${appBase()}fonts/${encodeURIComponent(file)}`);
-            if (!res.ok) continue;
-            const bytes = new Uint8Array(await res.arrayBuffer());
-            const fk = window.fontkit.create(bytes);
-            const key = keyOfName(fk.postscriptName || fk.fullName || file.replace(/\.[^.]+$/, ''));
-            if (!st.userFonts.has(key)) st.userFonts.set(key, bytes);
-          } catch (_) { /* skip */ }
-        }
-      }
-    } catch (_) { /* no site fonts */ }
-  };
+  const loadSiteFonts = (rawNames) => loadSiteFontsInto(rawNames, st.userFonts, st.siteLoaded);
 
   // ---------------------------------------------------------------- loading
   // An encrypted PDF (permissions only, or with an open password) is decrypted in the
