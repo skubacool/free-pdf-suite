@@ -25,8 +25,14 @@ const WNAME = { 100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Regular', 50
 const STYLE_TAIL = /(Thin|Hairline|ExtraLight|UltraLight|Light|Regular|Normal|Book|Medium|SemiBold|DemiBold|ExtraBold|UltraBold|Heavy|Black|Bold|Italic|Oblique)+$/;
 
 // "ABCDEF+Sarabun-Bold" -> { family:'Sarabun', weight:700, italic:false, mono, serif }
+// A PDF stores a non-English font name as UTF-8 bytes, which arrive here one byte per character
+// ("THSarabunIT๙" comes in as "THSarabunITà¹\x99"): turn those back into the real letters.
+const fixUtf8 = (s) => {
+  if (!/[\u0080-ÿ]/.test(s) || /[^\u0000-ÿ]/.test(s)) return s;
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(s, (c) => c.charCodeAt(0))); } catch (_) { return s; }
+};
 export function parseFontName(raw) {
-  const name = String(raw || '').replace(/^[A-Z]{6}\+/, '');
+  const name = fixUtf8(String(raw || '')).replace(/^[A-Z]{6}\+/, '');
   const parts = name.split(/[-,]/);
   let fam = parts[0].replace(/(PSMT|MT|PS)$/, '');
   const tail = STYLE_TAIL.exec(fam);

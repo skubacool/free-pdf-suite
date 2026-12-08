@@ -37,7 +37,13 @@ export const idbGetAll = async () => {
   } catch (_) { return new Map(); }
 };
 export const idbPut = async (k, v) => { try { const db = await idb(); db.transaction('fonts', 'readwrite').objectStore('fonts').put(v, k); } catch (_) {} };
-const fontKey = (family, weight, italic) => `${family.toLowerCase().replace(/[^a-z0-9฀-๿]/g, '')}|${weight}|${italic ? 'i' : 'n'}`; // TH Sarabun PSK has its own files in fonts/
+// Thai digits count as digits ("THSarabunIT๙" = file THSarabunIT9.ttf); a PDF that lost the ๙
+// ("THSarabunIT?") still means the IT๙ font
+export const famKey = (family) => {
+  const f = family.toLowerCase().replace(/[๐-๙]/g, (c) => String(c.charCodeAt(0) - 0x0E50)).replace(/[^a-z0-9฀-๿]/g, '');
+  return /^th(sarabun|niramit)it$/.test(f) ? f + '9' : f;
+};
+const fontKey = (family, weight, italic) => `${famKey(family)}|${weight}|${italic ? 'i' : 'n'}`;
 export const keyOfName = (raw, weightOverride) => { const p = parseFontName(raw); return fontKey(p.family, weightOverride || p.weight, p.italic); };
 // Company fonts hosted on the site itself (fonts/manifest.json lists the files). When a PDF uses a
 // family listed there, its full font is loaded automatically for every visitor on every device.
@@ -325,7 +331,7 @@ export function initEditText() {
         try {
           const bytes = await localFontBytes(fd); // .ttc collections (Angsana, Cordia ...) are unpacked
           const fk = window.fontkit.create(bytes);
-          const own = (fk.familyName || '').toLowerCase().replace(/[^a-z0-9฀-๿]/g, '');
+          const own = famKey(fk.familyName || '');
           if (!own || (own !== fam && !own.startsWith(fam) && !fam.startsWith(own))) continue; // a different family that merely shares a prefix
           if (own !== fam && fk.familyName && /black|narrow|rounded|condensed/i.test(fk.familyName)) continue;
           const key = keyOfName(fk.postscriptName || fd.postscriptName);

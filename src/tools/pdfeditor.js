@@ -16,7 +16,7 @@ import { planVectorErase, pageContentText, setPageContent, setFormContent, makeS
 import { scanImages, applyImageEdits, editedBox, textPictureColor } from './editimages.js';
 import { matchPictureFont } from './picfont.js';
 import { blendFill } from './erase.js';
-import { idbGetAll, idbPut, keyOfName, appBase, loadSiteFontsInto } from './edittext.js';
+import { idbGetAll, idbPut, keyOfName, famKey, appBase, loadSiteFontsInto } from './edittext.js';
 import { localFontBytes } from './ttc.js';
 
 const NUMERIC = /^[\s\d,.\-+%()฿$]+(บาท|THB|Baht)?\s*$/i;
@@ -756,7 +756,7 @@ export function initPdfEditor() {
         try {
           const bytes = await localFontBytes(fd); // .ttc collections (Angsana, Cordia ...) are unpacked
           const fk = window.fontkit.create(bytes);
-          const own = (fk.familyName || '').toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7F]/g, '');
+          const own = famKey(fk.familyName || '');
           if (!own || (own !== fam && !own.startsWith(fam) && !fam.startsWith(own))) continue;
           const key = keyOfName(fk.postscriptName || fd.postscriptName);
           if (!key.startsWith(fam)) continue;

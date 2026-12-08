@@ -25,6 +25,13 @@ The font files are included here unchanged and are offered free of charge, loade
 by the PDF Editor so that text edited in a PDF that uses these fonts is written in the exact
 same typeface. Files are named after each font's PostScript name. The license follows.
 
+TH SarabunIT๙ and TH NiramitIT๙ (Regular, Bold, Italic, Bold Italic)
+Adapted versions of TH Sarabun PSK and TH Niramit AS that show the digits 0-9 as Thai digits,
+as distributed by Thai government agencies for official documents. They carry the same DIP/SIPA
+license (below), which allows adapted versions to be distributed free of charge under that
+license. The files are included here unchanged; they are stored as THSarabunIT9-*.ttf and
+THNiramitIT9-*.ttf so that the file names are plain ASCII.
+
 สัญญาอนุญาตให้ใช้โปรแกรมคอมพิวเตอร์ฟอนต์
 
 ชื่อที่สงวนไว้สำหรับโปรแกรมคอมพิวเตอร์ฟอนต์นี้
