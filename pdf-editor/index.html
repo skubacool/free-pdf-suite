@@ -131,12 +131,67 @@
     .pe-btn.big { height:48px; padding:0 26px; font-size:17px; }
     .pe-main { flex:1; min-height:0; display:flex; }
     /* left: all tools / pages */
-    .pe-left { width:300px; flex:none; background:var(--pe-panel); border-right:1px solid var(--pe-line); display:flex; flex-direction:column; min-height:0; }
+    .pe-left { width:320px; flex:none; background:var(--pe-panel); border-right:1px solid var(--pe-line); display:flex; flex-direction:column; min-height:0; }
     #pe-app.left-closed .pe-left { display:none; }
-    .pe-lefthead { display:flex; align-items:center; justify-content:space-between; padding:14px 12px 6px 18px; }
-    .pe-tabs { display:flex; gap:4px; }
-    .pe-tab { border:0; background:transparent; font-size:18px; font-weight:700; color:#94a3b8; padding:4px 8px 6px; cursor:pointer; border-bottom:2px solid transparent; }
+    .pe-lefthead { display:flex; align-items:center; justify-content:space-between; gap:0; padding:10px 2px 4px 4px; border-bottom:1px solid var(--pe-line); }
+    .pe-tabs { display:flex; gap:0; flex:1; min-width:0; }
+    .pe-tab { position:relative; flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; border:0; background:transparent; font-size:10px; letter-spacing:-.2px; font-weight:600; color:#94a3b8; padding:4px 0 6px; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+    .pe-tab svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .pe-tab span { overflow:hidden; text-overflow:ellipsis; max-width:100%; }
     .pe-tab.on { color:var(--pe-ink); border-bottom-color:var(--pe-brand); }
+    .pe-badge { position:absolute; top:0; right:calc(50% - 20px); min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:var(--pe-brand); color:#fff; font-size:10px; line-height:16px; display:none; }
+    .pe-badge.show { display:block; }
+    .pe-badge.bad { background:#dc2626; }
+    .pe-pempty { margin:10px 8px; }
+    .pe-pempty.hidden { display:none; }
+    .pe-chead { display:flex; flex-direction:column; gap:6px; padding:4px 4px 8px; border-bottom:1px solid var(--pe-line); margin-bottom:8px; }
+    .pe-author { display:flex; align-items:center; gap:6px; }
+    .pe-author input, .pe-cfilter select, .pe-cfilter input { flex:1; min-width:0; height:30px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; font-size:13px; background:#fff; }
+    .pe-cfilter { display:flex; gap:6px; }
+    .pe-clist { display:flex; flex-direction:column; gap:8px; }
+    .pe-cpage { font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em; margin:6px 4px 0; }
+    .pe-card { border:1px solid var(--pe-line); border-left:4px solid #facc15; border-radius:10px; padding:8px 10px; background:#fff; cursor:pointer; }
+    .pe-card.sel { border-color:#93c5fd; border-left-color:var(--pe-brand); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .pe-card .pe-cmeta { display:flex; align-items:center; gap:6px; font-size:12px; color:#64748b; }
+    .pe-card .pe-cmeta b { color:#0f172a; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:0 1 auto; }
+    .pe-card .pe-cmeta > span:not(.pe-ctype):not(.pe-cact) { white-space:nowrap; flex:none; font-size:11.5px; }
+    .pe-cstate { height:32px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px; max-width:92px; background:#fff; }
+    .pe-card .pe-ctype { font-size:14px; }
+    .pe-card .pe-cact { margin-left:auto; display:flex; gap:2px; }
+    .pe-card .pe-cact button { border:0; background:none; width:26px; height:26px; border-radius:6px; cursor:pointer; color:#64748b; font-size:14px; }
+    .pe-card .pe-cact button:hover { background:#f1f5f9; color:#0f172a; }
+    .pe-card .pe-ctext { font-size:13.5px; color:#0f172a; margin:5px 0 2px; white-space:pre-wrap; word-break:break-word; }
+    .pe-card .pe-ctext.none { color:#94a3b8; font-style:italic; }
+    .pe-card textarea, .pe-card .pe-rinput { width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:8px; padding:6px 8px; font:inherit; font-size:13px; resize:vertical; }
+    .pe-card .pe-reply { border-top:1px dashed var(--pe-line); margin-top:6px; padding-top:6px; }
+    .pe-card .pe-reply .pe-ctext { margin:2px 0 0; }
+    .pe-card .pe-rrow { display:flex; gap:6px; margin-top:6px; }
+    .pe-status { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; background:#f1f5f9; color:#475569; }
+    .pe-status.Accepted, .pe-status.Completed { background:#dcfce7; color:#166534; }
+    .pe-status.Rejected, .pe-status.Cancelled { background:#fee2e2; color:#991b1b; }
+    .pe-annbox { position:absolute; border:1.5px solid transparent; border-radius:3px; cursor:pointer; z-index:6000; }
+    #pe-app[data-pt="edit"] .pe-annbox:hover { border-color:rgba(37,99,235,.6); background:rgba(37,99,235,.06); }
+    .pe-annbox.sel { border-color:var(--pe-brand) !important; box-shadow:0 0 0 3px rgba(37,99,235,.18); }
+    #pe-app:not([data-pt="edit"]) .pe-annbox { pointer-events:none; }
+    .pe-notebox { width:260px; padding:8px; flex-direction:column; gap:6px; }
+    .pe-notebox.show { display:flex; }
+    .pe-notebox textarea { width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:8px; padding:6px 8px; font:inherit; font-size:13.5px; resize:vertical; }
+    .pe-notebtns { display:flex; justify-content:flex-end; gap:6px; }
+    .pe-outline { font-size:13.5px; }
+    .pe-oitem { display:flex; align-items:flex-start; gap:2px; }
+    .pe-oitem > button.pe-otog { width:20px; height:24px; border:0; background:none; cursor:pointer; color:#64748b; flex:none; font-size:11px; }
+    .pe-oitem > button.pe-olink { flex:1; text-align:left; border:0; background:none; cursor:pointer; padding:4px 6px; border-radius:6px; color:#0f172a; line-height:1.35; }
+    .pe-oitem > button.pe-olink:hover { background:#f1f5f9; }
+    .pe-okids { margin-left:14px; }
+    .pe-okids.closed { display:none; }
+    .pe-siglist { display:flex; flex-direction:column; gap:8px; padding:4px; }
+    .pe-sig { border:1px solid var(--pe-line); border-radius:10px; padding:10px; background:#fff; font-size:13px; }
+    .pe-sig .pe-sighead { display:flex; align-items:center; gap:8px; font-weight:700; }
+    .pe-sig .pe-sigico { width:24px; height:24px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:14px; flex:none; }
+    .pe-sig.ok .pe-sigico { background:#16a34a; } .pe-sig.warn .pe-sigico { background:#d97706; } .pe-sig.bad .pe-sigico { background:#dc2626; } .pe-sig.none .pe-sigico { background:#94a3b8; }
+    .pe-sig dl { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; margin:8px 0 0; font-size:12.5px; }
+    .pe-sig dt { color:#64748b; } .pe-sig dd { margin:0; color:#0f172a; word-break:break-word; }
+    .pe-signote { margin:6px 8px; color:#64748b; }
     .pe-panel { flex:1; overflow:auto; padding:6px 10px 14px; }
     .pe-panel.hidden { display:none; }
     .pe-toolitem { width:100%; display:flex; align-items:center; gap:14px; padding:11px 12px; border:0; background:transparent; border-radius:12px; font-size:16px; color:#1e293b; cursor:pointer; text-align:left; }
@@ -190,6 +245,24 @@
     .pe-line:hover { outline:1.5px solid rgba(37,99,235,.65); background:rgba(37,99,235,.06); }
     .pe-line.dim { pointer-events:none; }
     .pe-imgbox { position:absolute; cursor:pointer; touch-action:none; }
+    .pe-line { touch-action:none; }
+    .pe-ghost { position:absolute; outline:1.5px dashed var(--pe-brand); outline-offset:1px; background:rgba(255,255,255,.35); pointer-events:none; z-index:7000; cursor:grabbing; }
+    .pe-edit.pe-para { height:auto !important; z-index:6600; padding:0; }
+    .pe-paracover { position:absolute; pointer-events:none; z-index:6500; }
+    .pe-ghostsrc { position:absolute; background:rgba(255,255,255,.65); pointer-events:none; z-index:6999; }
+    .pe-guide { position:absolute; background:#ec4899; pointer-events:none; z-index:7001; }
+    .pe-guide.v { top:0; bottom:0; width:1px; }
+    .pe-guide.h { left:0; right:0; height:1px; }
+    .pe-ctx { position:fixed; z-index:90; display:none; min-width:220px; max-width:320px; background:#fff; border:1px solid var(--pe-line); border-radius:10px; box-shadow:0 12px 36px rgba(15,23,42,.22); padding:5px; }
+    .pe-ctx.show { display:block; }
+    .pe-ctx button { display:flex; width:100%; align-items:center; gap:12px; border:0; background:none; text-align:left; padding:7px 10px; border-radius:7px; font-size:13.5px; color:#0f172a; cursor:pointer; }
+    .pe-ctx button span { flex:1; }
+    .pe-ctx button:hover:not(:disabled), .pe-ctx button:focus-visible { background:#eff6ff; outline:none; }
+    .pe-ctx button:disabled { color:#94a3b8; cursor:default; }
+    .pe-ctx button.danger { color:#b91c1c; }
+    .pe-ctx button kbd { font-size:10.5px; }
+    .pe-ctxsep { height:1px; background:var(--pe-line); margin:4px 6px; }
+
     .pe-imgbox:hover { outline:1.5px dashed rgba(37,99,235,.7); }
     .pe-imgbox.sel { outline:2px solid var(--pe-brand); cursor:move; }
     .pe-handle { position:absolute; right:-8px; bottom:-8px; width:16px; height:16px; background:var(--pe-brand); border:2px solid #fff; border-radius:4px; cursor:nwse-resize; box-shadow:0 1px 4px rgba(0,0,0,.3); }
@@ -321,7 +394,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=41"></script>
+  <script defer src="../app.js?v=42"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 <body class="pe-body" data-ads="on">
@@ -346,8 +419,8 @@
   <div class="pe-main">
     <aside class="pe-left" aria-label="Tools and pages">
       <div class="pe-lefthead">
-        <div class="pe-tabs"><button type="button" class="pe-tab on" data-panel="tools">All tools</button><button type="button" class="pe-tab" data-panel="pages">Pages</button></div>
-        <button type="button" id="pe-left-close" class="pe-iconbtn" title="Close" aria-label="Close panel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="pe-tabs" role="tablist"><button type="button" class="pe-tab on" data-panel="tools" title="All tools"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Tools</span></button><button type="button" class="pe-tab" data-panel="pages" title="Pages"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="10" height="13" rx="1.5"/><path d="M9 21h8a2 2 0 0 0 2-2V8"/></svg><span>Pages</span></button><button type="button" class="pe-tab" data-panel="comments" title="Comments"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Comments</span><b id="pe-ccount" class="pe-badge"></b></button><button type="button" class="pe-tab" data-panel="outline" title="Bookmarks"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></svg><span>Bookmarks</span></button><button type="button" class="pe-tab" data-panel="sigs" title="Digital signatures"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Signed</span><b id="pe-scount" class="pe-badge"></b></button></div>
+        <button type="button" id="pe-left-close" class="pe-iconbtn" style="width:30px" title="Close" aria-label="Close panel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="pe-panel" data-panel="tools">
         <button type="button" class="pe-toolitem" data-act="recent"><span class="pe-emo">🕘</span><span>Recent files</span></button>
@@ -372,6 +445,25 @@
         <p class="pe-small">Drag pages to reorder. Use ⟳ ⧉ ✕ on a page to rotate, duplicate or delete it.</p>
         <div id="pe-thumbs" class="pe-thumbs"></div>
       </div>
+      <div class="pe-panel hidden" data-panel="comments">
+        <div class="pe-chead">
+          <label class="pe-small pe-author">Your name <input type="text" id="pe-author" maxlength="60" placeholder="Shown on your comments" /></label>
+          <div class="pe-cfilter"><select id="pe-cfilter" aria-label="Show"><option value="all">All comments</option><option value="open">Open</option><option value="done">Done (accepted, completed …)</option></select><input type="search" id="pe-csearch" placeholder="Search" aria-label="Search comments" /></div>
+        </div>
+        <div id="pe-clist" class="pe-clist"></div>
+        <p id="pe-cempty" class="pe-small pe-pempty">No comments yet. Use <b>Note</b>, <b>Highlight</b>, <b>Draw</b> or <b>Box</b> on the tool strip: they are saved as real PDF comments that other PDF readers show and can reply to.</p>
+      </div>
+      <div class="pe-panel hidden" data-panel="outline">
+        <div id="pe-outline" class="pe-outline"></div>
+        <p id="pe-oempty" class="pe-small pe-pempty">This PDF has no bookmarks.</p>
+        <button type="button" id="pe-oedit" class="pe-btn ghost sm" style="margin:8px 6px">Add or edit bookmarks</button>
+      </div>
+      <div class="pe-panel hidden" data-panel="sigs">
+        <div id="pe-siglist" class="pe-siglist"></div>
+        <p id="pe-sempty" class="pe-small pe-pempty">This PDF has no digital signatures.</p>
+        <p class="pe-small pe-signote">The check is done on this device: it shows whether each signature matches the file and whether the file was changed after signing. It does not check the signer against a list of trusted certificate authorities — compare the signer and issuer names with who you expect.</p>
+        <button type="button" id="pe-sadd" class="pe-btn ghost sm" style="margin:8px 6px">Sign with a certificate…</button>
+      </div>
     </aside>
 
     <div class="pe-stripwrap">
@@ -381,6 +473,7 @@
         <button type="button" data-pt="highlight" title="Highlight" aria-label="Highlight"><svg viewBox="0 0 24 24"><path d="m9 15-3 3h5l1-1M14 4l6 6-8 8-6-6z"/><path d="M4 21h16" class="pe-yel"/></svg></button>
         <button type="button" data-pt="draw" title="Draw" aria-label="Draw"><svg viewBox="0 0 24 24"><path d="M3 17c3-5 5 3 8-2s4-7 7-4 0 6 3 5"/></svg></button>
         <button type="button" data-pt="box" title="Box" aria-label="Draw a box"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
+        <button type="button" data-pt="note" title="Sticky note comment (N)" aria-label="Sticky note"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/></svg></button>
         <button type="button" data-pt="whiteout" title="White-out: cover anything with white" aria-label="White-out"><svg viewBox="0 0 24 24"><path d="m14 4 6 6-9 9H6l-3-3z"/><path d="M11 19h10"/></svg></button>
         <button type="button" data-pt="sign" title="Sign" aria-label="Sign"><svg viewBox="0 0 24 24"><path d="M3 18c2-1 3-6 5-6s1 5 3 5 3-4 5-4M15 6l3 3-7 7H8v-3z"/></svg></button>
         <button type="button" data-pt="image" title="Add a picture" aria-label="Add a picture"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></button>
@@ -441,15 +534,21 @@
     </div>
   </div>
 
+  <!-- new sticky note -->
+  <div id="pe-notebox" class="pe-float pe-notebox" role="dialog" aria-label="New comment">
+    <textarea id="pe-note-text" rows="4" placeholder="Type your comment"></textarea>
+    <div class="pe-notebtns"><button type="button" id="pe-note-cancel" class="pe-btn ghost sm">Cancel</button><button type="button" id="pe-note-ok" class="pe-btn primary sm">Post</button></div>
+  </div>
+
   <!-- keyboard shortcuts -->
   <div id="pe-keysdlg" class="pe-modal" role="dialog" aria-label="Keyboard shortcuts" aria-modal="true">
     <div class="pe-modalcard">
       <div class="pe-modalhead"><b>Keyboard shortcuts</b><button type="button" id="pe-keys-close" class="pe-iconbtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="pe-keysgrid">
         <div><h4>File</h4><p><kbd>Ctrl</kbd>+<kbd>O</kbd> Open</p><p><kbd>Ctrl</kbd>+<kbd>S</kbd> Save</p><p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> Download a copy</p><p><kbd>Ctrl</kbd>+<kbd>P</kbd> Print</p><p><kbd>Ctrl</kbd>+<kbd>F</kbd> Find &amp; replace</p></div>
-        <div><h4>Edit</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</p><p><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</p><p><kbd>Enter</kbd> Finish typing</p><p><kbd>Esc</kbd> Cancel / back to Edit</p><p><kbd>Delete</kbd> Delete the selected item</p></div>
+        <div><h4>Edit</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</p><p><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</p><p><kbd>Enter</kbd> Finish typing (paragraph: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>)</p><p><kbd>Esc</kbd> Cancel / back to Edit</p><p><kbd>Delete</kbd> Delete the selected item</p><p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Nudge a picture (Shift: 10×)</p><p>Drag a line or picture to move it · <kbd>Shift</kbd> straight · <kbd>Alt</kbd> no snapping</p><p>Right-click for more</p></div>
         <div><h4>View</h4><p><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> Zoom</p><p><kbd>Ctrl</kbd>+<kbd>0</kbd> Fit width</p><p><kbd>PgUp</kbd> / <kbd>PgDn</kbd> Previous / next page</p><p><kbd>Home</kbd> / <kbd>End</kbd> First / last page</p></div>
-        <div><h4>Tools</h4><p><kbd>E</kbd> Edit text &amp; pictures</p><p><kbd>T</kbd> Add text</p><p><kbd>H</kbd> Highlight</p><p><kbd>D</kbd> Draw</p><p><kbd>B</kbd> Box</p><p><kbd>W</kbd> White-out</p><p><kbd>?</kbd> This list</p></div>
+        <div><h4>Tools</h4><p><kbd>E</kbd> Edit text &amp; pictures</p><p><kbd>T</kbd> Add text</p><p><kbd>H</kbd> Highlight</p><p><kbd>D</kbd> Draw</p><p><kbd>B</kbd> Box</p><p><kbd>N</kbd> Sticky note</p><p><kbd>W</kbd> White-out</p><p><kbd>?</kbd> This list</p></div>
       </div>
     </div>
   </div>
@@ -473,6 +572,7 @@
     <button type="button" data-align="left" title="Align left" aria-label="Align left"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
     <button type="button" data-align="center" title="Centre" aria-label="Centre"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
     <button type="button" data-align="right" title="Align right" aria-label="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+    <button type="button" id="pe-fmt-para" class="pe-fmt-pc" hidden>¶ Paragraph</button>
     <button type="button" id="pe-fmt-cancel" class="pe-fmt-x" title="Cancel (Esc)" aria-label="Cancel">✕</button>
     <button type="button" id="pe-fmt-done" class="pe-fmt-ok" title="Done (Enter)">Done</button>
     <button type="button" id="pe-fmt-pcfont" class="pe-fmt-pc" hidden title="Use the fonts installed on this computer (Angsana, Cordia, Tahoma, Calibri ...) for letters the PDF's copy of the font does not have">Use my PC's fonts</button>
@@ -1295,7 +1395,43 @@
               <div class="ad-box ad-frame-inline rounded-xl mt-5" aria-label="Advertisement"></div>
             </div>
           </div>
-<div id="panel-split" class="panel bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+<div id="panel-bookmark" class="panel bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-blue-50 text-2xl">📑</span>
+              <div>
+                <h2 class="text-2xl font-bold">Add Bookmarks &amp; Table of Contents</h2>
+                <p class="text-slate-500 text-sm">Type your chapters once - get clickable sidebar bookmarks and a linked contents page.</p>
+              </div>
+            </div>
+            <div id="dz-bookmark" class="dropzone mt-6 border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-10 text-center cursor-pointer">
+              <div class="text-3xl">📥</div>
+              <p class="mt-2 font-semibold">Drop a PDF here or click to browse</p>
+              <p class="text-sm text-slate-500">One PDF at a time</p>
+              <input type="file" id="file-bookmark" accept="application/pdf,.pdf" class="hidden" />
+            </div>
+            <p id="picked-bookmark" class="mt-4 text-sm text-slate-600"></p>
+            <div class="mt-5 grid gap-4">
+              <label class="text-sm font-semibold">Entries - one per line, as <span class="font-mono">page: title</span>
+                <textarea id="text-toc" rows="6" class="mt-1.5 block w-full border border-slate-300 rounded-xl px-4 py-2.5 font-mono text-sm" placeholder="1: Introduction
+5: Chapter 1 - Getting started
+12: Conclusion"></textarea>
+                <span class="block mt-1 text-xs font-normal text-slate-500">Page numbers refer to your original PDF.</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="outline-bookmark" checked class="accent-[#2563EB]" /> Add sidebar bookmarks (replaces any existing ones)</label>
+              <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="tocpage-bookmark" checked class="accent-[#2563EB]" /> Insert a clickable Table of Contents page at the front</label>
+            </div>
+            <button id="btn-bookmark" class="btn mt-6 bg-brand-600 hover:bg-brand-700 text-white font-bold px-7 py-3 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed" disabled>Add Bookmarks</button>
+            <p id="status-bookmark" class="mt-4 text-sm font-medium"></p>
+            <div id="res-bookmark" class="hidden mt-6 border-t border-slate-200 pt-6">
+              <div id="preview-result-bookmark" class="hidden mb-5"></div>
+              <div class="flex flex-wrap items-center gap-4">
+                <button id="dl-bookmark" class="btn bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-7 py-3 rounded-xl">⬇️ Download PDF</button>
+                <span class="text-sm text-slate-600" id="info-bookmark"></span>
+              </div>
+              <div class="ad-box ad-frame-inline rounded-xl mt-5" aria-label="Advertisement"></div>
+            </div>
+          </div>
+          <div id="panel-split" class="panel bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
             <div class="flex items-center gap-3">
               <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-violet-50 text-2xl">✂️</span>
               <div>
