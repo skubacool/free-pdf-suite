@@ -8,7 +8,8 @@
 // Every action is applied to the real PDF straight away and the page is re-drawn from
 // it, so the screen always shows exactly what you will download. Undo / redo keep the
 // previous versions in memory. Nothing leaves the browser.
-import { extractLines, addTextLayer, fixMsThai } from './textlayer.js';
+import { extractLines, addTextLayer, fixMsThai, rangeBox } from './textlayer.js';
+import { findPersonalData, maskValue, PDPA_TYPES } from './pepdpa.js';
 import { parseFontName, resolveFont } from './fontmatch.js';
 import { loadEmbeddedFonts } from './embeddedfont.js';
 import { makeContext, planLine, emitLine } from './textwriter.js';
@@ -18,7 +19,8 @@ import { matchPictureFont } from './picfont.js';
 import { blendFill } from './erase.js';
 import { idbGetAll, idbPut, keyOfName, famKey, appBase, loadSiteFontsInto } from './edittext.js';
 import { localFontBytes } from './ttc.js';
-import { listAnnots, addHighlight, addSquare, addInk, addNote, addReply, setStatus, editContents, deleteAnnot, getAuthor, setAuthor, STATES } from './peannots.js';
+import { listAnnots, addHighlight, addSquare, addInk, addNote, addReply, setStatus, editContents, deleteAnnot, getAuthor, setAuthor, STATES, addMeasureLine, addMeasureShape, addStampAnnot } from './peannots.js';
+import { STAMPS, drawStamp, todayIso, loadStampFont, stampDate } from './pestamp.js';
 import { checkSignatures } from './pesig.js';
 import { listRecent, getRecent, putRecent, removeRecent, clearRecent, findRecentId, recentEnabled, setRecentEnabled } from './perecent.js';
 
@@ -87,8 +89,24 @@ export function initPdfEditor() {
     handle: null, savedBytes: null, recentId: null,
   };
   const isDirty = () => !!st.bytes && st.bytes !== st.savedBytes;
+  // several PDFs can be open, one tab each; the shown one lives in st, the others keep their
+  // own copy of these fields until they are shown again
+  const DOC_KEYS = ['name', 'bytes', 'handle', 'savedBytes', 'recentId', 'undo', 'redo', 'cur', 'picFamilies', 'signed', 'signWarned', 'thumb', 'thumbFor'];
+  st.docs = []; st.docId = null; let docSeq = 0; const startTitle = document.title;
+  const docField = (d, k) => (d.id === st.docId ? st[k] : d[k]);
+  const docDirty = (d) => { const b = docField(d, 'bytes'); return !!b && b !== docField(d, 'savedBytes'); };
 
   if (/[?&]debug/.test(location.search)) window.__pe = st; // inspection in tests only
+  // start the editor's pdf.js worker while the page is idle, so the first file opens faster
+  {
+    let tries = 0;
+    const warm = () => {
+      if (st.worker) return;
+      if (window.pdfjsLib && window.pdfjsLib.PDFWorker) { try { st.worker = new window.pdfjsLib.PDFWorker({ name: 'upmypdf-editor' }); } catch (_) { /* made on first open */ } return; }
+      if (++tries < 40) setTimeout(warm, 500);
+    };
+    setTimeout(warm, 300);
+  }
   // ---------------------------------------------------------------- helpers
   const toast = (msg, kind = '') => {
     const t = $('#pe-toast'); t.textContent = msg; t.className = `pe-toast show ${kind}`;
@@ -118,7 +136,8 @@ export function initPdfEditor() {
     return cantoo;
   };
   async function decryptIfNeeded(buf) {
-    try { await PDFDocument.load(buf.slice(), { updateMetadata: false }); return buf; } catch (err) {
+    // the parse is kept (st.lib), so fonts and side panels do not parse a long file again
+    try { const lib = await PDFDocument.load(buf.slice(), { updateMetadata: false }); st.lib = lib; st.libFor = buf; return buf; } catch (err) {
       if (!/encrypt/i.test(String(err))) throw err;
     }
     const C = await loadCantoo();
@@ -142,31 +161,143 @@ export function initPdfEditor() {
   }
 
   async function openFile(file, handle = null, recentId = null) {
-    if (isDirty() && !window.confirm(`“${st.name}” has unsaved changes. Open another file and lose them?`)) return;
+    // the same file already open in a tab: show that tab
+    for (const d of st.docs) {
+      const h = docField(d, 'handle');
+      let same = !!recentId && docField(d, 'recentId') === recentId;
+      if (!same && h && handle) { try { same = await h.isSameEntry(handle); } catch (_) { same = false; } }
+      if (same) { await switchDoc(d.id); return; }
+    }
+    let added = null; const prevId = st.docId;
     try {
       busy(true, 'Opening…');
       let buf = new Uint8Array(await file.arrayBuffer());
+      // the very same file (same name and bytes) already open and unchanged: show that tab
+      const twin = st.docs.find((d) => { const sb = docField(d, 'savedBytes'); return docField(d, 'name') === file.name && sb && sb.length === buf.length && !docDirty(d) && sb.every((v, i) => v === buf[i]); });
+      if (twin) { busy(false); await switchDoc(twin.id); return; }
       const encrypted = buf;
       buf = await decryptIfNeeded(buf);
       if (!buf) return;
+      await endEdit(true); await queue;
+      stashDoc();
+      added = { id: ++docSeq }; st.docs.push(added); st.docId = added.id;
       st.name = file.name || 'document.pdf';
       st.handle = handle;
       st.savedBytes = buf === encrypted ? buf : null; // a decrypted copy differs from the file on disk until saved
-      st.undo = []; st.redo = []; st.picFamilies = new Set();
+      st.undo = []; st.redo = []; st.picFamilies = new Set(); st.cur = 1;
+      st.signed = undefined; st.signWarned = false; st.thumb = null; st.thumbFor = null; st.recentId = null;
       st.userFonts = await idbGetAll();
       await loadBytes(buf, 'all');
-      $('#pe-empty').classList.add('hidden');
-      $('#pe-docname').textContent = st.name;
-      document.title = `${st.name} — PDF Editor`;
-      $$('.pe-needs-doc').forEach((b) => { b.disabled = false; });
+      view().scrollTop = 0;
+      docShown();
       setTool('edit');
-      updateUndo();
       st.recentId = recentId || await findRecentId(st.name, handle, buf.length);
       rememberRecent();
     } catch (err) {
+      if (added) { // back to the tab that was shown before
+        st.docs = st.docs.filter((d) => d !== added); st.docId = null;
+        const prev = st.docs.find((d) => d.id === prevId);
+        if (prev) { try { await showDoc(prev); } catch (_) { showEmpty(); } } else showEmpty();
+      }
       toast(err && err.name === 'PasswordException' ? 'This PDF is password-protected — unlock it first.' : `Could not open this file: ${err.message || err}`, 'error');
     } finally { busy(false); }
   }
+  // ---------------------------------------------------------------- document tabs
+  function stashDoc() {
+    const d = st.docs.find((x) => x.id === st.docId); if (!d) return;
+    DOC_KEYS.forEach((k) => { d[k] = st[k]; }); d.scroll = view().scrollTop;
+  }
+  // put a stashed document on screen (st.docId must not point at another shown document)
+  async function showDoc(d) {
+    st.docId = d.id; DOC_KEYS.forEach((k) => { st[k] = d[k]; });
+    st.selAnn = null; st.selImg = null; st.hits = []; clearHits(); $('#pe-find').classList.remove('show');
+    await loadBytes(st.bytes, 'all');
+    view().scrollTop = d.scroll || 0;
+    docShown();
+  }
+  function docShown() {
+    $('#pe-empty').classList.add('hidden');
+    $('#pe-docname').textContent = st.name;
+    $$('.pe-needs-doc').forEach((b) => { b.disabled = false; });
+    updateUndo();
+    renderDocTabs();
+  }
+  async function switchDoc(id) {
+    if (id === st.docId) return;
+    const d = st.docs.find((x) => x.id === id); if (!d) return;
+    await endEdit(true); await queue;
+    stashDoc();
+    await enqueue('Opening…', () => showDoc(d));
+  }
+  async function closeDoc(id) {
+    const d = st.docs.find((x) => x.id === id); if (!d) return;
+    if (docDirty(d) && !window.confirm(`“${docField(d, 'name')}” has changes that are not saved. Close it and lose them?`)) return;
+    const shown = id === st.docId;
+    if (shown) { await endEdit(false); await queue; }
+    const i = st.docs.indexOf(d); st.docs.splice(i, 1);
+    if (!shown) { renderDocTabs(); return; }
+    st.docId = null;
+    const next = st.docs[i] || st.docs[i - 1];
+    if (next) await enqueue('Opening…', () => showDoc(next));
+    else showEmpty();
+  }
+  // nothing open: back to the start card
+  function showEmpty() {
+    st.docId = null;
+    const old = st.pdf; st.pdf = null; if (old) setTimeout(() => { try { old.destroy(); } catch (_) { /* closed */ } }, 500);
+    st.bytes = null; st.savedBytes = null; st.handle = null; st.recentId = null; st.name = 'document.pdf';
+    st.undo = []; st.redo = []; st.pages = []; st.segs = {}; st.imgs = {}; st.shows = {}; st.lib = null; st.libFor = null; st.fonts = null;
+    st.editing = null; st.selImg = null; st.selAnn = null; st.hits = []; st.ann = { all: [], top: [] };
+    $('#pe-pages').textContent = ''; $('#pe-thumbs').textContent = '';
+    $('#pe-find').classList.remove('show');
+    $('#pe-empty').classList.remove('hidden');
+    $('#pe-docname').textContent = 'PDF Editor';
+    $$('.pe-needs-doc').forEach((b) => { b.disabled = true; });
+    renderComments(); renderOutline();
+    $('#pe-siglist').textContent = ''; $('#pe-sempty').classList.remove('hidden'); $('#pe-scount').textContent = '';
+    updateUndo(); document.title = startTitle;
+    renderDocTabs(); renderRecent();
+  }
+  function renderDocTabs() {
+    const bar = $('#pe-doctabs'); const list = $('#pe-dtlist');
+    bar.classList.toggle('hidden', !st.docs.length);
+    list.textContent = '';
+    st.docs.forEach((d) => {
+      const name = docField(d, 'name');
+      const b = document.createElement('div'); b.className = `pe-dt${d.id === st.docId ? ' on' : ''}${docDirty(d) ? ' dirty' : ''}`;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', d.id === st.docId ? 'true' : 'false'); b.tabIndex = 0;
+      b.dataset.id = d.id; b.title = docDirty(d) ? `${name} (changes not saved)` : name;
+      const nm = document.createElement('span'); nm.className = 'pe-dt-name'; nm.textContent = name;
+      const dot = document.createElement('span'); dot.className = 'pe-dt-dot';
+      const x = document.createElement('span'); x.className = 'pe-dt-x'; x.textContent = '×'; x.title = 'Close'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', `Close ${name}`);
+      b.append(nm, dot, x);
+      list.appendChild(b);
+    });
+    const on = list.querySelector('.pe-dt.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  $('#pe-dtlist').addEventListener('click', (e) => {
+    const t = e.target.closest('.pe-dt'); if (!t) return;
+    if (e.target.closest('.pe-dt-x')) closeDoc(+t.dataset.id); else switchDoc(+t.dataset.id);
+  });
+  // middle click closes a tab (mousedown is stopped so the browser does not start auto-scroll)
+  let midTab = null;
+  $('#pe-dtlist').addEventListener('mousedown', (e) => { if (e.button === 1) { const t = e.target.closest('.pe-dt'); if (t) { e.preventDefault(); midTab = t.dataset.id; } } });
+  $('#pe-dtlist').addEventListener('mouseup', (e) => { if (e.button !== 1) return; const t = e.target.closest('.pe-dt'); if (t && t.dataset.id === midTab) closeDoc(+t.dataset.id); midTab = null; });
+  $('#pe-dtlist').addEventListener('keydown', (e) => {
+    const t = e.target.closest('.pe-dt'); if (!t) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchDoc(+t.dataset.id); }
+    else if (e.key === 'Delete') { e.preventDefault(); closeDoc(+t.dataset.id); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const sib = e.key === 'ArrowRight' ? t.nextElementSibling : t.previousElementSibling; if (sib) sib.focus(); }
+  });
+  $('#pe-dtadd').addEventListener('click', () => openPicker());
+  // next / previous tab: Alt+PageDown / Alt+PageUp (Ctrl+Tab belongs to the browser)
+  document.addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || st.docs.length < 2 || (e.key !== 'PageDown' && e.key !== 'PageUp')) return;
+    e.preventDefault();
+    const i = st.docs.findIndex((d) => d.id === st.docId);
+    const j = (i + (e.key === 'PageDown' ? 1 : -1) + st.docs.length) % st.docs.length;
+    switchDoc(st.docs[j].id);
+  });
 
   async function loadBytes(bytes, affected) {
     const prevCount = st.pdf ? st.pdf.numPages : 0;
@@ -174,18 +305,41 @@ export function initPdfEditor() {
     // the editor keeps its own pdf.js document: the shared loader closes its oldest documents
     // when tools in the side sheet open theirs, which must never be the one on screen
     const prevDoc = st.pdf;
-    st.pdf = await window.pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+    const L0 = performance.now(); const LT = {};
+    // one pdf.js worker for the editor: otherwise every change starts a new worker, which loads
+    // the worker script again (sometimes several seconds)
+    if (!st.worker || st.worker.destroyed) st.worker = new window.pdfjsLib.PDFWorker({ name: 'upmypdf-editor' });
+    st.pdf = await window.pdfjsLib.getDocument({ data: bytes.slice(), worker: st.worker }).promise; LT.pdfjs = performance.now() - L0;
     if (prevDoc) setTimeout(() => { try { prevDoc.destroy(); } catch (_) { /* already closed */ } }, 4000);
-    st.lib = null; st.fonts = null; st.segs = {}; st.imgs = {}; st.shows = {};
+    if (st.libFor !== bytes) { st.lib = null; st.libFor = null; }
+    if (pd.forBytes && pd.forBytes !== bytes) pdpaReset();
+    st.fonts = null; st.segs = {}; st.imgs = {}; st.shows = {};
     if (affected === 'all' || st.pdf.numPages !== prevCount) await buildPages();
     else for (const n of affected) await renderPage(n, true);
-    renderThumbs();
-    $('#pe-total').textContent = `/ ${st.pdf.numPages}`;
+    LT.pages = performance.now() - L0;
+    if (affected !== 'all' && st.pdf.numPages === prevCount && $$('.pe-thumb').length === prevCount) affected.forEach((n) => redrawThumb(n));
+    else renderThumbs();
+    $('#pe-total').textContent = `/ ${st.pdf.numPages}`; LT.thumbs = performance.now() - L0;
     refreshSide();
+    if (DEBUG) console.info('[upmypdf] load', JSON.stringify(Object.fromEntries(Object.entries(LT).map(([k, v]) => [k, Math.round(v)]))), affected === 'all' ? 'all' : affected.join(','));
   }
 
-  async function getLib() { if (!st.lib) st.lib = await PDFDocument.load(st.bytes.slice(), { updateMetadata: false }); return st.lib; }
-  async function getFonts() { if (!st.fonts) { try { st.fonts = await loadEmbeddedFonts(st.bytes.slice()); } catch (_) { st.fonts = { fonts: [], byRawName: () => null }; } } return st.fonts; }
+  // the parsed copy of the current bytes, for reading (one parse shared by everyone who asks)
+  async function getLib() {
+    if (st.lib && st.libFor === st.bytes) return st.lib;
+    const b = st.bytes;
+    if (!st.libJob || st.libJob.b !== b) st.libJob = { b, p: PDFDocument.load(b.slice(), { updateMetadata: false }) };
+    const lib = await st.libJob.p;
+    if (b === st.bytes && !(st.lib && st.libFor === b)) { st.lib = lib; st.libFor = b; }
+    return st.libFor === b ? st.lib : lib;
+  }
+  async function getFonts() {
+    if (!st.fonts) {
+      const b = st.bytes;
+      st.fonts = (async () => { try { return await loadEmbeddedFonts(await getLib()); } catch (_) { try { return await loadEmbeddedFonts(b.slice()); } catch (__) { return { fonts: [], byRawName: () => null }; } } })();
+    }
+    return st.fonts;
+  }
 
   // apply a change to the real PDF, save, and re-draw (pages = list of page numbers or 'all').
   // Changes run one after another in the order they were made, so quick edits are never lost.
@@ -196,21 +350,28 @@ export function initPdfEditor() {
     queue = job.catch(() => {});
     return job;
   };
+  const DEBUG = /[?&]debug\b/.test(location.search);
   function commit(label, fn, pages = 'all') {
     return enqueue(label, async () => {
+      const T0 = performance.now(); const T = {};
       try {
-        const doc = await PDFDocument.load(st.bytes.slice(), { updateMetadata: false });
+        // the copy already parsed for reading is used (and given up): parsing a big file again is slow
+        const doc = st.lib && st.libFor === st.bytes ? st.lib : await PDFDocument.load(st.bytes.slice(), { updateMetadata: false });
+        st.lib = null; st.libFor = null; T.load = performance.now() - T0;
         if (st.signed && !st.signWarned) {
           st.signWarned = true;
           if (!window.confirm('This PDF has a digital signature. Any change makes that signature invalid. Change it anyway?\n\n(Comments and edits are still saved; the signature will show as changed.)')) throw new Error('Not changed: the signature was kept.');
         }
-        const res = await fn(doc);
+        const res = await fn(doc); T.change = performance.now() - T0;
         const out = res && res.save ? res : doc;
-        const bytes = await out.save({ useObjectStreams: true });
+        const bytes = await out.save({ useObjectStreams: true }); T.save = performance.now() - T0;
         st.undo.push(st.bytes); if (st.undo.length > 40) st.undo.shift();
         st.redo = [];
-        await loadBytes(bytes, pages);
+        // (the document just saved is NOT reused for reading: streams pdf-lib made itself are not
+        // raw streams, so fonts and later edits would read them wrong; the new bytes are parsed)
+        await loadBytes(bytes, pages); T.redraw = performance.now() - T0;
         updateUndo();
+        if (DEBUG) console.info('[upmypdf] commit', label, JSON.stringify(Object.fromEntries(Object.entries(T).map(([k, v]) => [k, Math.round(v)]))));
         return res && res.info ? res.info : true;
       } catch (err) {
         console.error('[upmypdf] edit failed', err); toast(`❌ ${err.message || err}`, 'error');
@@ -225,8 +386,9 @@ export function initPdfEditor() {
     if (!st.bytes) ch.textContent = '';
     else if (isDirty()) { ch.textContent = st.handle ? 'Unsaved changes' : (st.undo.length ? `${st.undo.length} change${st.undo.length > 1 ? 's' : ''} — not saved yet` : 'Not saved yet'); ch.className = 'pe-changes pe-unsaved'; }
     else { ch.textContent = st.handle ? 'Saved' : ''; ch.className = 'pe-changes pe-saved'; }
-    document.title = `${isDirty() ? '• ' : ''}${st.name} — PDF Editor`;
+    if (st.bytes) document.title = `${isDirty() ? '• ' : ''}${st.name} — PDF Editor`;
     if (st.bytes) rememberSoon();
+    if (st.docs.length) { const t = $(`.pe-dt[data-id="${st.docId}"]`); if (t) { t.classList.toggle('dirty', isDirty()); $('.pe-dt-name', t).textContent = st.name; } }
   };
   function undo() { endEdit(false); return enqueue('Undoing…', async () => { if (!st.undo.length) return; st.redo.push(st.bytes); await loadBytes(st.undo.pop(), 'all'); updateUndo(); }); }
   function redo() { endEdit(false); return enqueue('Redoing…', async () => { if (!st.redo.length) return; st.undo.push(st.bytes); await loadBytes(st.redo.pop(), 'all'); updateUndo(); }); }
@@ -238,9 +400,14 @@ export function initPdfEditor() {
     holder.textContent = '';
     st.pages = [];
     if (st.fit) st.zoom = await fitZoom();
-    for (let n = 1; n <= st.pdf.numPages; n++) {
-      const pg = await st.pdf.getPage(n);
-      const vp = pg.getViewport({ scale: 1 });
+    const doc = st.pdf; const N = doc.numPages; const vps = new Array(N);
+    for (let a = 0; a < N; a += 64) {
+      const chunk = await Promise.all(Array.from({ length: Math.min(64, N - a) }, (_, k) => doc.getPage(a + k + 1).then((pg) => pg.getViewport({ scale: 1 }))));
+      chunk.forEach((v, k) => { vps[a + k] = v; });
+      if (doc !== st.pdf) return;
+    }
+    for (let n = 1; n <= N; n++) {
+      const vp = vps[n - 1];
       const el = document.createElement('div');
       el.className = 'pe-page';
       el.dataset.n = n;
@@ -264,18 +431,40 @@ export function initPdfEditor() {
   function observe() {
     if (io) io.disconnect();
     io = new IntersectionObserver((ents) => {
-      ents.forEach((e) => { if (e.isIntersecting) renderPage(+e.target.dataset.n); });
+      // a page is drawn only if it is still near the view a moment later, and a drawing still
+      // under way is stopped when the page leaves: scrolling fast through a long file must not
+      // queue hundreds of pages ahead of the next edit
+      ents.forEach((e) => {
+        const p = pageEl(+e.target.dataset.n); if (!p) return;
+        p.near = e.isIntersecting;
+        if (p.near) setTimeout(() => { if (p.near && st.pages.includes(p)) renderPage(p.n); }, 140);
+        else if (p.task) { try { p.task.cancel(); } catch (_) { /* finished */ } }
+      });
       // current page = the one nearest the top of the view
       const vis = st.pages.filter((p) => { const r = p.el.getBoundingClientRect(); const v = view().getBoundingClientRect(); return r.bottom > v.top + 80 && r.top < v.bottom; });
       if (vis.length) { st.cur = vis[0].n; $('#pe-pagenum').value = st.cur; markThumb(); }
     }, { root: view(), rootMargin: '600px 0px' });
     st.pages.forEach((p) => io.observe(p.el));
+    // pages far outside the view give their picture back (a 400-page file would otherwise keep
+    // hundreds of full-size page images in memory); they are drawn again when you come back
+    if (farIo) farIo.disconnect();
+    farIo = new IntersectionObserver((ents) => ents.forEach((e) => {
+      if (e.isIntersecting) return;
+      const p = pageEl(+e.target.dataset.n);
+      if (!p || !p.rendered || (st.editing && st.editing.n === p.n) || (st.selImg && st.selImg.n === p.n)) return;
+      p.rendered = false;
+      const blank = document.createElement('canvas'); blank.className = 'pe-canvas'; blank.width = 1; blank.height = 1;
+      p.cv.width = 0; p.cv.height = 0; p.cv.replaceWith(blank); p.cv = blank;
+    }), { root: view(), rootMargin: '3000px 0px' });
+    st.pages.forEach((p) => farIo.observe(p.el));
   }
+  let farIo = null;
   async function renderPage(n, force = false) {
     const p = pageEl(n);
     if (!p || (p.rendered && !force)) return;
     p.rendered = true;
     const pg = await st.pdf.getPage(n);
+    if (!force && p.near === false) { p.rendered = false; return; }
     const vp1 = pg.getViewport({ scale: 1 });
     p.vp1 = vp1;
     const z = st.zoom;
@@ -286,11 +475,14 @@ export function initPdfEditor() {
     cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
     const ctx = cv.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-    await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+    p.task = pg.render({ canvasContext: ctx, viewport: vp });
+    try { await p.task.promise; } catch (e) { p.task = null; p.rendered = false; cv.width = 0; cv.height = 0; if (e && e.name === 'RenderingCancelledException') return; throw e; }
+    p.task = null;
     p.cv.replaceWith(cv); p.cv = cv; // swap in one go, so the page never flashes blank
     p.dpr = dpr;
     drawMarks(n);
     drawAnnBoxes(n);
+    drawPdpaBoxes(n);
   }
   async function setZoom(z, keepFit = false) {
     endEdit(true);
@@ -890,6 +1082,8 @@ export function initPdfEditor() {
       if (tool === 'text') { e.preventDefault(); if (!st.segs[n]) await getSegs(n); beginEdit(n, null, [x / st.zoom, y / st.zoom]); return; }
       if (tool === 'place' && st.pendingImage) { e.preventDefault(); await placePicture(n, x, y); return; }
       if (tool === 'note') { e.preventDefault(); openNoteBox(n, x, y, e.clientX, e.clientY); return; }
+      if (tool === 'stamp') { e.preventDefault(); await placeStamp(n, x, y); return; }
+      if (tool === 'measure') { e.preventDefault(); measureDown(e, n, x, y); return; }
       if (!['highlight', 'draw', 'box', 'whiteout', 'strike'].includes(tool)) return;
       e.preventDefault();
       p.ov.setPointerCapture(e.pointerId);
@@ -1010,8 +1204,10 @@ export function initPdfEditor() {
     $$('#pe-strip [data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === t || (t === 'place' && b.dataset.pt === 'sign')));
     root.dataset.pt = t;
     $('#pe-toolopts').classList.toggle('show', ['draw', 'box'].includes(t));
+    $('#pe-stampbox').classList.toggle('show', t === 'stamp' && !!st.bytes); if (t === 'stamp') renderStampBox();
+    $('#pe-measbar').classList.toggle('show', t === 'measure' && !!st.bytes); if (t !== 'measure') measureCancel(); else measureRead('');
     redrawAllMarks();
-    const hint = { note: 'Click where the comment should go.', edit: 'Click text to edit it in place, a picture to move it, or a comment to open it.', text: 'Click anywhere on the page to add text.', highlight: 'Drag over the text to highlight it.', draw: 'Draw on the page.', box: 'Drag to draw a box.', whiteout: 'Drag over anything to cover it with white.', place: 'Click on the page to place it.' }[t];
+    const hint = { stamp: 'Click on the page to place the stamp.', measure: 'Distance: drag a line. Area / perimeter: click the corners, double-click to finish.', note: 'Click where the comment should go.', edit: 'Click text to edit it in place, a picture to move it, or a comment to open it.', text: 'Click anywhere on the page to add text.', highlight: 'Drag over the text to highlight it.', draw: 'Draw on the page.', box: 'Drag to draw a box.', whiteout: 'Drag over anything to cover it with white.', place: 'Click on the page to place it.' }[t];
     if (hint && st.bytes) { $('#pe-hint').textContent = hint; clearTimeout(setTool.t); setTool.t = setTimeout(() => { $('#pe-hint').textContent = ''; }, 4500); }
   }
   $$('#pe-strip [data-pt]').forEach((b) => b.addEventListener('click', () => {
@@ -1036,7 +1232,7 @@ export function initPdfEditor() {
     if (!st.pdf) return;
     for (let n = 1; n <= st.pdf.numPages; n++) {
       const t = document.createElement('div'); t.className = 'pe-thumb'; t.dataset.n = n; t.draggable = true;
-      const cv = document.createElement('canvas'); t.appendChild(cv);
+      const cv = document.createElement('canvas'); cv.width = 140; cv.height = 181; t.appendChild(cv);
       const lab = document.createElement('div'); lab.className = 'pe-thumb-n'; lab.textContent = n; t.appendChild(lab);
       const bar = document.createElement('div'); bar.className = 'pe-thumb-bar';
       const mk = (txt, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.title = title; b.setAttribute('aria-label', title); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return b; };
@@ -1050,14 +1246,27 @@ export function initPdfEditor() {
       box.appendChild(t);
     }
     markThumb();
-    // draw the thumbnails after the list is in place
-    for (let n = 1; n <= st.pdf.numPages; n++) {
-      const t = box.children[n - 1]; if (!t) break;
-      const pg = await st.pdf.getPage(n);
+    // draw each thumbnail when it comes into view (a long document has hundreds)
+    if (thumbIo) thumbIo.disconnect();
+    thumbIo = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { thumbIo.unobserve(e.target); drawThumb(e.target); } }), { root: box.closest('.pe-panel'), rootMargin: '400px 0px' });
+    [...box.children].forEach((t) => thumbIo.observe(t));
+  }
+  let thumbIo = null;
+  async function drawThumb(t) {
+    const n = +t.dataset.n; const doc = st.pdf; if (!doc || n > doc.numPages) return;
+    try {
+      const pg = await doc.getPage(n);
       const vp = pg.getViewport({ scale: 140 / pg.getViewport({ scale: 1 }).width });
-      const cv = t.querySelector('canvas'); cv.width = vp.width; cv.height = vp.height;
+      const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
       await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-    }
+      if (doc !== st.pdf) return;
+      const old = t.querySelector('canvas'); if (old) old.replaceWith(cv); else t.prepend(cv);
+      t.dataset.drawn = '1';
+    } catch (_) { /* the document changed meanwhile */ }
+  }
+  function redrawThumb(n) {
+    const t = $(`.pe-thumb[data-n="${n}"]`); if (!t) return;
+    if (thumbIo) { thumbIo.unobserve(t); thumbIo.observe(t); } // drawn again when visible
   }
   const markThumb = () => $$('.pe-thumb').forEach((t) => t.classList.toggle('on', +t.dataset.n === st.cur));
   (() => { // drag to reorder pages
@@ -1725,6 +1934,354 @@ export function initPdfEditor() {
   }
   $('#pe-sadd').addEventListener('click', () => { if (!st.bytes) { openPicker(); return; } openSheet('certsign'); });
 
+  // ---------------------------------------------------------------- stamps
+  const STAMP_KEY = 'upmypdf-stamp';
+  const sb = (() => { try { return JSON.parse(localStorage.getItem(STAMP_KEY)) || {}; } catch (_) { return {}; } })();
+  const sbSave = () => { try { localStorage.setItem(STAMP_KEY, JSON.stringify({ key: sb.key, lang: sb.lang, dateOn: sb.dateOn, dateLang: sb.dateLang, nameOn: sb.nameOn, burn: sb.burn })); } catch (_) { /* private mode */ } };
+  function stampOpts() {
+    const stamp = STAMPS.find((x) => x.key === sb.key) || STAMPS[0];
+    return { stamp, text: $('#pe-stamp-custom').value.trim(), lang: $('#pe-stamp-lang').value, date: $('#pe-stamp-dateon').checked ? ($('#pe-stamp-date').value || todayIso()) : '', dateLang: $('#pe-stamp-datelang').value, name: $('#pe-stamp-nameon').checked ? $('#pe-stamp-name').value.trim() : '' };
+  }
+  let stampGridMade = false;
+  function renderStampBox() {
+    if (!stampGridMade) {
+      stampGridMade = true;
+      const g = $('#pe-stamp-grid');
+      STAMPS.forEach((x) => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.key = x.key; b.style.color = x.color; b.setAttribute('role', 'option');
+        b.textContent = x.th; const sm = document.createElement('small'); sm.textContent = x.en; b.appendChild(sm);
+        b.addEventListener('click', () => { sb.key = x.key; $('#pe-stamp-custom').value = ''; sbSave(); renderStampBox(); });
+        g.appendChild(b);
+      });
+      $('#pe-stamp-lang').value = sb.lang || 'both';
+      $('#pe-stamp-dateon').checked = sb.dateOn !== false; $('#pe-stamp-datelang').value = sb.dateLang || 'th';
+      $('#pe-stamp-nameon').checked = sb.nameOn !== false; $('#pe-stamp-burn').checked = !!sb.burn;
+      $('#pe-stamp-date').value = todayIso();
+      $('#pe-stamp-name').value = getAuthor();
+      ['#pe-stamp-lang', '#pe-stamp-dateon', '#pe-stamp-datelang', '#pe-stamp-nameon', '#pe-stamp-burn', '#pe-stamp-date', '#pe-stamp-custom', '#pe-stamp-name'].forEach((q) => $(q).addEventListener('input', () => {
+        sb.lang = $('#pe-stamp-lang').value; sb.dateOn = $('#pe-stamp-dateon').checked; sb.dateLang = $('#pe-stamp-datelang').value; sb.nameOn = $('#pe-stamp-nameon').checked; sb.burn = $('#pe-stamp-burn').checked;
+        if (q === '#pe-stamp-name') setAuthor($('#pe-stamp-name').value.trim());
+        sbSave(); stampPreview();
+      }));
+      $('#pe-stamp-close').addEventListener('click', () => setTool('edit'));
+      $('#pe-stampbox').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); document.activeElement.blur(); setTool('edit'); } });
+      loadStampFont(appBase()).then(stampPreview);
+    }
+    $$('#pe-stamp-grid button').forEach((b) => b.classList.toggle('on', b.dataset.key === (sb.key || STAMPS[0].key) && !$('#pe-stamp-custom').value.trim()));
+    stampPreview();
+  }
+  let prevT = null;
+  function stampPreview() {
+    clearTimeout(prevT);
+    prevT = setTimeout(async () => {
+      const { canvas, w, h } = await drawStamp({ ...stampOpts(), scale: 2 }, appBase());
+      const pv = $('#pe-stamp-prev'); pv.width = canvas.width; pv.height = canvas.height; pv.style.width = `${Math.min(300, w)}px`;
+      pv.getContext('2d').drawImage(canvas, 0, 0);
+      void h;
+    }, 60);
+  }
+  // the stamp is about 4.5 cm wide on paper (at its natural size 1 px = 0.7 pt)
+  async function placeStamp(n, x, y) {
+    const o = stampOpts(); const burn = $('#pe-stamp-burn').checked;
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#pe-stampbox')) document.activeElement.blur();
+    const { canvas, w, h } = await drawStamp({ ...o, scale: 4 }, appBase());
+    const png = await new Promise((res) => canvas.toBlob((b) => b.arrayBuffer().then((ab) => res(new Uint8Array(ab))), 'image/png'));
+    const W = w * 0.7, H = h * 0.7; const x0 = x / st.zoom - W / 2, y0 = y / st.zoom - H / 2;
+    const pg = await st.pdf.getPage(n); const vp = pg.getViewport({ scale: 1 });
+    const P = (dx, dy) => vp.convertToPdfPoint(dx, dy);
+    const corners = [P(x0, y0 + H), P(x0 + W, y0 + H), P(x0, y0)];
+    const label = o.text || `${o.stamp.th} / ${o.stamp.en}`;
+    await commit('Stamping…', async (doc) => {
+      const img = await doc.embedPng(png);
+      if (!burn) { addStampAnnot(PL, doc, n - 1, img, corners, { name: o.stamp.pdf, contents: [label, o.date && stampDate(o.date, o.dateLang), o.name].filter(Boolean).join(' · '), author: o.name || undefined }); return; }
+      const lp = doc.getPage(n - 1); const [p0, p1, p2] = corners;
+      const nm = lp.node.newXObject('Stamp', img.ref);
+      lp.pushOperators(PL.pushGraphicsState(), PL.concatTransformationMatrix(p1[0] - p0[0], p1[1] - p0[1], p2[0] - p0[0], p2[1] - p0[1], p0[0], p0[1]), PL.drawObject(nm), PL.popGraphicsState());
+    }, [n]);
+  }
+
+  // ---------------------------------------------------------------- measure
+  // Distances and areas on drawings and plans, at a scale (1:100 …) or a scale taken from a
+  // line of known length. Each result is kept as a PDF measurement comment (a dimension line
+  // or an outline with its label), so it is saved, printed and shown by other PDF readers.
+  const MEAS_KEY = 'upmypdf-measure';
+  const ms = Object.assign({ mode: 'distance', scale: '100', unit: 'm', mPerPt: null }, (() => { try { return JSON.parse(localStorage.getItem(MEAS_KEY)) || {}; } catch (_) { return {}; } })());
+  const msSave = () => { try { localStorage.setItem(MEAS_KEY, JSON.stringify(ms)); } catch (_) { /* private mode */ } };
+  const PER_M = { mm: 1000, cm: 100, m: 1, in: 39.3700787, ft: 3.2808399 };
+  const mPerPt = () => (ms.scale === 'custom' && ms.mPerPt ? ms.mPerPt : (25.4 / 72 / 1000) * (+ms.scale || 1));
+  const DEC = { mm: 0, cm: 1, m: 2, in: 1, ft: 2 };
+  const fmtNum = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtLen = (pt) => `${fmtNum(pt * mPerPt() * PER_M[ms.unit], DEC[ms.unit])} ${ms.unit}`;
+  const fmtArea = (pt2) => { const u = ms.unit; const v = pt2 * mPerPt() * mPerPt() * PER_M[u] * PER_M[u]; return `${fmtNum(v, u === 'mm' ? 0 : 2)} ${u}²`; };
+  const scaleText = () => (ms.scale === 'custom' ? `from a line, 1 cm on the page = ${fmtNum(mPerPt() * (72 / 2.54) * PER_M[ms.unit], DEC[ms.unit] + 1)} ${ms.unit}` : `1:${ms.scale}`);
+  function measureRead(t) { $('#pe-mread').textContent = t; }
+  $('#pe-mscale').value = ms.scale; $('#pe-munit').value = ms.unit;
+  $$('[data-mm]').forEach((b) => { b.classList.toggle('on', b.dataset.mm === ms.mode); b.addEventListener('click', () => { ms.mode = b.dataset.mm; msSave(); measureCancel(); $$('[data-mm]').forEach((x) => x.classList.toggle('on', x === b)); }); });
+  $('#pe-mscale').addEventListener('change', () => { ms.scale = $('#pe-mscale').value; msSave(); measureRead(`Scale ${scaleText()}`); });
+  $('#pe-munit').addEventListener('change', () => { ms.unit = $('#pe-munit').value; msSave(); measureRead(`Scale ${scaleText()}`); });
+  $('#pe-mcal').addEventListener('click', () => { mz.calibrate = true; measureRead('Drag a line over something whose real length you know.'); });
+  const mz = { pts: null, n: 0, svg: null, live: null, calibrate: false };
+  function measureCancel() { if (mz.svg) mz.svg.remove(); if (mz.live) mz.live.remove(); mz.pts = null; mz.svg = null; mz.live = null; }
+  function msvg(n) {
+    const p = pageEl(n); const r = p.ov.getBoundingClientRect(); const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pe-sketch'); svg.setAttribute('width', r.width); svg.setAttribute('height', r.height);
+    const pl = document.createElementNS(NS, 'polyline'); pl.setAttribute('fill', 'rgba(220,38,38,.10)'); pl.setAttribute('stroke', '#dc2626'); pl.setAttribute('stroke-width', '2'); pl.setAttribute('stroke-dasharray', '6 3');
+    svg.appendChild(pl); p.ov.appendChild(svg);
+    const live = document.createElement('div'); live.className = 'pe-mlive'; p.ov.appendChild(live);
+    return { svg, pl, live };
+  }
+  const shoelace = (pts) => Math.abs(pts.reduce((a, q, i) => { const r = pts[(i + 1) % pts.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
+  const pathLen = (pts, closed) => pts.reduce((a, q, i) => (i === pts.length - 1 && !closed ? a : a + Math.hypot(pts[(i + 1) % pts.length][0] - q[0], pts[(i + 1) % pts.length][1] - q[1])), 0);
+  function snap45(a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1]; const L = Math.hypot(dx, dy); const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+    return [a[0] + L * Math.cos(ang), a[1] + L * Math.sin(ang)];
+  }
+  function measureDraw(cursor) {
+    const z = st.zoom; const pts = cursor ? [...mz.pts, cursor] : mz.pts;
+    mz.el.pl.setAttribute('points', pts.map((q) => `${q[0] * z},${q[1] * z}`).join(' '));
+    let txt;
+    if (ms.mode === 'distance' || mz.calibrate) txt = fmtLen(pathLen(pts, false));
+    else if (ms.mode === 'area') txt = pts.length >= 3 ? fmtArea(shoelace(pts)) : fmtLen(pathLen(pts, false));
+    else txt = fmtLen(pathLen(pts, false));
+    const last = pts[pts.length - 1];
+    mz.el.live.textContent = txt; Object.assign(mz.el.live.style, { left: `${last[0] * z}px`, top: `${last[1] * z}px` });
+    measureRead(txt);
+  }
+  function measureDown(e, n, x, y) {
+    const pt = [x / st.zoom, y / st.zoom];
+    const p = pageEl(n);
+    if (ms.mode === 'distance' || mz.calibrate) {
+      measureCancel(); mz.pts = [pt]; mz.n = n; mz.el = msvg(n); mz.svg = mz.el.svg; mz.live = mz.el.live;
+      p.ov.setPointerCapture(e.pointerId);
+      const move = (ev) => { const r = p.ov.getBoundingClientRect(); let q = [(ev.clientX - r.left) / st.zoom, (ev.clientY - r.top) / st.zoom]; if (ev.shiftKey) q = snap45(mz.pts[0], q); mz.cur = q; measureDraw(q); };
+      const up = async () => {
+        p.ov.removeEventListener('pointermove', move); p.ov.removeEventListener('pointerup', up);
+        const a = mz.pts[0], b = mz.cur; const cal = mz.calibrate; measureCancel();
+        if (!b || Math.hypot(b[0] - a[0], b[1] - a[1]) * st.zoom < 4) return;
+        const lenPt = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (cal) { mz.calibrate = false; return calibrateFrom(lenPt); }
+        await saveMeasure(n, [a, b], 'line');
+      };
+      p.ov.addEventListener('pointermove', move); p.ov.addEventListener('pointerup', up);
+      return;
+    }
+    // area / perimeter: click the corners
+    if (mz.pts && mz.n !== n) measureCancel();
+    if (!mz.pts) {
+      mz.pts = []; mz.n = n; mz.el = msvg(n); mz.svg = mz.el.svg; mz.live = mz.el.live;
+      const move = (ev) => { if (!mz.pts) { p.ov.removeEventListener('pointermove', move); return; } const r = p.ov.getBoundingClientRect(); let q = [(ev.clientX - r.left) / st.zoom, (ev.clientY - r.top) / st.zoom]; if (ev.shiftKey && mz.pts.length) q = snap45(mz.pts[mz.pts.length - 1], q); mz.cur = q; if (mz.pts.length) measureDraw(q); };
+      p.ov.addEventListener('pointermove', move);
+    }
+    let q = pt; if (e.shiftKey && mz.pts.length) q = snap45(mz.pts[mz.pts.length - 1], q);
+    // a click on the first corner (or a double-click) finishes
+    const first = mz.pts[0];
+    const now = performance.now(); const last = mz.pts[mz.pts.length - 1];
+    const dbl = last && now - (mz.lastT || 0) < 400 && Math.hypot(last[0] - q[0], last[1] - q[1]) * st.zoom < 6;
+    mz.lastT = now;
+    if (dbl && mz.pts.length >= 2) { measureFinish(); return; }
+    if (dbl) return;
+    if (mz.pts.length >= 3 && first && Math.hypot(first[0] - q[0], first[1] - q[1]) * st.zoom < 9) { measureFinish(); return; }
+    mz.pts.push(q); measureDraw(null);
+  }
+  async function measureFinish() {
+    if (!mz.pts) return;
+    const pts = mz.pts.filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 0.5); const n = mz.n; measureCancel();
+    if (pts.length < (ms.mode === 'area' ? 3 : 2)) { measureRead('Click at least ' + (ms.mode === 'area' ? 'three' : 'two') + ' corners.'); return; }
+    await saveMeasure(n, pts, ms.mode === 'area' ? 'area' : 'perimeter');
+  }
+  async function saveMeasure(n, pts, kind) {
+    const label = kind === 'line' ? fmtLen(pathLen(pts, false)) : kind === 'area' ? fmtArea(shoelace(pts)) : fmtLen(pathLen(pts, false));
+    measureRead(label);
+    const pg = await st.pdf.getPage(n); const vp = pg.getViewport({ scale: 1 }); const rot = pg.rotate || 0;
+    const P = pts.map((q) => vp.convertToPdfPoint(q[0], q[1]));
+    const info = `${label} (scale ${scaleText()})`;
+    await commit('Measuring…', (doc) => {
+      const ref = kind === 'line' ? addMeasureLine(PL, doc, n - 1, P[0], P[1], label, { rot, author: who() })
+        : addMeasureShape(PL, doc, n - 1, P, label, { closed: kind === 'area', rot, author: who() });
+      doc.context.lookup(ref).set(PL.PDFName.of('Contents'), PL.PDFHexString.fromText(info));
+    }, [n]);
+  }
+  function calibrateFrom(lenPt) {
+    const ans = window.prompt('How long is this line in real life? For example: 5 m, 2500 mm, 12 ft', '');
+    if (!ans) { measureRead(''); return; }
+    const m = ans.trim().replace(',', '.').match(/^([\d.]+)\s*(mm|cm|m|in|ft)?$/i);
+    if (!m || !(+m[1] > 0)) { toast('Type a number and a unit, like 5 m or 2500 mm.', 'warn'); return; }
+    const unit = (m[2] || ms.unit).toLowerCase();
+    ms.mPerPt = (+m[1] / PER_M[unit]) / lenPt; ms.scale = 'custom'; ms.unit = unit; msSave();
+    $('#pe-mscale').value = 'custom'; $('#pe-munit').value = unit;
+    measureRead(`Scale set: ${scaleText()}`);
+    toast(`Scale set from your line. Measurements now use ${scaleText()}.`);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (st.tool !== 'measure' || !mz.pts || e.target.closest('input,textarea,select')) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); measureCancel(); measureRead(''); }
+    else if (e.key === 'Enter') { e.preventDefault(); measureFinish(); }
+    else if (e.key === 'Backspace' && mz.pts.length) { e.preventDefault(); mz.pts.pop(); if (mz.pts.length) measureDraw(mz.cur); }
+  }, true);
+
+  // ---------------------------------------------------------------- PDPA check
+  // Finds Thai ID numbers (check digit verified), bank account numbers, phone numbers and
+  // e-mail addresses in the page text. Removing them takes the characters out of the
+  // content (the rest of the line is written again in its own font and place) and draws a
+  // black box; then every page is read again, and a page where any of it can still be found
+  // is re-drawn as a picture with the boxes burned in (plus an invisible copy of the
+  // remaining text), so nothing is ever left behind.
+  const pd = { scanned: false, items: [], forBytes: null };
+  function pdpaReset() { pd.scanned = false; pd.items = []; pd.forBytes = null; $$('.pe-pdpabox').forEach((d) => d.remove()); renderPdpa(); }
+  const pdpaOn = () => { const t = new Set($$('[data-pdpa]').filter((c) => c.checked).map((c) => c.dataset.pdpa)); return pd.items.filter((m) => m.on && t.has(m.type)); };
+  const normVal = (s) => String(s).toLowerCase().replace(/[๐-๙]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0x0E50 + 48)).replace(/[\s\-.]/g, '');
+  async function pdpaScan() {
+    if (!st.bytes) return;
+    const bytes = st.bytes; const N = st.pdf.numPages; const msg = $('#pe-pdpa-msg');
+    $('#pe-pdpa-scan').disabled = true; pd.items = []; let anyText = false; let k = 0;
+    try {
+      for (let n = 1; n <= N; n++) {
+        if (n % 5 === 1) msg.textContent = `Checking page ${n} of ${N}…`;
+        const segs = await getSegs(n);
+        if (bytes !== st.bytes) return; // another file or a change meanwhile
+        if (segs.length) anyText = true;
+        segs.forEach((q, i) => {
+          // the line just above (for "บัญชี" / "Account No." written before the number)
+          const above = segs.filter((o, j) => j !== i && o.line.base < q.line.base && q.line.base - o.line.base < q.size * 2.2 && o.line.x < q.line.x + q.line.w && q.line.x < o.line.x + o.line.w + q.size * 20).map((o) => o.line.str).join(' ');
+          const left = segs.filter((o) => o !== q && Math.abs(o.line.base - q.line.base) < q.size * 0.4 && o.line.x + o.line.w <= q.line.x + 2).map((o) => o.line.str).join(' ');
+          for (const m of findPersonalData(q.line.str, `${above} ${left}`)) {
+            const box = rangeBox(q.line, m.from, m.to); if (!box) continue;
+            const pad = q.size * 0.12;
+            pd.items.push({ id: ++k, n, s: q, from: m.from, to: m.to, type: m.type, text: m.text, on: true, box: { x: box.x - pad, y: box.top, w: box.w + pad * 2, h: box.h } });
+          }
+        });
+      }
+      pd.scanned = true; pd.forBytes = bytes;
+      msg.textContent = !anyText ? 'This PDF has no text to check (it looks like a scan). Run OCR first, or cover the data with Redact areas.'
+        : pd.items.length ? `Found ${pd.items.length} item${pd.items.length > 1 ? 's' : ''}. Untick anything that should stay, then press Remove. Click an item to see it on the page.`
+          : 'No personal data found in the text of this PDF.';
+      st.pages.forEach((p) => { if (p.rendered) drawPdpaBoxes(p.n); });
+    } finally { $('#pe-pdpa-scan').disabled = false; renderPdpa(); }
+  }
+  function renderPdpa() {
+    const list = $('#pe-pdpa-list'); list.textContent = '';
+    const types = new Set($$('[data-pdpa]').filter((c) => c.checked).map((c) => c.dataset.pdpa));
+    Object.keys(PDPA_TYPES).forEach((t) => { $(`[data-pdpan="${t}"]`).textContent = pd.scanned ? String(pd.items.filter((m) => m.type === t).length) : ''; });
+    pd.items.filter((m) => types.has(m.type)).forEach((m) => {
+      const row = document.createElement('label'); row.className = 'pe-pdpa-row'; row.dataset.id = m.id;
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = m.on;
+      cb.addEventListener('change', () => { m.on = cb.checked; drawPdpaBoxes(m.n); renderPdpaCount(); });
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = maskValue(m.type, m.text); v.title = 'Shown partly hidden';
+      const t = document.createElement('span'); t.className = 't'; t.textContent = PDPA_TYPES[m.type].one;
+      const pg = document.createElement('span'); pg.className = 'pg'; pg.textContent = `p. ${m.n}`;
+      row.append(cb, v, t, pg);
+      row.addEventListener('click', (e) => { if (e.target === cb) return; e.preventDefault(); showPdpaItem(m); });
+      list.appendChild(row);
+    });
+    renderPdpaCount();
+  }
+  function renderPdpaCount() {
+    const n = pdpaOn().length; const b = $('#pe-pdpa-go');
+    b.disabled = !n; b.textContent = n ? `Remove ${n} item${n > 1 ? 's' : ''} for good` : 'Remove';
+  }
+  $$('[data-pdpa]').forEach((c) => c.addEventListener('change', () => { renderPdpa(); st.pages.forEach((p) => { if (p.rendered) drawPdpaBoxes(p.n); }); }));
+  $('#pe-pdpa-scan').addEventListener('click', () => { if (!st.bytes) { openPicker(); return; } pdpaScan(); });
+  $$('[data-panelgo]').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.panelgo)));
+  function drawPdpaBoxes(n) {
+    const p = pageEl(n); if (!p || !p.ov) return;
+    $$('.pe-pdpabox', p.ov).forEach((d) => d.remove());
+    if (!pd.scanned || pd.forBytes !== st.bytes) return;
+    const types = new Set($$('[data-pdpa]').filter((c) => c.checked).map((c) => c.dataset.pdpa));
+    pd.items.filter((m) => m.n === n && types.has(m.type)).forEach((m) => {
+      const d = document.createElement('div'); d.className = `pe-pdpabox ${m.on ? 'on' : 'off'}`; d.dataset.id = m.id;
+      d.title = `${PDPA_TYPES[m.type].one}: ${m.on ? 'will be removed' : 'kept'} (click to change)`;
+      Object.assign(d.style, { left: `${m.box.x * st.zoom}px`, top: `${m.box.y * st.zoom}px`, width: `${m.box.w * st.zoom}px`, height: `${m.box.h * st.zoom}px` });
+      d.addEventListener('pointerdown', (e) => e.stopPropagation());
+      d.addEventListener('click', (e) => { e.stopPropagation(); m.on = !m.on; drawPdpaBoxes(n); const cb = $(`.pe-pdpa-row[data-id="${m.id}"] input`); if (cb) cb.checked = m.on; renderPdpaCount(); });
+      p.ov.appendChild(d);
+    });
+  }
+  async function showPdpaItem(m) {
+    goPage(m.n, false);
+    const p = pageEl(m.n);
+    view().scrollTo({ top: p.el.offsetTop + m.box.y * st.zoom - view().clientHeight / 3, behavior: 'smooth' });
+    await renderPage(m.n);
+    setTimeout(() => { const d = $(`.pe-pdpabox[data-id="${m.id}"]`); if (d) { d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); } }, 350);
+  }
+  $('#pe-pdpa-go').addEventListener('click', () => pdpaRemove());
+  async function pdpaRemove() {
+    const chosen = pdpaOn(); if (!chosen.length) return;
+    await endEdit(true); await queue;
+    const byPage = new Map(); chosen.forEach((m) => { if (!byPage.has(m.n)) byPage.set(m.n, []); byPage.get(m.n).push(m); });
+    const pages = [...byPage.keys()];
+    // 1) take the characters out, write the rest of each line back, draw the boxes
+    const ok1 = await commit('Removing personal data…', async (doc) => {
+      for (const [n, ms] of byPage) {
+        const bySeg = new Map(); ms.forEach((m) => { if (!bySeg.has(m.s)) bySeg.set(m.s, []); bySeg.get(m.s).push(m); });
+        const items = [];
+        for (const [q, list] of bySeg) {
+          items.push({ s: q, e: { text: '', size: q.size, bold: q.bold, align: 'left', color: null } });
+          const cuts = list.map((m) => [m.from, m.to]).sort((a, b) => a[0] - b[0]);
+          let pos = 0; const pieces = [];
+          cuts.forEach(([a, b]) => { if (a > pos) pieces.push([pos, a]); pos = Math.max(pos, b); });
+          if (pos < q.line.str.length) pieces.push([pos, q.line.str.length]);
+          for (const [a, b] of pieces) {
+            const txt = q.line.str.slice(a, b); if (!txt.trim()) continue;
+            const lead = txt.length - txt.trimStart().length; const box = rangeBox(q.line, a + lead, b); if (!box) continue;
+            items.push({ s: { id: 'new', isNew: true, tpl: q, text: '', size: q.size, line: { x: box.x, w: 0, base: q.line.base, size: q.size, str: '', fontName: q.fontName }, rawName: q.rawName, emb: q.emb, bold: q.bold, fontName: q.fontName, autoAlign: 'left' }, e: { text: txt.trim(), size: q.size, bold: q.bold, align: 'left', color: null } });
+          }
+        }
+        await writeLines(doc, n, items);
+        blackBoxes(doc, n, ms.map((m) => m.box));
+      }
+    }, pages);
+    if (!ok1) return;
+    // 2) read every changed page again: anything still there? then that page becomes a picture
+    const left = [];
+    for (const n of pages) {
+      const pg = await st.pdf.getPage(n); const tc = await pg.getTextContent();
+      const all = normVal(tc.items.map((i) => i.str).join(''));
+      if (byPage.get(n).some((m) => all.includes(normVal(m.text)))) left.push(n);
+    }
+    if (left.length) {
+      await commit('Making sure it is gone…', async (doc) => {
+        for (const n of left) await pictureRedact(doc, n, byPage.get(n));
+      }, left);
+    }
+    const n = chosen.length;
+    pdpaReset();
+    toast(`Removed ${n} item${n > 1 ? 's' : ''} of personal data${left.length ? ` (${left.length} page${left.length > 1 ? 's were' : ' was'} re-drawn as a picture to be sure)` : ''}. Save to keep it.`);
+    await pdpaScan();
+    const still = pd.items.length;
+    $('#pe-pdpa-msg').textContent = still ? `Removed ${n}. ${still} more item${still > 1 ? 's' : ''} found: check the list.` : `Done: removed ${n} item${n > 1 ? 's' : ''}, and a fresh check finds no personal data in the text. Save the file to keep it.`;
+  }
+  // black boxes, given in page display coordinates (top-left origin)
+  function blackBoxes(doc, n, boxes) {
+    const p = pageEl(n); const lp = doc.getPage(n - 1);
+    const C = mulM([1, 0, 0, -1, 0, p.vp1.height], invM(p.vp1.transform));
+    lp.pushOperators(PL.pushGraphicsState(), PL.concatTransformationMatrix(...C));
+    boxes.forEach((b) => lp.drawRectangle({ x: b.x, y: p.vp1.height - b.y - b.h, width: b.w, height: b.h, color: rgb(0, 0, 0) }));
+    lp.pushOperators(PL.popGraphicsState());
+  }
+  // last resort: the page as a picture with the boxes burned in, and an invisible copy of
+  // the text that is left so it can still be searched and copied
+  async function pictureRedact(doc, n, ms) {
+    const p = pageEl(n); const pg = await st.pdf.getPage(n); const S = 2.5;
+    const vp = pg.getViewport({ scale: S }); const W = p.vp1.width, H = p.vp1.height;
+    const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+    ctx.fillStyle = '#000'; ms.forEach((m) => ctx.fillRect(Math.floor(m.box.x * S), Math.floor(m.box.y * S), Math.ceil(m.box.w * S), Math.ceil(m.box.h * S)));
+    const img = await doc.embedJpg(await window.appHelpers.canvasToJpeg(cv, 0.92));
+    const lp = doc.getPage(n - 1);
+    lp.node.set(PL.PDFName.of('Contents'), doc.context.obj([]));
+    lp.node.set(PL.PDFName.of('Resources'), doc.context.obj({}));
+    const C = mulM([1, 0, 0, -1, 0, H], invM(p.vp1.transform));
+    lp.pushOperators(PL.pushGraphicsState(), PL.concatTransformationMatrix(...C));
+    lp.drawImage(img, { x: 0, y: 0, width: W, height: H });
+    const gone = ms.map((m) => normVal(m.text));
+    const tc = await pg.getTextContent(); const layer = [];
+    const lines = (await extractLines(pg, { split: true })).lines || [];
+    lines.forEach((ln) => { if (ln.str.trim() && !gone.some((g) => normVal(ln.str).includes(g))) layer.push({ text: ln.str, x: ln.x, w: ln.w, base: ln.base, size: ln.size }); });
+    if (tc && layer.length) { try { await addTextLayer(doc, lp, H, layer); } catch (_) { /* picture only */ } }
+    lp.pushOperators(PL.popGraphicsState());
+  }
+
   // ---------------------------------------------------------------- left panel tabs + all tools
   const showPanel = (name) => {
     $$('.pe-tab').forEach((b) => b.classList.toggle('on', b.dataset.panel === name));
@@ -1738,6 +2295,7 @@ export function initPdfEditor() {
   $$('[data-act]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'recent') { openRecentDlg(); return; }
+    if (a === 'pdpa') { showPanel('pdpa'); if (st.bytes && !pd.scanned) pdpaScan(); return; }
     if (!st.bytes && a !== 'open') { openPicker(); return; }
     if (a === 'open') openPicker();
     else if (a === 'pages') showPanel('pages');
@@ -1941,7 +2499,7 @@ export function initPdfEditor() {
     }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && !inField && st.selAnn && st.tool === 'edit') { e.preventDefault(); removeAnn(st.selAnn); }
   });
-  window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (st.docs.some(docDirty)) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------------------------------------------------------------- save, print, recent files
   // Save writes back to the file on disk when the browser gave us a handle to it (opened with
@@ -2000,8 +2558,8 @@ export function initPdfEditor() {
   async function openPicker() {
     if (!window.showOpenFilePicker) { $('#pe-file').click(); return; }
     try {
-      const [h] = await window.showOpenFilePicker({ types: PDF_TYPES, multiple: false });
-      if (h) openFile(await h.getFile(), h);
+      const hs = await window.showOpenFilePicker({ types: PDF_TYPES, multiple: true });
+      for (const h of hs) await openFile(await h.getFile(), h);
     } catch (err) { if (err && err.name !== 'AbortError') $('#pe-file').click(); }
   }
   // recent files: a small picture of page 1, the name, when, and the document (or its handle)
@@ -2086,7 +2644,7 @@ export function initPdfEditor() {
   $('#pe-print').addEventListener('click', printDoc);
   $('#pe-openbtn').addEventListener('click', (e) => { if (window.showOpenFilePicker && e.target !== $('#pe-file')) { e.preventDefault(); openPicker(); } });
 
-  const TOOL_KEYS = { e: 'edit', t: 'text', h: 'highlight', d: 'draw', b: 'box', w: 'whiteout', n: 'note' };
+  const TOOL_KEYS = { e: 'edit', t: 'text', h: 'highlight', d: 'draw', b: 'box', w: 'whiteout', n: 'note', k: 'stamp', m: 'measure' };
   document.addEventListener('keydown', (e) => {
     const inField = e.target.closest && e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
     const mod = e.ctrlKey || e.metaKey; const k = e.key;
@@ -2118,26 +2676,32 @@ export function initPdfEditor() {
   // opened from Windows ("Open with" / double-click when the app is installed)
   if ('launchQueue' in window) {
     window.launchQueue.setConsumer(async (params) => {
-      const h = params && params.files && params.files[0];
-      if (!h) return;
-      try { await openFile(await h.getFile(), h); } catch (err) { toast(`Could not open the file: ${err.message || err}`, 'error'); }
+      for (const h of (params && params.files) || []) {
+        try { await openFile(await h.getFile(), h); } catch (err) { toast(`Could not open the file: ${err.message || err}`, 'error'); }
+      }
     });
   }
 
   // ---------------------------------------------------------------- open
-  $('#pe-file').addEventListener('change', () => { const f = $('#pe-file').files[0]; if (f) openFile(f); $('#pe-file').value = ''; });
+  $('#pe-file').addEventListener('change', async () => { const fs = [...$('#pe-file').files]; $('#pe-file').value = ''; for (const f of fs) await openFile(f); });
   const dz = $('#pe-view');
   ['dragover', 'dragenter'].forEach((ev) => dz.addEventListener(ev, (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); root.classList.add('dropping'); } }));
   ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, () => root.classList.remove('dropping')));
   dz.addEventListener('drop', async (e) => {
-    const f = e.dataTransfer && e.dataTransfer.files[0];
-    if (!f || !(/pdf/i.test(f.type) || /\.pdf$/i.test(f.name))) return;
+    const dt = e.dataTransfer; if (!dt) return;
+    const isPdf = (f) => f && (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name));
+    const files = [...dt.files];
+    if (!files.some(isPdf)) return;
     e.preventDefault();
-    // a dropped file can also hand over a handle (Chrome / Edge), so Save writes back to it
-    const item = e.dataTransfer.items && e.dataTransfer.items[0];
-    const hp = item && item.getAsFileSystemHandle ? item.getAsFileSystemHandle().catch(() => null) : null;
-    let h = null; try { const got = hp ? await hp : null; if (got && got.kind === 'file') h = got; } catch (_) { h = null; }
-    openFile(f, h);
+    // a dropped file can also hand over a handle (Chrome / Edge), so Save writes back to it;
+    // the handles must be asked for now, while the drop is still going on
+    const items = [...(dt.items || [])].filter((it) => it.kind === 'file');
+    const hps = items.map((it) => (it.getAsFileSystemHandle ? it.getAsFileSystemHandle().catch(() => null) : null));
+    for (let i = 0; i < files.length; i++) {
+      if (!isPdf(files[i])) continue;
+      let h = null; try { const got = hps[i] ? await hps[i] : null; if (got && got.kind === 'file') h = got; } catch (_) { h = null; }
+      await openFile(files[i], h);
+    }
   });
   $('#pe-empty').addEventListener('click', (e) => { if (!e.target.closest('a,.pe-recent,.pe-recentopt')) openPicker(); });
   // a file handed over from another tool page arrives through this input

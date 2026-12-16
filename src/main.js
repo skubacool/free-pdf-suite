@@ -1,3 +1,4 @@
+import './fastsave.js'; // first: faster pdf-lib saving for every tool
 import './app_monolith.js';
 import { initPdfGrid } from './tools/pdfgrid.js';
 import { initHeadFoot } from './tools/headfoot.js';

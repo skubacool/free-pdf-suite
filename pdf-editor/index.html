@@ -130,6 +130,21 @@
     .pe-btn.sm { height:32px; padding:0 12px; font-size:13px; }
     .pe-btn.big { height:48px; padding:0 26px; font-size:17px; }
     .pe-main { flex:1; min-height:0; display:flex; }
+    /* open documents, one tab each */
+    .pe-doctabs { flex:none; display:flex; align-items:flex-end; gap:2px; padding:5px 8px 0; background:var(--pe-bg); border-bottom:1px solid var(--pe-line); min-width:0; }
+    .pe-doctabs.hidden { display:none; }
+    .pe-dtlist { display:flex; align-items:flex-end; gap:2px; min-width:0; overflow-x:auto; scrollbar-width:thin; }
+    .pe-dt { flex:none; display:flex; align-items:center; gap:4px; max-width:230px; height:32px; padding:0 4px 0 12px; border:1px solid transparent; border-bottom:0; border-radius:9px 9px 0 0; background:transparent; color:#475569; font:600 13px/1 inherit; font-family:inherit; cursor:pointer; position:relative; top:1px; }
+    .pe-dt:hover { background:#e2e8f0; }
+    .pe-dt.on { background:#fff; border-color:var(--pe-line); color:var(--pe-ink); }
+    .pe-dt-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pe-dt-dot { width:7px; height:7px; border-radius:50%; background:#e11d48; flex:none; display:none; }
+    .pe-dt.dirty .pe-dt-dot { display:block; }
+    .pe-dt-x { flex:none; width:22px; height:22px; border-radius:6px; display:grid; place-items:center; color:#94a3b8; font-size:16px; line-height:1; }
+    .pe-dt-x:hover { background:#cbd5e1; color:#0f172a; }
+    .pe-dtadd { flex:none; width:30px; height:30px; margin:0 0 2px 4px; border:0; border-radius:8px; background:transparent; color:#475569; cursor:pointer; display:grid; place-items:center; }
+    .pe-dtadd:hover { background:#e2e8f0; }
+    .pe-dtadd svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
     /* left: all tools / pages */
     .pe-left { width:320px; flex:none; background:var(--pe-panel); border-right:1px solid var(--pe-line); display:flex; flex-direction:column; min-height:0; }
     #pe-app.left-closed .pe-left { display:none; }
@@ -174,6 +189,31 @@
     .pe-annbox.sel { border-color:var(--pe-brand) !important; box-shadow:0 0 0 3px rgba(37,99,235,.18); }
     #pe-app:not([data-pt="edit"]) .pe-annbox { pointer-events:none; }
     .pe-notebox { width:260px; padding:8px; flex-direction:column; gap:6px; }
+    /* stamp + measure */
+    .pe-stampbox { width:330px; padding:10px; flex-direction:column; align-items:stretch; gap:7px; left:96px; top:120px; }
+    .pe-stampbox.show, .pe-measbar.show { display:flex; }
+    .pe-sbhead { display:flex; align-items:baseline; gap:8px; }
+    .pe-sbhead .pe-small { flex:1; color:#64748b; }
+    .pe-sbx { border:0; background:none; font-size:20px; line-height:1; cursor:pointer; color:#64748b; }
+    .pe-stamp-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:4px; }
+    .pe-stamp-grid button { border:1.5px solid currentColor; border-radius:7px; background:#fff; padding:4px 6px; font:700 14px/1.15 inherit; font-family:inherit; cursor:pointer; text-align:left; }
+    .pe-stamp-grid button small { display:block; font-size:9.5px; letter-spacing:.4px; opacity:.85; }
+    .pe-stamp-grid button.on { box-shadow:0 0 0 2px #fff, 0 0 0 4px currentColor; }
+    .pe-sbin { border:1px solid #cbd5e1; border-radius:8px; padding:5px 8px; font:inherit; font-size:13.5px; min-width:0; flex:1; }
+    .pe-sbrow { display:flex; align-items:center; gap:6px; font-size:13px; }
+    .pe-sbrow > span, .pe-sbrow > label:first-child { min-width:58px; }
+    .pe-sbrow select, .pe-sbrow input[type=date] { border:1px solid #cbd5e1; border-radius:8px; padding:4px 6px; font:inherit; font-size:13px; }
+    .pe-sbburn { color:#475569; font-size:12px; }
+    .pe-sbprev { display:grid; place-items:center; background:#f8fafc; border-radius:8px; padding:8px; min-height:60px; }
+    .pe-sbprev canvas { max-width:100%; height:auto; }
+    #pe-app[data-pt="stamp"] .pe-ov, #pe-app[data-pt="measure"] .pe-ov { cursor:crosshair; }
+    .pe-measbar { left:50%; transform:translateX(-50%); top:64px; padding:6px 8px; gap:10px; font-size:13px; }
+    .pe-seg { display:flex; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; }
+    .pe-seg button { border:0; background:#fff; padding:5px 10px; font:inherit; font-size:13px; cursor:pointer; }
+    .pe-seg button.on { background:var(--pe-brand); color:#fff; }
+    .pe-mlab select { border:1px solid #cbd5e1; border-radius:8px; padding:4px 6px; font:inherit; font-size:13px; }
+    .pe-mread { font-weight:700; color:#b91c1c; min-width:80px; }
+    .pe-mlive { position:absolute; z-index:8; background:#fff; border:1px solid #dc2626; color:#b91c1c; font:700 12px/1 system-ui, sans-serif; padding:3px 6px; border-radius:6px; pointer-events:none; white-space:nowrap; transform:translate(-50%, -150%); }
     .pe-notebox.show { display:flex; }
     .pe-notebox textarea { width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:8px; padding:6px 8px; font:inherit; font-size:13.5px; resize:vertical; }
     .pe-notebtns { display:flex; justify-content:flex-end; gap:6px; }
@@ -192,6 +232,33 @@
     .pe-sig dl { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; margin:8px 0 0; font-size:12.5px; }
     .pe-sig dt { color:#64748b; } .pe-sig dd { margin:0; color:#0f172a; word-break:break-word; }
     .pe-signote { margin:6px 8px; color:#64748b; }
+    /* PDPA check */
+    .pe-tsub { display:block; font-size:11px; color:#94a3b8; font-weight:500; }
+    .pe-pdpa { padding:6px 8px 16px; }
+    .pe-pback { border:0; background:none; color:var(--pe-brand); font-weight:600; font-size:13px; cursor:pointer; padding:4px 0; }
+    .pe-pdpa h3 { margin:6px 0 4px; font-size:17px; }
+    .pe-pdpa h3 span { display:block; font-size:12px; color:#64748b; font-weight:500; }
+    .pe-pdpa-types { display:flex; flex-direction:column; gap:2px; margin:8px 0 10px; }
+    .pe-pdpa-types label { display:flex; align-items:center; gap:8px; padding:6px 6px; border-radius:8px; cursor:pointer; font-size:14px; }
+    .pe-pdpa-types label:hover { background:#f1f5f9; }
+    .pe-pdpa-types label span { flex:1; min-width:0; }
+    .pe-pdpa-types small { display:block; font-size:11px; color:#94a3b8; }
+    .pe-pdpa-types b { min-width:22px; text-align:center; font-size:12px; border-radius:999px; background:#e2e8f0; color:#334155; padding:1px 6px; }
+    .pe-pdpa-types b:empty { display:none; }
+    .pe-pdpa-msg { margin:8px 2px; }
+    .pe-pdpa-list { display:flex; flex-direction:column; gap:4px; margin:6px 0; }
+    .pe-pdpa-row { display:flex; align-items:center; gap:8px; border:1px solid var(--pe-line); border-radius:8px; padding:6px 8px; font-size:13px; background:#fff; cursor:pointer; }
+    .pe-pdpa-row:hover { border-color:#94a3b8; }
+    .pe-pdpa-row .v { flex:1; min-width:0; font-family:ui-monospace,Consolas,monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pe-pdpa-row .t { font-size:11px; color:#64748b; white-space:nowrap; }
+    .pe-pdpa-row .pg { font-size:11px; color:#94a3b8; white-space:nowrap; }
+    .pe-pdpa-foot { position:sticky; bottom:0; background:var(--pe-panel); padding:8px 0 4px; }
+    .pe-pdpa-foot .pe-btn { width:100%; justify-content:center; }
+    .pe-pdpabox { position:absolute; z-index:6; cursor:pointer; border-radius:2px; }
+    .pe-pdpabox.on { background:rgba(15,23,42,.72); outline:2px solid #e11d48; }
+    .pe-pdpabox.off { background:rgba(16,185,129,.10); outline:1.5px dashed #10b981; }
+    .pe-pdpabox.flash { animation:pePdpaFlash 1s ease 2; }
+    @keyframes pePdpaFlash { 50% { outline-width:5px; outline-color:#f59e0b; } }
     .pe-panel { flex:1; overflow:auto; padding:6px 10px 14px; }
     .pe-panel.hidden { display:none; }
     .pe-toolitem { width:100%; display:flex; align-items:center; gap:14px; padding:11px 12px; border:0; background:transparent; border-radius:12px; font-size:16px; color:#1e293b; cursor:pointer; text-align:left; }
@@ -394,7 +461,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=42"></script>
+  <script defer src="../app.js?v=43"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 <body class="pe-body" data-ads="on">
@@ -410,11 +477,12 @@
       <button type="button" id="pe-redo" class="pe-iconbtn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
       <button type="button" id="pe-print" class="pe-iconbtn pe-needs-doc" title="Print (Ctrl+P)" aria-label="Print" disabled><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg></button>
       <button type="button" id="pe-keys" class="pe-iconbtn pe-hide-sm" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></button>
-      <label id="pe-openbtn" class="pe-btn ghost" title="Open a PDF (Ctrl+O)"><svg viewBox="0 0 24 24"><path d="M4 20h16M12 4v12M7 9l5-5 5 5"/></svg><span>Open</span><input type="file" id="pe-file" accept="application/pdf,.pdf" hidden /></label>
+      <label id="pe-openbtn" class="pe-btn ghost" title="Open a PDF (Ctrl+O)"><svg viewBox="0 0 24 24"><path d="M4 20h16M12 4v12M7 9l5-5 5 5"/></svg><span>Open</span><input type="file" id="pe-file" accept="application/pdf,.pdf" multiple hidden /></label>
       <button type="button" id="pe-download" class="pe-btn ghost" title="Download a copy (Ctrl+Shift+S)" disabled><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Download</span></button>
       <button type="button" id="pe-save" class="pe-btn primary" title="Save (Ctrl+S)" disabled><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3M8 21v-6h8v6"/></svg><span>Save</span></button>
     </div>
   </header>
+  <nav id="pe-doctabs" class="pe-doctabs hidden" aria-label="Open documents"><div id="pe-dtlist" class="pe-dtlist" role="tablist"></div><button type="button" id="pe-dtadd" class="pe-dtadd" title="Open another PDF (Ctrl+O)" aria-label="Open another PDF"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav>
 
   <div class="pe-main">
     <aside class="pe-left" aria-label="Tools and pages">
@@ -431,6 +499,7 @@
         <button type="button" class="pe-toolitem" data-act="pages"><span class="pe-ico pe-ico-pages"></span><span>Organize pages</span></button>
         <button type="button" class="pe-toolitem" data-act="whiteout"><span class="pe-ico pe-ico-erase"></span><span>White-out</span></button>
         <button type="button" class="pe-toolitem" data-act="find"><span class="pe-ico pe-ico-find"></span><span>Find &amp; replace</span></button>
+        <button type="button" class="pe-toolitem" data-act="pdpa"><span class="pe-emo">🛡️</span><span>PDPA check <small class="pe-tsub">hide ID, phone, bank, e-mail</small></span></button>
         <div id="pe-moretools"></div>
         <div class="pe-leftfoot">
           <p>Edit, sign and convert PDFs for free. Files never leave your device.</p>
@@ -464,6 +533,24 @@
         <p class="pe-small pe-signote">The check is done on this device: it shows whether each signature matches the file and whether the file was changed after signing. It does not check the signer against a list of trusted certificate authorities — compare the signer and issuer names with who you expect.</p>
         <button type="button" id="pe-sadd" class="pe-btn ghost sm" style="margin:8px 6px">Sign with a certificate…</button>
       </div>
+      <div class="pe-panel hidden" data-panel="pdpa">
+        <div class="pe-pdpa">
+          <button type="button" class="pe-pback" data-panelgo="tools">← All tools</button>
+          <h3>PDPA check <span>ตรวจข้อมูลส่วนบุคคล</span></h3>
+          <p class="pe-small">Finds personal data in the text of this PDF and removes it for good: the characters are taken out of the file and a black box is put in their place, so nobody can copy, search or uncover them.</p>
+          <div class="pe-pdpa-types">
+            <label><input type="checkbox" data-pdpa="thaiid" checked /><span>Thai ID numbers <small>เลขบัตรประชาชน (13 digits, checked)</small></span><b data-pdpan="thaiid"></b></label>
+            <label><input type="checkbox" data-pdpa="bank" checked /><span>Bank account numbers <small>เลขบัญชีธนาคาร</small></span><b data-pdpan="bank"></b></label>
+            <label><input type="checkbox" data-pdpa="phone" checked /><span>Phone numbers <small>เบอร์โทรศัพท์</small></span><b data-pdpan="phone"></b></label>
+            <label><input type="checkbox" data-pdpa="email" checked /><span>E-mail addresses <small>อีเมล</small></span><b data-pdpan="email"></b></label>
+          </div>
+          <button type="button" id="pe-pdpa-scan" class="pe-btn ghost sm">Check this PDF</button>
+          <p id="pe-pdpa-msg" class="pe-small pe-pdpa-msg"></p>
+          <div id="pe-pdpa-list" class="pe-pdpa-list"></div>
+          <div class="pe-pdpa-foot"><button type="button" id="pe-pdpa-go" class="pe-btn primary sm" disabled>Remove</button></div>
+          <p class="pe-small pe-signote">Only text is checked. A scanned page is a picture: run <b>OCR</b> on it first, or cover the data with <b>Redact areas</b>. Everything stays on this device.</p>
+        </div>
+      </div>
     </aside>
 
     <div class="pe-stripwrap">
@@ -474,6 +561,8 @@
         <button type="button" data-pt="draw" title="Draw" aria-label="Draw"><svg viewBox="0 0 24 24"><path d="M3 17c3-5 5 3 8-2s4-7 7-4 0 6 3 5"/></svg></button>
         <button type="button" data-pt="box" title="Box" aria-label="Draw a box"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
         <button type="button" data-pt="note" title="Sticky note comment (N)" aria-label="Sticky note"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/></svg></button>
+        <button type="button" data-pt="stamp" title="Stamp: received, approved, paid… with the date (K)" aria-label="Stamp"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 7h3a2 2 0 0 1 2 2v3H5v-3a2 2 0 0 1 2-2h3z"/><path d="M5 19h14"/></svg></button>
+        <button type="button" data-pt="measure" title="Measure distance, area and perimeter (M)" aria-label="Measure"><svg viewBox="0 0 24 24"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
         <button type="button" data-pt="whiteout" title="White-out: cover anything with white" aria-label="White-out"><svg viewBox="0 0 24 24"><path d="m14 4 6 6-9 9H6l-3-3z"/><path d="M11 19h10"/></svg></button>
         <button type="button" data-pt="sign" title="Sign" aria-label="Sign"><svg viewBox="0 0 24 24"><path d="M3 18c2-1 3-6 5-6s1 5 3 5 3-4 5-4M15 6l3 3-7 7H8v-3z"/></svg></button>
         <button type="button" data-pt="image" title="Add a picture" aria-label="Add a picture"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></button>
@@ -534,6 +623,26 @@
     </div>
   </div>
 
+  <!-- stamp options -->
+  <div id="pe-stampbox" class="pe-float pe-stampbox" role="dialog" aria-label="Stamp">
+    <div class="pe-sbhead"><b>Stamp</b><span class="pe-small">Click on the page to place it. Esc when done.</span><button type="button" id="pe-stamp-close" class="pe-sbx" aria-label="Close">×</button></div>
+    <div id="pe-stamp-grid" class="pe-stamp-grid" role="listbox" aria-label="Stamp"></div>
+    <input type="text" id="pe-stamp-custom" class="pe-sbin" maxlength="40" placeholder="…or type your own words" />
+    <div class="pe-sbrow"><span>Words</span><select id="pe-stamp-lang"><option value="both">ไทย + English</option><option value="th">ไทย</option><option value="en">English</option></select></div>
+    <div class="pe-sbrow"><label><input type="checkbox" id="pe-stamp-dateon" checked /> Date</label><input type="date" id="pe-stamp-date" /><select id="pe-stamp-datelang" aria-label="Date style"><option value="th">พ.ศ.</option><option value="en">English</option></select></div>
+    <div class="pe-sbrow"><label><input type="checkbox" id="pe-stamp-nameon" checked /> Name</label><input type="text" id="pe-stamp-name" class="pe-sbin" maxlength="60" placeholder="Your name" /></div>
+    <label class="pe-sbrow pe-sbburn"><input type="checkbox" id="pe-stamp-burn" /> Burn into the page (it cannot be moved or removed later)</label>
+    <div class="pe-sbprev"><canvas id="pe-stamp-prev"></canvas></div>
+  </div>
+  <!-- measuring options -->
+  <div id="pe-measbar" class="pe-float pe-measbar" role="toolbar" aria-label="Measure">
+    <div class="pe-seg"><button type="button" data-mm="distance" class="on">Distance</button><button type="button" data-mm="area">Area</button><button type="button" data-mm="perimeter">Perimeter</button></div>
+    <label class="pe-mlab">Scale <select id="pe-mscale"><option value="1">1:1</option><option value="10">1:10</option><option value="20">1:20</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="500">1:500</option><option value="1000">1:1000</option><option value="custom" hidden>set from a line</option></select></label>
+    <label class="pe-mlab">Units <select id="pe-munit"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></label>
+    <button type="button" id="pe-mcal" class="pe-btn ghost sm" title="Draw a line over something whose real length you know">Set scale from a line…</button>
+    <span id="pe-mread" class="pe-mread"></span>
+  </div>
+
   <!-- new sticky note -->
   <div id="pe-notebox" class="pe-float pe-notebox" role="dialog" aria-label="New comment">
     <textarea id="pe-note-text" rows="4" placeholder="Type your comment"></textarea>
@@ -545,10 +654,10 @@
     <div class="pe-modalcard">
       <div class="pe-modalhead"><b>Keyboard shortcuts</b><button type="button" id="pe-keys-close" class="pe-iconbtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="pe-keysgrid">
-        <div><h4>File</h4><p><kbd>Ctrl</kbd>+<kbd>O</kbd> Open</p><p><kbd>Ctrl</kbd>+<kbd>S</kbd> Save</p><p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> Download a copy</p><p><kbd>Ctrl</kbd>+<kbd>P</kbd> Print</p><p><kbd>Ctrl</kbd>+<kbd>F</kbd> Find &amp; replace</p></div>
+        <div><h4>File</h4><p><kbd>Ctrl</kbd>+<kbd>O</kbd> Open (several files open as tabs)</p><p><kbd>Ctrl</kbd>+<kbd>S</kbd> Save</p><p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> Download a copy</p><p><kbd>Ctrl</kbd>+<kbd>P</kbd> Print</p><p><kbd>Ctrl</kbd>+<kbd>F</kbd> Find &amp; replace</p><p><kbd>Alt</kbd>+<kbd>PgDn</kbd> / <kbd>PgUp</kbd> Next / previous open file</p><p>Middle-click a file tab to close it</p></div>
         <div><h4>Edit</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</p><p><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</p><p><kbd>Enter</kbd> Finish typing (paragraph: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>)</p><p><kbd>Esc</kbd> Cancel / back to Edit</p><p><kbd>Delete</kbd> Delete the selected item</p><p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Nudge a picture (Shift: 10×)</p><p>Drag a line or picture to move it · <kbd>Shift</kbd> straight · <kbd>Alt</kbd> no snapping</p><p>Right-click for more</p></div>
         <div><h4>View</h4><p><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> Zoom</p><p><kbd>Ctrl</kbd>+<kbd>0</kbd> Fit width</p><p><kbd>PgUp</kbd> / <kbd>PgDn</kbd> Previous / next page</p><p><kbd>Home</kbd> / <kbd>End</kbd> First / last page</p></div>
-        <div><h4>Tools</h4><p><kbd>E</kbd> Edit text &amp; pictures</p><p><kbd>T</kbd> Add text</p><p><kbd>H</kbd> Highlight</p><p><kbd>D</kbd> Draw</p><p><kbd>B</kbd> Box</p><p><kbd>N</kbd> Sticky note</p><p><kbd>W</kbd> White-out</p><p><kbd>?</kbd> This list</p></div>
+        <div><h4>Tools</h4><p><kbd>E</kbd> Edit text &amp; pictures</p><p><kbd>T</kbd> Add text</p><p><kbd>H</kbd> Highlight</p><p><kbd>D</kbd> Draw</p><p><kbd>B</kbd> Box</p><p><kbd>N</kbd> Sticky note</p><p><kbd>K</kbd> Stamp</p><p><kbd>M</kbd> Measure (Enter finishes an area, Backspace removes a corner)</p><p><kbd>W</kbd> White-out</p><p><kbd>?</kbd> This list</p></div>
       </div>
     </div>
   </div>

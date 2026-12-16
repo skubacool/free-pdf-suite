@@ -162,7 +162,8 @@ export class EmbFont {
 
 export async function loadEmbeddedFonts(bytes) {
   const { PDFDocument, PDFName, PDFDict, PDFArray, PDFNumber, PDFRef, decodePDFRawStream } = window.PDFLib;
-  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  // an already-parsed document can be passed instead of bytes (it is only read)
+  const doc = bytes instanceof PDFDocument ? bytes : await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
   const ctx = doc.context;
   const L = (o) => (o instanceof PDFRef ? ctx.lookup(o) : o);
   const nm = (o) => { const v = L(o); return v && v.decodeText ? v.decodeText() : v && v.asString ? v.asString() : ''; };

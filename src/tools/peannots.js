@@ -208,3 +208,62 @@ export function deleteAnnot(PL, doc, key) {
   }
   return n;
 }
+
+// ---- measurements: a dimension line, or an area / perimeter outline, with its label ----
+// Labels use Helvetica (every PDF reader has it); rot = the page's /Rotate, so the label
+// reads upright on screen.
+const HW = { ' ': 0.278, '.': 0.278, ',': 0.278, '-': 0.333, '\u00b2': 0.333, m: 0.833, c: 0.5, i: 0.222, n: 0.556, f: 0.278, t: 0.278, k: 0.5, '(': 0.333, ')': 0.333, '=': 0.584, ':': 0.278, '"': 0.355, "'": 0.191 };
+const hwidth = (s, size) => [...s].reduce((a, ch) => a + (HW[ch] !== undefined ? HW[ch] : /\d/.test(ch) ? 0.556 : 0.6), 0) * size;
+const pdfStr = (s) => `(${[...s].map((ch) => (ch === '(' || ch === ')' || ch === '\\' ? `\\${ch}` : ch.charCodeAt(0) > 126 ? `\\${ch.charCodeAt(0).toString(8)}` : ch)).join('')})`;
+function labelOps(label, x, y, size, rot, color) {
+  const w = hwidth(label, size) + size * 0.6, h = size * 1.35;
+  const a = (rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  return `q ${f(c)} ${f(s)} ${f(-s)} ${f(c)} ${f(x)} ${f(y)} cm 1 1 1 rg ${f(-w / 2)} ${f(-h / 2)} ${f(w)} ${f(h)} re f `
+    + `${rgbOp(color)} RG 0.6 w ${f(-w / 2)} ${f(-h / 2)} ${f(w)} ${f(h)} re S `
+    + `BT /Helv ${f(size)} Tf ${rgbOp(color)} rg ${f(-w / 2 + size * 0.3)} ${f(-size * 0.35)} Td ${pdfStr(label)} Tj ET Q`;
+}
+const helv = (ctx) => ({ Font: { Helv: ctx.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica', Encoding: 'WinAnsiEncoding' }) }, ExtGState: { GS0: ctx.obj({ Type: 'ExtGState', CA: 1, ca: 0.14 }) } });
+const grow = (r, d) => [r[0] - d, r[1] - d, r[2] + d, r[3] + d];
+export function addMeasureLine(PL, doc, pageIdx, a, b, label, { color = [0.86, 0.15, 0.15], rot = 0, size = 9, author } = {}) {
+  const ctx = doc.context;
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * 4, ny = dx / L * 4;
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  const lw = hwidth(label, size) + size * 1.2;
+  const rect = grow([Math.min(a[0], b[0], mx - lw / 2), Math.min(a[1], b[1], my - lw / 2), Math.max(a[0], b[0], mx + lw / 2), Math.max(a[1], b[1], my + lw / 2)], 6);
+  const ops = `${rgbOp(color)} RG 1 w 1 J ${f(a[0])} ${f(a[1])} m ${f(b[0])} ${f(b[1])} l S `
+    + `${f(a[0] - nx)} ${f(a[1] - ny)} m ${f(a[0] + nx)} ${f(a[1] + ny)} l S ${f(b[0] - nx)} ${f(b[1] - ny)} m ${f(b[0] + nx)} ${f(b[1] + ny)} l S `
+    + labelOps(label, mx, my, size, rot, color);
+  const ap = form(PL, ctx, ops, rect, ctx.obj(helv(ctx)));
+  const d = ctx.obj({ ...base(PL, ctx, 'Line', rect, { contents: label, author, subject: 'Distance' }), C: color,
+    L: [a[0], a[1], b[0], b[1]].map((v) => +f(v)), LE: [PL.PDFName.of('None'), PL.PDFName.of('None')], IT: 'LineDimension', Cap: true,
+    BS: { Type: 'Border', W: 1, S: 'S' }, AP: { N: ap } });
+  return addToPage(PL, doc.getPage(pageIdx), ctx.register(d));
+}
+export function addMeasureShape(PL, doc, pageIdx, pts, label, { closed = true, color = [0.86, 0.15, 0.15], rot = 0, size = 9, author } = {}) {
+  const ctx = doc.context;
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  let cx = xs.reduce((s, v) => s + v, 0) / pts.length, cy = ys.reduce((s, v) => s + v, 0) / pts.length;
+  if (!closed) { const k = Math.floor((pts.length - 1) / 2); cx = (pts[k][0] + pts[k + 1][0]) / 2; cy = (pts[k][1] + pts[k + 1][1]) / 2; }
+  const lw = hwidth(label, size) + size;
+  const rect = grow([Math.min(...xs, cx - lw / 2), Math.min(...ys, cy - lw / 2), Math.max(...xs, cx + lw / 2), Math.max(...ys, cy + lw / 2)], 4);
+  const path = `${f(pts[0][0])} ${f(pts[0][1])} m ${pts.slice(1).map((p) => `${f(p[0])} ${f(p[1])} l`).join(' ')}${closed ? ' h' : ''}`;
+  const ops = (closed ? `q /GS0 gs ${rgbOp(color)} rg ${path} f Q ` : '') + `${rgbOp(color)} RG 1 w 1 j ${path} S ` + labelOps(label, cx, cy, size, rot, color);
+  const ap = form(PL, ctx, ops, rect, ctx.obj(helv(ctx)));
+  const d = ctx.obj({ ...base(PL, ctx, closed ? 'Polygon' : 'PolyLine', rect, { contents: label, author, subject: closed ? 'Area' : 'Perimeter' }), C: color,
+    ...(closed ? { IC: color } : {}), Vertices: pts.flat().map((v) => +f(v)), IT: closed ? 'PolygonDimension' : 'PolyLineDimension',
+    BS: { Type: 'Border', W: 1, S: 'S' }, AP: { N: ap } });
+  return addToPage(PL, doc.getPage(pageIdx), ctx.register(d));
+}
+
+// ---- stamps: a picture of the stamp (drawn in the browser, so Thai text is shaped right) ----
+// corners: PDF points of the stamp's bottom-left, bottom-right and top-left as seen on screen
+export function addStampAnnot(PL, doc, pageIdx, img, corners, { name = 'Approved', contents = '', author } = {}) {
+  const ctx = doc.context; const [p0, p1, p2] = corners;
+  const p3 = [p1[0] + p2[0] - p0[0], p1[1] + p2[1] - p0[1]];
+  const xs = [p0[0], p1[0], p2[0], p3[0]], ys = [p0[1], p1[1], p2[1], p3[1]];
+  const rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const ops = `q ${f(p1[0] - p0[0])} ${f(p1[1] - p0[1])} ${f(p2[0] - p0[0])} ${f(p2[1] - p0[1])} ${f(p0[0])} ${f(p0[1])} cm /Im0 Do Q`;
+  const ap = form(PL, ctx, ops, rect, ctx.obj({ XObject: { Im0: img.ref } }));
+  const d = ctx.obj({ ...base(PL, ctx, 'Stamp', rect, { contents, author, subject: 'Stamp' }), Name: name, AP: { N: ap } });
+  return addToPage(PL, doc.getPage(pageIdx), ctx.register(d));
+}
