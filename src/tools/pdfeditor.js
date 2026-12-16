@@ -18,6 +18,7 @@ import { matchPictureFont } from './picfont.js';
 import { blendFill } from './erase.js';
 import { idbGetAll, idbPut, keyOfName, famKey, appBase, loadSiteFontsInto } from './edittext.js';
 import { localFontBytes } from './ttc.js';
+import { listRecent, getRecent, putRecent, removeRecent, clearRecent, findRecentId, recentEnabled, setRecentEnabled } from './perecent.js';
 
 const NUMERIC = /^[\s\d,.\-+%()฿$]+(บาท|THB|Baht)?\s*$/i;
 // S: the line as pdf.js read it; D: the same characters decoded from the instructions, in
@@ -81,7 +82,9 @@ export function initPdfEditor() {
     undo: [], redo: [], zoom: 1, fit: true, tool: 'edit', pages: [], segs: {}, imgs: {},
     editing: null, selImg: null, userFonts: new Map(), siteList: null, siteLoaded: new Set(),
     color: '#e11d48', width: 2, pendingImage: null, busy: false, cur: 1,
+    handle: null, savedBytes: null, recentId: null,
   };
+  const isDirty = () => !!st.bytes && st.bytes !== st.savedBytes;
 
   if (/[?&]debug/.test(location.search)) window.__pe = st; // inspection in tests only
   // ---------------------------------------------------------------- helpers
@@ -136,13 +139,17 @@ export function initPdfEditor() {
     return null;
   }
 
-  async function openFile(file) {
+  async function openFile(file, handle = null, recentId = null) {
+    if (isDirty() && !window.confirm(`“${st.name}” has unsaved changes. Open another file and lose them?`)) return;
     try {
       busy(true, 'Opening…');
       let buf = new Uint8Array(await file.arrayBuffer());
+      const encrypted = buf;
       buf = await decryptIfNeeded(buf);
       if (!buf) return;
       st.name = file.name || 'document.pdf';
+      st.handle = handle;
+      st.savedBytes = buf === encrypted ? buf : null; // a decrypted copy differs from the file on disk until saved
       st.undo = []; st.redo = []; st.picFamilies = new Set();
       st.userFonts = await idbGetAll();
       await loadBytes(buf, 'all');
@@ -152,6 +159,8 @@ export function initPdfEditor() {
       $$('.pe-needs-doc').forEach((b) => { b.disabled = false; });
       setTool('edit');
       updateUndo();
+      st.recentId = recentId || await findRecentId(st.name, handle, buf.length);
+      rememberRecent();
     } catch (err) {
       toast(err && err.name === 'PasswordException' ? 'This PDF is password-protected — unlock it first.' : `Could not open this file: ${err.message || err}`, 'error');
     } finally { busy(false); }
@@ -204,8 +213,13 @@ export function initPdfEditor() {
   }
   const updateUndo = () => {
     $('#pe-undo').disabled = !st.undo.length; $('#pe-redo').disabled = !st.redo.length;
-    $('#pe-download').disabled = !st.bytes;
-    $('#pe-changes').textContent = st.undo.length ? `${st.undo.length} change${st.undo.length > 1 ? 's' : ''}` : '';
+    $('#pe-download').disabled = !st.bytes; $('#pe-save').disabled = !st.bytes; $('#pe-print').disabled = !st.bytes;
+    const ch = $('#pe-changes');
+    if (!st.bytes) ch.textContent = '';
+    else if (isDirty()) { ch.textContent = st.handle ? 'Unsaved changes' : (st.undo.length ? `${st.undo.length} change${st.undo.length > 1 ? 's' : ''} — not saved yet` : 'Not saved yet'); ch.className = 'pe-changes pe-unsaved'; }
+    else { ch.textContent = st.handle ? 'Saved' : ''; ch.className = 'pe-changes pe-saved'; }
+    document.title = `${isDirty() ? '• ' : ''}${st.name} — PDF Editor`;
+    if (st.bytes) rememberSoon();
   };
   function undo() { endEdit(false); return enqueue('Undoing…', async () => { if (!st.undo.length) return; st.redo.push(st.bytes); await loadBytes(st.undo.pop(), 'all'); updateUndo(); }); }
   function redo() { endEdit(false); return enqueue('Redoing…', async () => { if (!st.redo.length) return; st.undo.push(st.bytes); await loadBytes(st.redo.pop(), 'all'); updateUndo(); }); }
@@ -957,7 +971,7 @@ export function initPdfEditor() {
     if (hint && st.bytes) { $('#pe-hint').textContent = hint; clearTimeout(setTool.t); setTool.t = setTimeout(() => { $('#pe-hint').textContent = ''; }, 4500); }
   }
   $$('#pe-strip [data-pt]').forEach((b) => b.addEventListener('click', () => {
-    if (!st.bytes) { $('#pe-file').click(); return; }
+    if (!st.bytes) { openPicker(); return; }
     const t = b.dataset.pt;
     if (t === 'sign') { openSign(); return; }
     if (t === 'image') { $('#pe-insert-img').click(); return; }
@@ -1061,8 +1075,9 @@ export function initPdfEditor() {
   $('#pe-rail-pages').addEventListener('click', () => showPanel('pages'));
   $$('[data-act]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.act;
-    if (!st.bytes && a !== 'open') { $('#pe-file').click(); return; }
-    if (a === 'open') $('#pe-file').click();
+    if (a === 'recent') { openRecentDlg(); return; }
+    if (!st.bytes && a !== 'open') { openPicker(); return; }
+    if (a === 'open') openPicker();
     else if (a === 'pages') showPanel('pages');
     else if (a === 'sign') openSign();
     else if (a === 'find') openFind();
@@ -1099,7 +1114,7 @@ export function initPdfEditor() {
   }
   async function openSheet(key) {
     const t = sheetTools.get(key); if (!t) return;
-    if (!st.bytes) { $('#pe-file').click(); return; }
+    if (!st.bytes) { openPicker(); return; }
     await endEdit(true);
     await queue; // pending edits are in the document first
     closeSheet();
@@ -1226,13 +1241,12 @@ export function initPdfEditor() {
   $('#pe-undo').addEventListener('click', undo);
   $('#pe-redo').addEventListener('click', redo);
   $('#pe-download').addEventListener('click', async () => {
-    await endEdit(true);
+    await endEdit(true); await queue;
     if (!st.bytes) return;
-    const blob = new Blob([st.bytes], { type: 'application/pdf' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `${baseName(st.name)}_edited.pdf`; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    toast(`Downloaded ${fmtBytes(st.bytes.length)}.`);
+    downloadBytes(`${baseName(st.name)}_edited.pdf`);
+    // without a file on disk to save into, the download is the saved copy
+    if (!st.handle) { st.savedBytes = st.bytes; updateUndo(); }
+    toast(`Downloaded a copy (${fmtBytes(st.bytes.length)}).`);
   });
   $('#pe-zoomin').addEventListener('click', () => setZoom(st.zoom * 1.2));
   $('#pe-zoomout').addEventListener('click', () => setZoom(st.zoom / 1.2));
@@ -1251,19 +1265,209 @@ export function initPdfEditor() {
     const inField = e.target.closest && e.target.closest('input,textarea,[contenteditable="true"]');
     if ((e.ctrlKey || e.metaKey) && !inField && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
     else if ((e.ctrlKey || e.metaKey) && !inField && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('#pe-download').click(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (e.shiftKey) $('#pe-download').click(); else save(); }
     else if (e.key === 'Escape' && !inField) { st.pendingImage = null; setTool('edit'); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && !inField && st.selImg) { e.preventDefault(); imgEdit({ del: true }); }
   });
-  window.addEventListener('beforeunload', (e) => { if (st.undo.length) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------------------------------------------------------------- save, print, recent files
+  // Save writes back to the file on disk when the browser gave us a handle to it (opened with
+  // the Open button, dropped, or opened from Windows with "Open with"); otherwise it asks where
+  // to save once, and Ctrl+S saves there from then on. Browsers without file access download.
+  const PDF_TYPES = [{ description: 'PDF document', accept: { 'application/pdf': ['.pdf'] } }];
+  async function writeTo(h) {
+    if (h.queryPermission && (await h.queryPermission({ mode: 'readwrite' })) !== 'granted'
+      && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('permission to save to this file was not given');
+    const w = await h.createWritable();
+    await w.write(st.bytes); await w.close();
+  }
+  function downloadBytes(name) {
+    const blob = new Blob([st.bytes], { type: 'application/pdf' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  async function save(as = false) {
+    await endEdit(true); await queue;
+    if (!st.bytes) return;
+    try {
+      if (st.handle && !as) await writeTo(st.handle);
+      else if (window.showSaveFilePicker) {
+        const h = await window.showSaveFilePicker({ suggestedName: `${baseName(st.name)}.pdf`, types: PDF_TYPES });
+        await writeTo(h);
+        const hadFile = !!st.handle; // a copy kept only in the browser becomes this file; another file on disk keeps its own entry
+        st.handle = h; st.name = h.name || st.name; $('#pe-docname').textContent = st.name;
+        if (hadFile) st.recentId = await findRecentId(st.name, h, st.bytes.length);
+      } else { downloadBytes(`${baseName(st.name)}.pdf`); }
+      st.savedBytes = st.bytes; updateUndo(); rememberRecent();
+      toast(st.handle ? `Saved “${st.name}”.` : `Downloaded “${baseName(st.name)}.pdf” (${fmtBytes(st.bytes.length)}).`);
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      toast(`❌ Could not save: ${err.message || err}. Use Download to keep a copy.`, 'error');
+    }
+  }
+  // Print through the browser's own PDF viewer (page range, copies, printer), in a hidden frame
+  async function printDoc() {
+    await endEdit(true); await queue;
+    if (!st.bytes) return;
+    const url = URL.createObjectURL(new Blob([st.bytes], { type: 'application/pdf' }));
+    setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+    if (navigator.pdfViewerEnabled === false) { window.open(url, '_blank'); toast('Opened the PDF in a new tab: print it from there.'); return; }
+    const old = document.getElementById('pe-printframe'); if (old) old.remove();
+    const fr = document.createElement('iframe');
+    fr.id = 'pe-printframe'; fr.title = 'Print'; fr.setAttribute('aria-hidden', 'true');
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none;';
+    fr.addEventListener('load', () => setTimeout(() => {
+      try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (_) { window.open(url, '_blank'); toast('Opened the PDF in a new tab: print it from there.'); }
+    }, 400));
+    fr.src = url; document.body.appendChild(fr);
+    busy(true, 'Preparing to print…'); setTimeout(() => busy(false), 1200);
+  }
+  // Open: the file picker that hands over a file handle (so Save can write back), else the old input
+  async function openPicker() {
+    if (!window.showOpenFilePicker) { $('#pe-file').click(); return; }
+    try {
+      const [h] = await window.showOpenFilePicker({ types: PDF_TYPES, multiple: false });
+      if (h) openFile(await h.getFile(), h);
+    } catch (err) { if (err && err.name !== 'AbortError') $('#pe-file').click(); }
+  }
+  // recent files: a small picture of page 1, the name, when, and the document (or its handle)
+  async function thumbOf() {
+    try {
+      const pg = await st.pdf.getPage(1); const vp = pg.getViewport({ scale: 68 / pg.getViewport({ scale: 1 }).width });
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+      return cv.toDataURL('image/jpeg', 0.7);
+    } catch (_) { return ''; }
+  }
+  async function rememberRecent() {
+    if (!st.bytes || !st.recentId || !recentEnabled()) return;
+    if (!st.thumbFor || st.thumbFor !== st.recentId) { st.thumb = await thumbOf(); st.thumbFor = st.recentId; }
+    await putRecent({ id: st.recentId, name: st.name, bytes: st.bytes, handle: st.handle, thumb: st.thumb, pages: st.pdf ? st.pdf.numPages : 0, unsaved: isDirty() });
+  }
+  let remT = null;
+  const rememberSoon = () => { clearTimeout(remT); remT = setTimeout(rememberRecent, 1500); };
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} h ago`; return new Date(t).toLocaleDateString(); };
+  async function openRecent(id) {
+    const it = await getRecent(id); if (!it) { toast('That file is no longer in the list.', 'warn'); renderRecent(); return; }
+    try {
+      if (it.handle) {
+        if (it.handle.queryPermission && (await it.handle.queryPermission({ mode: 'read' })) !== 'granted'
+          && (await it.handle.requestPermission({ mode: 'read' })) !== 'granted') { toast('Permission to open that file was not given.', 'warn'); return; }
+        await openFile(await it.handle.getFile(), it.handle, id);
+      } else if (it.bytes) {
+        await openFile(new File([it.bytes], it.name, { type: 'application/pdf' }), null, id);
+        if (it.unsaved) toast('Reopened with your last changes. Save or Download to keep them as a file.', 'warn');
+      }
+      closeRecentDlg();
+    } catch (err) {
+      toast(`Could not open “${it.name}”: ${err && err.name === 'NotFoundError' ? 'the file was moved or deleted' : (err.message || err)}.`, 'error');
+    }
+  }
+  async function renderRecent() {
+    const on = recentEnabled();
+    $$('.pe-recent-on').forEach((c) => { c.checked = on; });
+    const items = on ? await listRecent() : [];
+    $$('.pe-recentlist').forEach((list) => {
+      list.textContent = '';
+      items.forEach((it) => {
+        const row = document.createElement('div'); row.className = 'pe-recentitem'; row.tabIndex = 0; row.setAttribute('role', 'button');
+        const th = it.thumb ? Object.assign(document.createElement('img'), { src: it.thumb, alt: '' }) : Object.assign(document.createElement('span'), { className: 'pe-rthumb' });
+        const txt = document.createElement('div'); txt.style.minWidth = '0';
+        const nm = document.createElement('div'); nm.className = 'pe-rname'; nm.textContent = it.name;
+        const meta = document.createElement('div'); meta.className = 'pe-rmeta';
+        meta.textContent = `${ago(it.when)} · ${it.pages ? `${it.pages} page${it.pages > 1 ? 's' : ''} · ` : ''}${fmtBytes(it.size)}${it.handle ? '' : it.unsaved ? ' · edited, not saved as a file' : ' · copy kept in this browser'}`;
+        txt.append(nm, meta);
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'pe-rx'; x.title = 'Remove from the list'; x.setAttribute('aria-label', `Remove ${it.name} from the list`); x.textContent = '✕';
+        x.addEventListener('click', async (e) => { e.stopPropagation(); await removeRecent(it.id); renderRecent(); });
+        row.append(th, txt, x);
+        row.addEventListener('click', (e) => { e.stopPropagation(); openRecent(it.id); });
+        row.addEventListener('keydown', (e) => { if (e.key === 'Enter') openRecent(it.id); });
+        list.appendChild(row);
+      });
+    });
+    $('#pe-recent').classList.toggle('hidden', !items.length);
+    $('#pe-recentdlg-empty').classList.toggle('hidden', !!items.length);
+    return items;
+  }
+  const openRecentDlg = () => { renderRecent(); $('#pe-recentdlg').classList.add('show'); };
+  const closeRecentDlg = () => $('#pe-recentdlg').classList.remove('show');
+  $$('.pe-recent-clear').forEach((b) => b.addEventListener('click', async (e) => { e.stopPropagation(); if (!window.confirm('Remove every file from the recent list on this device?')) return; await clearRecent(); renderRecent(); }));
+  $$('.pe-recent-on').forEach((c) => c.addEventListener('change', async (e) => {
+    e.stopPropagation(); setRecentEnabled(c.checked);
+    if (!c.checked) { await clearRecent(); toast('Recent files are off. The list was cleared.'); } else rememberRecent();
+    renderRecent();
+  }));
+  $$('.pe-recentopt').forEach((l) => l.addEventListener('click', (e) => e.stopPropagation()));
+  $('#pe-recentdlg-close').addEventListener('click', closeRecentDlg);
+  $('#pe-recentdlg-open').addEventListener('click', () => { closeRecentDlg(); openPicker(); });
+  renderRecent();
+
+  // keyboard shortcuts list
+  const openKeys = () => $('#pe-keysdlg').classList.add('show');
+  $('#pe-keys').addEventListener('click', openKeys);
+  $('#pe-keys-close').addEventListener('click', () => $('#pe-keysdlg').classList.remove('show'));
+  $$('.pe-modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('show'); }));
+  $('#pe-save').addEventListener('click', () => save());
+  $('#pe-print').addEventListener('click', printDoc);
+  $('#pe-openbtn').addEventListener('click', (e) => { if (window.showOpenFilePicker && e.target !== $('#pe-file')) { e.preventDefault(); openPicker(); } });
+
+  const TOOL_KEYS = { e: 'edit', t: 'text', h: 'highlight', d: 'draw', b: 'box', w: 'whiteout' };
+  document.addEventListener('keydown', (e) => {
+    const inField = e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]');
+    const mod = e.ctrlKey || e.metaKey; const k = e.key;
+    if (e.key === 'Escape') $$('.pe-modal.show').forEach((m) => m.classList.remove('show'));
+    if (mod && !e.shiftKey && k.toLowerCase() === 'o') { e.preventDefault(); openPicker(); return; }
+    if (!inField && !mod && k === '?') { e.preventDefault(); openKeys(); return; }
+    if (!st.bytes) return;
+    if (mod && k.toLowerCase() === 'p') { e.preventDefault(); printDoc(); }
+    else if (mod && (k === '=' || k === '+')) { e.preventDefault(); setZoom(st.zoom * 1.2); }
+    else if (mod && k === '-') { e.preventDefault(); setZoom(st.zoom / 1.2); }
+    else if (mod && k === '0') { e.preventDefault(); fitZoom().then((z) => setZoom(z, true)); }
+    else if (inField || mod || e.altKey || $('.pe-modal.show') || $('#pe-sign').classList.contains('show')) return;
+    else if (k === 'PageDown') { e.preventDefault(); goPage(st.cur + 1); }
+    else if (k === 'PageUp') { e.preventDefault(); goPage(st.cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); goPage(1); }
+    else if (k === 'End') { e.preventDefault(); goPage(st.pdf.numPages); }
+    else if (TOOL_KEYS[k.toLowerCase()] && !e.shiftKey) { e.preventDefault(); setTool(TOOL_KEYS[k.toLowerCase()]); }
+  });
+  // Ctrl + mouse wheel zooms the document (not the whole page)
+  let wheelZ = null, wheelT = null;
+  view().addEventListener('wheel', (e) => {
+    if (!e.ctrlKey || !st.bytes) return;
+    e.preventDefault();
+    wheelZ = (wheelZ || st.zoom) * (e.deltaY < 0 ? 1.1 : 1 / 1.1);
+    $('#pe-zoomval').textContent = `${Math.round(Math.max(0.3, Math.min(4, wheelZ)) * 100)}%`;
+    clearTimeout(wheelT); wheelT = setTimeout(() => { const z = wheelZ; wheelZ = null; setZoom(z); }, 140);
+  }, { passive: false });
+
+  // opened from Windows ("Open with" / double-click when the app is installed)
+  if ('launchQueue' in window) {
+    window.launchQueue.setConsumer(async (params) => {
+      const h = params && params.files && params.files[0];
+      if (!h) return;
+      try { await openFile(await h.getFile(), h); } catch (err) { toast(`Could not open the file: ${err.message || err}`, 'error'); }
+    });
+  }
 
   // ---------------------------------------------------------------- open
   $('#pe-file').addEventListener('change', () => { const f = $('#pe-file').files[0]; if (f) openFile(f); $('#pe-file').value = ''; });
   const dz = $('#pe-view');
   ['dragover', 'dragenter'].forEach((ev) => dz.addEventListener(ev, (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); root.classList.add('dropping'); } }));
   ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, () => root.classList.remove('dropping')));
-  dz.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name))) { e.preventDefault(); openFile(f); } });
-  $('#pe-empty').addEventListener('click', (e) => { if (!e.target.closest('a')) $('#pe-file').click(); });
+  dz.addEventListener('drop', async (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files[0];
+    if (!f || !(/pdf/i.test(f.type) || /\.pdf$/i.test(f.name))) return;
+    e.preventDefault();
+    // a dropped file can also hand over a handle (Chrome / Edge), so Save writes back to it
+    const item = e.dataTransfer.items && e.dataTransfer.items[0];
+    const hp = item && item.getAsFileSystemHandle ? item.getAsFileSystemHandle().catch(() => null) : null;
+    let h = null; try { const got = hp ? await hp : null; if (got && got.kind === 'file') h = got; } catch (_) { h = null; }
+    openFile(f, h);
+  });
+  $('#pe-empty').addEventListener('click', (e) => { if (!e.target.closest('a,.pe-recent,.pe-recentopt')) openPicker(); });
   // a file handed over from another tool page arrives through this input
   $('#file-pdfeditor').addEventListener('change', () => { const f = $('#file-pdfeditor').files[0]; if (f) openFile(f); });
   if (window.innerWidth < 900) root.classList.add('left-closed');
