@@ -13,7 +13,7 @@ ALLOWED = {'127.0.0.1', 'localhost', 'upmypdf.com', 'cdn.jsdelivr.net', 'www.goo
            'fonts.googleapis.com', 'fonts.gstatic.com', 'tessdata.projectnaptha.com', 'ep2.adtrafficquality.google',
            'googleads.g.doubleclick.net', 'www.google.com', 'tpc.googlesyndication.com', 'staticimgly.com'}
 # Google analytics/ad-network hosts (the site's existing ads + GA4); never sent file bytes - see uploads()
-GOOGLE_ADS = ('.adtrafficquality.google', '.googlesyndication.com', '.doubleclick.net', '.google-analytics.com', '.googletagmanager.com', '.google.com', '.gstatic.com')
+GOOGLE_ADS = ('.withgoogle.com', '.adtrafficquality.google', '.googlesyndication.com', '.doubleclick.net', '.google-analytics.com', '.googletagmanager.com', '.google.com', '.gstatic.com')
 # Hosts that may receive data uploads (POST): analytics beacons only, never file bytes.
 BEACON = {'www.google-analytics.com', 'region1.google-analytics.com', 'ep2.adtrafficquality.google', 'pagead2.googlesyndication.com', 'googleads.g.doubleclick.net', 'www.google.com'}
 
