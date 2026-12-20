@@ -5,6 +5,7 @@
 // undo/redo; export to PNG/JPG/WebP/PDF; projects saved as .upphoto files or to the shelf.
 import { BLENDS, BLEND_NAMES, mk, clone, defaultAdjust, isIdentity, buildLuts, adjustPixels, histogram, magicWand, maskBounds, healDab, fitPixels, curveTable } from './photoengine.js';
 import { glAdjust } from './photogl.js';
+import { shrinkFile, pngSmall } from './photoshrink.js';
 import { shelfAdd, takeShelfParam, openInStudio } from '../shelf.js';
 
 const TH = (document.documentElement.lang || 'en').startsWith('th');
@@ -122,6 +123,7 @@ export function initPhotoStudio(host) {
     <button class="ps-btn" id="ps-fit" type="button" title="${t('Fit to screen (0)', 'พอดีจอ (0)')}">⤢</button>
     <span id="ps-zoom" style="font-size:13px;color:var(--ink2);min-width:3.5em;text-align:center">100%</span>
     <button class="ps-btn" id="ps-image" type="button">${t('Image', 'ภาพ')} ▾</button>
+    <button class="ps-btn" id="ps-shrink" type="button" title="${t('Make JPG, PNG and WebP files smaller', 'ลดขนาดไฟล์ JPG, PNG, WebP')}">🗜 ${t('Make smaller', 'ลดขนาดไฟล์')}</button>
     <button class="ps-btn" id="ps-saveproj" type="button" disabled>${t('Save project', 'บันทึกโปรเจกต์')}</button>
     <button class="ps-btn ps-pri" id="ps-export" type="button" disabled>${t('Export', 'ส่งออก')}</button>
     <input type="file" id="ps-file" accept="image/*,.upphoto,.heic,.heif" hidden>
@@ -987,7 +989,7 @@ export function initPhotoStudio(host) {
   }
   $('#ps-export').addEventListener('click', () => {
     if (!st.doc) return;
-    dialog(t('Export', 'ส่งออก'), `<div class="ps-row"><label for="ps-ef">${t('Format', 'รูปแบบ')}</label><select id="ps-ef"><option value="image/jpeg">JPG</option><option value="image/png">PNG (${t('keeps transparency', 'รักษาพื้นใส')})</option><option value="image/webp">WebP</option><option value="pdf">PDF</option></select></div>
+    dialog(t('Export', 'ส่งออก'), `<div class="ps-row"><label for="ps-ef">${t('Format', 'รูปแบบ')}</label><select id="ps-ef"><option value="image/jpeg">JPG</option><option value="image/png">PNG (${t('keeps transparency', 'รักษาพื้นใส')})</option><option value="png-small">PNG ${t('— smaller file (256 colours)', '— ไฟล์เล็ก (256 สี)')}</option><option value="image/webp">WebP</option><option value="pdf">PDF</option></select></div>
       <div class="ps-row" id="ps-eqrow"><label for="ps-eq">${t('Quality', 'คุณภาพ')}</label><input type="range" id="ps-eq" min="40" max="100" value="90"><output>90</output></div>
       <div class="ps-row"><label for="ps-es">${t('Size', 'ขนาด')}</label><select id="ps-es"><option value="1">100% (${st.doc.w}×${st.doc.h})</option><option value="0.5">50%</option><option value="0.25">25%</option></select></div>
       <div class="ps-row"><label for="ps-en">${t('File name', 'ชื่อไฟล์')}</label><input type="text" id="ps-en" value="${escapeHtml(st.doc.name)}"></div>
@@ -999,6 +1001,7 @@ export function initPhotoStudio(host) {
         if (sc !== 1) { const n = mk(c.width * sc, c.height * sc); const x = n.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, n.width, n.height); c = n; }
         let blob, name;
         if (fmt === 'pdf') { blob = await toPdf(c, q); name = `${nm}.pdf`; }
+        else if (fmt === 'png-small') { blob = await pngSmall(c, 256); name = `${nm}.png`; }
         else {
           if (fmt === 'image/jpeg') { const n = mk(c.width, c.height); const x = n.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, n.width, n.height); x.drawImage(c, 0, 0); c = n; }
           blob = await toBlob(c, fmt, q); name = `${nm}.${fmt === 'image/jpeg' ? 'jpg' : fmt === 'image/png' ? 'png' : 'webp'}`;
@@ -1010,7 +1013,7 @@ export function initPhotoStudio(host) {
       } catch (err) { say(`❌ ${err.message || err}`); }
     });
     const f = document.querySelector('#ps-dlg #ps-ef'), qr = document.querySelector('#ps-dlg #ps-eqrow'), qi = document.querySelector('#ps-dlg #ps-eq');
-    f.onchange = () => { qr.style.display = f.value === 'image/png' ? 'none' : ''; }; qi.oninput = () => { qi.nextElementSibling.textContent = qi.value; };
+    f.onchange = () => { qr.style.display = /png/.test(f.value) ? 'none' : ''; }; qi.oninput = () => { qi.nextElementSibling.textContent = qi.value; };
   });
   async function toPdf(c, q) {
     const PDFLib = window.PDFLib; if (!PDFLib) throw new Error(t('The PDF library is still loading — try again in a moment.', 'กำลังโหลดตัวสร้าง PDF ลองใหม่อีกครั้ง'));
@@ -1030,6 +1033,62 @@ export function initPhotoStudio(host) {
     say(id ? t(`Project saved as ${name} and kept on this device’s shelf.`, `บันทึกโปรเจกต์เป็น ${name} และเก็บไว้บนชั้นเก็บไฟล์ของเครื่องนี้แล้ว`) : t(`Project saved as ${name}.`, `บันทึกโปรเจกต์เป็น ${name} แล้ว`));
   }
   $('#ps-saveproj').addEventListener('click', saveProject);
+  // ------------------------------------------------------------------ make smaller (many files at once)
+  const fmtKB = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
+  function shrinkDialog() {
+    const results = [];
+    const d = dialog(t('Make images smaller', 'ลดขนาดรูปภาพ'), `
+      <p style="margin:0 0 10px;color:#4F5B6B;font-size:14px">${t('PNG files are reduced to at most 256 colours (transparency kept); JPG and WebP files get the best quality that still saves space. Pictures stay on this device.', 'PNG ลดเหลือไม่เกิน 256 สี (คงพื้นใส) ส่วน JPG และ WebP ใช้คุณภาพสูงสุดที่ยังลดขนาดได้ รูปไม่ถูกอัปโหลด')}</p>
+      <div id="ps-sh-drop" tabindex="0" role="button" style="border:2px dashed #D7DDE6;border-radius:8px;padding:22px;text-align:center;cursor:pointer;background:#F4F6F9">
+        <div style="font-size:26px">🗜</div><b>${t('Drop JPG, PNG or WebP files here', 'ลากไฟล์ JPG, PNG หรือ WebP มาวาง')}</b><div style="font-size:13px;color:#4F5B6B">${t('or click to choose — up to 50 at a time', 'หรือคลิกเพื่อเลือก ครั้งละไม่เกิน 50 ไฟล์')}</div>
+        <input type="file" id="ps-sh-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden></div>
+      <div class="ps-row" style="margin-top:10px"><label for="ps-sh-fmt">${t('Format', 'รูปแบบ')}</label><select id="ps-sh-fmt"><option value="keep">${t('Keep each file’s format', 'คงรูปแบบเดิม')}</option><option value="webp">${t('Convert all to WebP (smallest)', 'แปลงเป็น WebP ทั้งหมด (เล็กที่สุด)')}</option></select></div>
+      ${st.doc ? `<button class="ps-btn" type="button" id="ps-sh-cur" style="margin-top:4px">${t('Add the picture I am editing', 'เพิ่มรูปที่กำลังแก้อยู่')}</button>` : ''}
+      <div id="ps-sh-list" style="margin-top:10px;max-height:260px;overflow:auto;font-size:13.5px"></div>
+      <div id="ps-sh-sum" style="margin-top:8px;font-weight:600;font-size:14px"></div>`, t('Download all (ZIP)', 'ดาวน์โหลดทั้งหมด (ZIP)'), async () => {
+      const ok = results.filter((r) => r.blob);
+      if (!ok.length) { say(t('Add some pictures first.', 'เพิ่มรูปก่อน')); return true; }
+      if (ok.length === 1) { download(ok[0].blob, ok[0].name); return true; }
+      if (!window.JSZip) { ok.forEach((r) => download(r.blob, r.name)); return true; }
+      const z = new window.JSZip(); const used = new Set();
+      ok.forEach((r) => { let nm = r.name, i = 1; while (used.has(nm)) nm = r.name.replace(/(\.[^.]+)$/, ` (${++i})$1`); used.add(nm); z.file(nm, r.blob); });
+      download(await z.generateAsync({ type: 'blob' }), 'smaller-images.zip'); return true;
+    });
+    d.firstElementChild.style.maxWidth = '620px';
+    const list = d.querySelector('#ps-sh-list'), sum = d.querySelector('#ps-sh-sum'), drop = d.querySelector('#ps-sh-drop'), inp = d.querySelector('#ps-sh-file');
+    const showSum = () => { const ok = results.filter((r) => r.blob); const b = ok.reduce((a, r) => a + r.before, 0), a = ok.reduce((x, r) => x + r.after, 0); sum.textContent = ok.length ? t(`${ok.length} file${ok.length > 1 ? 's' : ''}: ${fmtKB(b)} → ${fmtKB(a)} (saved ${Math.round((1 - a / b) * 100)}%)`, `${ok.length} ไฟล์: ${fmtKB(b)} → ${fmtKB(a)} (ลดลง ${Math.round((1 - a / b) * 100)}%)`) : ''; };
+    async function addFiles(files) {
+      files = [...files].filter((f) => /^image\/(png|jpeg|webp)$/.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)).slice(0, Math.max(0, 50 - results.length));
+      for (const f of files) {
+        const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #E6EAF0';
+        const nm = document.createElement('span'); nm.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; nm.textContent = f.name;
+        const info = document.createElement('span'); info.style.cssText = 'color:#4F5B6B;white-space:nowrap'; info.textContent = t('Working…', 'กำลังทำ…');
+        row.append(nm, info); list.appendChild(row);
+        const r = { name: f.name }; results.push(r);
+        try {
+          const out = await shrinkFile(f, { toWebp: d.querySelector('#ps-sh-fmt').value === 'webp' });
+          Object.assign(r, out);
+          const pct = Math.round((1 - out.after / out.before) * 100);
+          info.innerHTML = '';
+          const tx = document.createElement('span'); tx.textContent = out.kept ? t(`${fmtKB(out.before)} · already small`, `${fmtKB(out.before)} · เล็กอยู่แล้ว`) : `${fmtKB(out.before)} → ${fmtKB(out.after)} `;
+          info.appendChild(tx);
+          if (!out.kept) { const b = document.createElement('b'); b.style.color = '#0E7C66'; b.textContent = `−${pct}%`; info.appendChild(b); }
+          const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'ps-btn'; dl.style.cssText = 'padding:3px 8px;min-height:28px;font-size:12.5px'; dl.textContent = t('Download', 'ดาวน์โหลด'); dl.onclick = () => download(out.blob, out.name);
+          row.appendChild(dl);
+        } catch (err) { info.textContent = `❌ ${err.message || err}`; info.style.color = '#B42318'; }
+        showSum();
+      }
+    }
+    drop.addEventListener('click', () => inp.click()); drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+    inp.addEventListener('change', () => { addFiles(inp.files); inp.value = ''; });
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.style.borderColor = '#1F5FBF'; });
+    drop.addEventListener('dragleave', () => { drop.style.borderColor = '#D7DDE6'; });
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.style.borderColor = '#D7DDE6'; addFiles(e.dataTransfer.files); });
+    const cur = d.querySelector('#ps-sh-cur');
+    if (cur) cur.onclick = async () => { cur.disabled = true; const c = fullComposite(); const opaque = !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v < 255); const b = await toBlob(c, opaque ? 'image/jpeg' : 'image/png', 0.95); addFiles([new File([b], `${st.doc.name}.${opaque ? 'jpg' : 'png'}`, { type: b.type })]); };
+    return d;
+  }
+  $('#ps-shrink').addEventListener('click', shrinkDialog);
   $('#ps-undo').addEventListener('click', undo); $('#ps-redo').addEventListener('click', redo); $('#ps-fit').addEventListener('click', fit);
   $('#ps-new').addEventListener('click', () => {
     dialog(t('New picture', 'ภาพใหม่'), `<div class="ps-row"><label for="ps-nw">${t('Width', 'กว้าง')}</label><input type="number" id="ps-nw" value="1920" min="1"> px</div><div class="ps-row"><label for="ps-nh">${t('Height', 'สูง')}</label><input type="number" id="ps-nh" value="1080" min="1"> px</div><div class="ps-row"><label for="ps-nbg">${t('Background', 'พื้นหลัง')}</label><select id="ps-nbg"><option value="#ffffff">${t('White', 'ขาว')}</option><option value="">${t('Transparent', 'โปร่งใส')}</option><option value="#000000">${t('Black', 'ดำ')}</option></select></div>`, t('Create', 'สร้าง'), (d) => {
@@ -1067,7 +1126,7 @@ export function initPhotoStudio(host) {
     const id = x.getImageData(0, 0, 64, 64); adjustPixels(id, a); let max = 0; for (let i = 0; i < G.length; i += 4) for (let k = 0; k < 3; k++) max = Math.max(max, Math.abs(G[i + k] - id.data[i + k]));
     return { gpu: true, max };
   };
-  const api = { st, gpuCheck, openFile, openProject, composite: (k = 1) => composite(Math.round(st.doc.w * k), Math.round(st.doc.h * k), k), layerOp, selectionOp, setTool, undo, redo, rotateDoc, flipDoc, cropDoc, resizeDoc, addLayer, mkLayer, renderVector, projectBlob, fullComposite, after };
+  const api = { st, gpuCheck, shrinkDialog, openFile, openProject, composite: (k = 1) => composite(Math.round(st.doc.w * k), Math.round(st.doc.h * k), k), layerOp, selectionOp, setTool, undo, redo, rotateDoc, flipDoc, cropDoc, resizeDoc, addLayer, mkLayer, renderVector, projectBlob, fullComposite, after };
   window.__photo = api;
   return api;
 }
