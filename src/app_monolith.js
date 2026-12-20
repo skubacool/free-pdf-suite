@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
   pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    (`https://cdn.jsdelivr.net/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
   const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
 
   const fmtBytes = (n) => {

@@ -36,3 +36,31 @@ jobs:
           name: test-output
           path: tests/_out
           retention-days: 7
+
+  # The same tests in Firefox (it cannot start on the office PCs, so it runs here).
+  firefox-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: '1'
+      UPMYPDF_ENGINE: firefox
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test tools
+        run: |
+          pip install playwright==1.49.1 pymupdf pillow
+          python -m playwright install --with-deps firefox
+      - name: Run the tests in Firefox
+        run: python tests/run_all.py
+      - name: Keep test output if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output-firefox
+          path: tests/_out
+          retention-days: 7

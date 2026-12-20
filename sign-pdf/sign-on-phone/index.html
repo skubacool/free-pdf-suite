@@ -11,6 +11,7 @@
     gtag('config', 'G-DYVHYVYNEK');
   </script>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8101871352496283"
@@ -85,17 +86,13 @@
   <link rel="icon" type="image/png" sizes="192x192" href="../../icon-192.png" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#2563EB" />
+  <meta name="theme-color" content="#1F5FBF" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tiny Noto Sans Thai subset (only the glyphs for the language switcher) -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/tailwind.css?v=8" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tailwind.css?v=9" />
   <style>
-    ::selection { background:#2563EB; color:#fff; }
+    ::selection { background:#1F5FBF; color:#fff; }
     .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
     .ad-box::before { content:'Advertisement'; position:absolute; top:.5rem; left:50%; transform:translateX(-50%);
       font-size:.6rem; letter-spacing:.15em; text-transform:uppercase; color:#94A3B8; }
@@ -119,15 +116,15 @@
       body[data-ads="off"] .ad-layout { grid-template-columns: minmax(0,1fr); }
     }
     .dropzone { transition: background .25s ease, border-color .25s ease; }
-    .dropzone:hover { border-color:#93C5FD; background:#EFF6FF; }
-    .dropzone.dragover { border-color:#2563EB; background:#DBEAFE; }
+    .dropzone:hover { border-color:#A9C5EE; background:#E8F0FB; }
+    .dropzone.dragover { border-color:#1F5FBF; background:#D3E2F7; }
     #tool-view canvas.preview-canvas { max-width:100%; height:auto; display:block; cursor:crosshair; }
     .place-marker { position:absolute; transform:translate(-50%,-50%); pointer-events:none; }
     .btn { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
     .btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(15,23,42,.15); }
     .btn:not(:disabled):active { transform: translateY(0); }
     details.faq summary::-webkit-details-marker { display:none; }
-    details.faq summary::after { content:'+'; font-size:1.4rem; font-weight:300; color:#2563EB; transition: transform .25s ease; line-height:1; }
+    details.faq summary::after { content:'+'; font-size:1.4rem; font-weight:300; color:#1F5FBF; transition: transform .25s ease; line-height:1; }
     details.faq[open] summary::after { transform: rotate(45deg); }
     @media (prefers-reduced-motion: reduce) { .btn:hover { transform:none; } }
   </style>
@@ -167,7 +164,7 @@
           </summary>
           <div class="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 flex flex-col">
           <a href="../../" lang="en" hreflang="en" class="flex items-center gap-2 px-4 py-2 text-sm bg-brand-50 text-brand-700 font-semibold">English<span class="ml-auto text-brand-600">✓</span></a>
-          <a href="../../th/" lang="th" hreflang="th" style="font-family:'Noto Sans Thai',Inter,sans-serif" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">ไทย</a>
+          <a href="../../th/" lang="th" hreflang="th" style="font-family:'IBM Plex Sans Thai',sans-serif" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">ไทย</a>
           </div>
         </details>
       </div>
@@ -243,8 +240,8 @@
                 <input type="text" id="range-split" class="mt-1.5 w-full border border-slate-300 rounded-xl px-4 py-2.5" placeholder="1-3, 5, 8" />
               </label>
               <div class="flex flex-wrap gap-4 text-sm font-medium">
-                <label class="flex items-center gap-2"><input type="radio" name="mode-split" value="extract" checked class="accent-[#2563EB]" /> Keep only these pages</label>
-                <label class="flex items-center gap-2"><input type="radio" name="mode-split" value="remove" class="accent-[#2563EB]" /> Remove these pages</label>
+                <label class="flex items-center gap-2"><input type="radio" name="mode-split" value="extract" checked class="accent-[#1F5FBF]" /> Keep only these pages</label>
+                <label class="flex items-center gap-2"><input type="radio" name="mode-split" value="remove" class="accent-[#1F5FBF]" /> Remove these pages</label>
               </div>
             </div>
             <button id="btn-split" class="btn mt-6 bg-brand-600 hover:bg-brand-700 text-white font-bold px-7 py-3 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed" disabled>Split PDF</button>
@@ -403,7 +400,7 @@
                 <div class="mt-2.5 flex flex-wrap items-center gap-3 text-sm">
                   <button id="sig-clear" class="btn border border-slate-300 rounded-lg px-3.5 py-1.5 hover:bg-slate-100">Clear</button>
                   <label class="flex items-center gap-2 text-slate-600">Size:
-                    <input type="range" id="sig-width" min="10" max="60" value="30" class="accent-[#2563EB]" /> <span id="sig-width-val">30%</span> of page width
+                    <input type="range" id="sig-width" min="10" max="60" value="30" class="accent-[#1F5FBF]" /> <span id="sig-width-val">30%</span> of page width
                   </label>
                 </div>
               </div>
@@ -461,7 +458,7 @@
                 </div>
                 <div class="mt-2.5 flex flex-wrap items-center gap-3 text-sm">
                   <label class="flex items-center gap-2 text-slate-600">Size:
-                    <input type="range" id="seal-size" min="8" max="50" value="22" class="accent-[#2563EB]" /> <span id="seal-size-val">22%</span> of page width
+                    <input type="range" id="seal-size" min="8" max="50" value="22" class="accent-[#1F5FBF]" /> <span id="seal-size-val">22%</span> of page width
                   </label>
                 </div>
               </div>
@@ -737,7 +734,7 @@
               </label>
               <label class="text-sm font-semibold">Visibility
                 <span class="mt-1.5 flex items-center gap-2 font-normal">
-                  <input type="range" id="opacity-watermark" min="10" max="60" value="25" class="accent-[#2563EB]" />
+                  <input type="range" id="opacity-watermark" min="10" max="60" value="25" class="accent-[#1F5FBF]" />
                   <span id="opacity-val" class="text-slate-500 text-sm w-10">25%</span>
                 </span>
               </label>
@@ -952,8 +949,8 @@
             <label class="block mt-5 text-sm font-semibold">Document language</label>
             <select id="lang-ocr" class="mt-1.5 border border-slate-300 rounded-xl px-4 py-2.5 bg-white">
               <option value="eng" selected>English</option>
-              <option value="tha" style="font-family:'Noto Sans Thai',Inter,sans-serif">ไทย (Thai)</option>
-              <option value="eng+tha" style="font-family:'Noto Sans Thai',Inter,sans-serif">English + ไทย</option>
+              <option value="tha" style="font-family:'IBM Plex Sans Thai',sans-serif">ไทย (Thai)</option>
+              <option value="eng+tha" style="font-family:'IBM Plex Sans Thai',sans-serif">English + ไทย</option>
             </select>
             <label class="block mt-4 text-sm font-semibold">Accuracy</label>
             <select id="dpi-ocr" class="mt-1.5 border border-slate-300 rounded-xl px-4 py-2.5 bg-white">

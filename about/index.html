@@ -11,6 +11,7 @@
     gtag('config', 'G-DYVHYVYNEK');
   </script>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8101871352496283"
@@ -57,16 +58,12 @@
   <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#2563EB" />
+  <meta name="theme-color" content="#1F5FBF" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tiny Noto Sans Thai subset (only the glyphs for the language switcher) -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/tailwind.css?v=8" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tailwind.css?v=9" />
   <style>
-    ::selection { background:#2563EB; color:#fff; }
+    ::selection { background:#1F5FBF; color:#fff; }
     /* Language dropdown */
     .lang-switch summary { list-style:none; }
     .lang-switch summary::-webkit-details-marker { display:none; }
@@ -101,7 +98,7 @@
           </summary>
           <div class="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 flex flex-col">
           <a href="../" lang="en" hreflang="en" class="flex items-center gap-2 px-4 py-2 text-sm bg-brand-50 text-brand-700 font-semibold">English<span class="ml-auto text-brand-600">✓</span></a>
-          <a href="../th/" lang="th" hreflang="th" style="font-family:'Noto Sans Thai',Inter,sans-serif" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">ไทย</a>
+          <a href="../th/" lang="th" hreflang="th" style="font-family:'IBM Plex Sans Thai',sans-serif" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">ไทย</a>
           </div>
         </details>
       </div>

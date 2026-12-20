@@ -11,6 +11,7 @@ const ENTRIES = {
   'mydata': 'src/studios/mydata.js',
   'photostudio': 'src/studios/photostudio.js',
   'compare': 'src/studios/compare.js',
+  'a11y': 'src/studios/a11y.js',
 };
 const want = process.argv.slice(2);
 for (const [name, entry] of Object.entries(ENTRIES)) {

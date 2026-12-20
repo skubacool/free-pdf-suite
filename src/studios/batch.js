@@ -89,7 +89,7 @@ function loadScript(src, name) {
 }
 async function pdfjs() {
   const lib = await loadScript(`${CDN}pdfjs-dist@3.11.174/build/pdf.min.js`, 'pdfjsLib');
-  if (!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = `${CDN}pdfjs-dist@3.11.174/build/pdf.worker.min.js`;
+  if (!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = (`https://cdn.jsdelivr.net/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
   return lib;
 }
 const base = (n) => (n || 'file').replace(/\.[^./\\]+$/, '');

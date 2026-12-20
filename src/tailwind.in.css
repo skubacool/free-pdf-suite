@@ -1,3 +1,9 @@
+/* Design A UI typeface, self-hosted (OFL 1.1, fonts/ui/LICENSE.txt); 800 maps to Bold. */
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/ui/IBMPlexSansThai-400.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/ui/IBMPlexSansThai-500.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/ui/IBMPlexSansThai-600.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/ui/IBMPlexSansThai-700.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/ui/IBMPlexSansThai-700.woff2') format('woff2'); }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

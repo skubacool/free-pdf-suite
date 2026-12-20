@@ -19,7 +19,9 @@ import { matchPictureFont } from './picfont.js';
 import { blendFill } from './erase.js';
 import { idbGetAll, idbPut, keyOfName, famKey, appBase, loadSiteFontsInto } from './edittext.js';
 import { localFontBytes } from './ttc.js';
-import { listAnnots, addHighlight, addSquare, addInk, addNote, addReply, setStatus, editContents, deleteAnnot, getAuthor, setAuthor, STATES, addMeasureLine, addMeasureShape, addStampAnnot } from './peannots.js';
+import { listAnnots, addHighlight, addSquare, addInk, addNote, addReply, setStatus, editContents, deleteAnnot, getAuthor, setAuthor, STATES, addMeasureLine, addMeasureShape, addStampAnnot, addTextMarkup, addCircle, addArrow, addLink } from './peannots.js';
+import { makeForms } from './peforms.js';
+import { inspectPdf, cleanPdf, reportHtml } from './pesecurity.js';
 import { STAMPS, drawStamp, todayIso, loadStampFont, stampDate } from './pestamp.js';
 import { checkSignatures } from './pesig.js';
 import { shelfAdd, takeShelfParam, openInStudio } from '../shelf.js';
@@ -184,6 +186,7 @@ export function initPdfEditor() {
       added = { id: ++docSeq }; st.docs.push(added); st.docId = added.id;
       st.name = file.name || 'document.pdf';
       st.handle = handle;
+      st.wasEncrypted = buf !== encrypted; sec.forBytes = null;
       st.savedBytes = buf === encrypted ? buf : null; // a decrypted copy differs from the file on disk until saved
       st.undo = []; st.redo = []; st.picFamilies = new Set(); st.cur = 1;
       st.signed = undefined; st.signWarned = false; st.thumb = null; st.thumbFor = null; st.recentId = null;
@@ -314,6 +317,7 @@ export function initPdfEditor() {
     if (prevDoc) setTimeout(() => { try { prevDoc.destroy(); } catch (_) { /* already closed */ } }, 4000);
     if (st.libFor !== bytes) { st.lib = null; st.libFor = null; }
     if (pd.forBytes && pd.forBytes !== bytes) pdpaReset();
+    if (sec.forBytes && sec.forBytes !== bytes) { sec.forBytes = null; const sp = document.querySelector('[data-panel="security"]'); if (sp && !sp.classList.contains('hidden')) setTimeout(secScan, 50); }
     st.fonts = null; st.segs = {}; st.imgs = {}; st.shows = {};
     if (affected === 'all' || st.pdf.numPages !== prevCount) await buildPages();
     else for (const n of affected) await renderPage(n, true);
@@ -396,6 +400,7 @@ export function initPdfEditor() {
 
   // ---------------------------------------------------------------- pages view
   const view = () => $('#pe-view');
+  const forms = makeForms({ st, commit, PL, toast });
   async function buildPages() {
     const holder = $('#pe-pages');
     holder.textContent = '';
@@ -481,9 +486,32 @@ export function initPdfEditor() {
     p.task = null;
     p.cv.replaceWith(cv); p.cv = cv; // swap in one go, so the page never flashes blank
     p.dpr = dpr;
-    drawMarks(n);
+    const marks = drawMarks(n);
     drawAnnBoxes(n);
     drawPdpaBoxes(n);
+    // links and form fields after this page's text outlines (both use the PDF worker; text first)
+    // (only pages that have annotations at all: asking the worker costs time on big drawings)
+    Promise.resolve(marks).catch(() => {}).then(async () => {
+      if (p.cv !== cv) return;
+      let has = true;
+      try { const a = (await getLib()).getPage(n - 1).node.lookup(PL.PDFName.of('Annots')); has = !!(a && a.size && a.size()); } catch (_) { /* check anyway */ }
+      if (p.cv !== cv) return;
+      if (has) { drawLinks(p, pg); forms.draw(p, pg, n); } else $$('.pe-link, .pe-forms', p.el).forEach((d) => d.remove());
+    });
+  }
+  // web and page links: a dashed outline so you can see where they are (pdf.js does not draw them)
+  async function drawLinks(p, pg) {
+    $$('.pe-link', p.el).forEach((d) => d.remove());
+    let list = [];
+    try { list = (await (pg.__annP || (pg.__annP = pg.getAnnotations({ intent: 'display' }).catch(() => [])))).filter((a) => a.subtype === 'Link'); } catch (_) { return; }
+    const vp = pg.getViewport({ scale: st.zoom });
+    for (const a of list) {
+      const r = vp.convertToViewportRectangle(a.rect);
+      const d = document.createElement('div'); d.className = 'pe-link';
+      d.title = a.url ? `Link: ${a.url}` : a.dest ? 'Link to a page of this document' : 'Link';
+      d.style.cssText = `left:${Math.min(r[0], r[2])}px;top:${Math.min(r[1], r[3])}px;width:${Math.abs(r[2] - r[0])}px;height:${Math.abs(r[3] - r[1])}px`;
+      p.el.appendChild(d);
+    }
   }
   async function setZoom(z, keepFit = false) {
     endEdit(true);
@@ -746,6 +774,7 @@ export function initPdfEditor() {
 
   // finish typing: write it into the PDF (keep=true) or throw it away
   async function endEdit(keep) {
+    forms.flush();
     const state = st.editing;
     if (!state) return;
     if (state.isPara) return endPara(state, keep);
@@ -1085,29 +1114,33 @@ export function initPdfEditor() {
       if (tool === 'note') { e.preventDefault(); openNoteBox(n, x, y, e.clientX, e.clientY); return; }
       if (tool === 'stamp') { e.preventDefault(); await placeStamp(n, x, y); return; }
       if (tool === 'measure') { e.preventDefault(); measureDown(e, n, x, y); return; }
-      if (!['highlight', 'draw', 'box', 'whiteout', 'strike'].includes(tool)) return;
+      if (!['highlight', 'draw', 'box', 'whiteout', 'strike', 'underline', 'strikeout', 'ellipse', 'arrow', 'link'].includes(tool)) return;
       e.preventDefault();
       p.ov.setPointerCapture(e.pointerId);
       const svgNS = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('class', 'pe-sketch'); svg.setAttribute('width', r.width); svg.setAttribute('height', r.height);
-      const shape = document.createElementNS(svgNS, tool === 'draw' ? 'polyline' : 'rect');
+      const shape = document.createElementNS(svgNS, tool === 'draw' ? 'polyline' : tool === 'ellipse' ? 'ellipse' : tool === 'arrow' ? 'line' : 'rect');
       const col = st.color;
       if (tool === 'draw') { shape.setAttribute('fill', 'none'); shape.setAttribute('stroke', col); shape.setAttribute('stroke-width', st.width * st.zoom); shape.setAttribute('stroke-linecap', 'round'); shape.setAttribute('stroke-linejoin', 'round'); }
       else if (tool === 'highlight') { shape.setAttribute('fill', '#facc15'); shape.setAttribute('fill-opacity', '0.4'); }
       else if (tool === 'whiteout') { shape.setAttribute('fill', '#ffffff'); shape.setAttribute('stroke', '#94a3b8'); shape.setAttribute('stroke-dasharray', '4 3'); }
+      else if (tool === 'underline' || tool === 'strikeout' || tool === 'link') { shape.setAttribute('fill', tool === 'link' ? 'rgba(31,95,191,.08)' : 'rgba(225,29,72,.06)'); shape.setAttribute('stroke', tool === 'link' ? '#1F5FBF' : col); shape.setAttribute('stroke-dasharray', '4 3'); }
+      else if (tool === 'arrow') { shape.setAttribute('stroke', col); shape.setAttribute('stroke-width', st.width * st.zoom); shape.setAttribute('stroke-linecap', 'round'); }
       else { shape.setAttribute('fill', 'none'); shape.setAttribute('stroke', col); shape.setAttribute('stroke-width', st.width * st.zoom); }
       svg.appendChild(shape); p.ov.appendChild(svg);
       const pts = [[x, y]];
       let x1 = x, y1 = y;
       const upd = () => {
         if (tool === 'draw') shape.setAttribute('points', pts.map((q) => q.join(',')).join(' '));
+        else if (tool === 'ellipse') { shape.setAttribute('cx', (x + x1) / 2); shape.setAttribute('cy', (y + y1) / 2); shape.setAttribute('rx', Math.abs(x1 - x) / 2); shape.setAttribute('ry', Math.abs(y1 - y) / 2); }
+        else if (tool === 'arrow') { shape.setAttribute('x1', x); shape.setAttribute('y1', y); shape.setAttribute('x2', x1); shape.setAttribute('y2', y1); }
         else { shape.setAttribute('x', Math.min(x, x1)); shape.setAttribute('y', Math.min(y, y1)); shape.setAttribute('width', Math.abs(x1 - x)); shape.setAttribute('height', Math.abs(y1 - y)); }
       };
       upd();
       const move = (mv) => { x1 = mv.clientX - r.left; y1 = mv.clientY - r.top; if (tool === 'draw') pts.push([x1, y1]); upd(); };
       const up = async () => {
         p.ov.removeEventListener('pointermove', move); p.ov.removeEventListener('pointerup', up);
-        if (tool !== 'draw' && (Math.abs(x1 - x) < 3 || Math.abs(y1 - y) < 3)) { svg.remove(); return; }
+        if (tool === 'arrow' ? Math.hypot(x1 - x, y1 - y) < 6 : tool !== 'draw' && (Math.abs(x1 - x) < 3 || Math.abs(y1 - y) < 3)) { svg.remove(); return; }
         if (tool === 'draw' && pts.length < 2) { svg.remove(); return; }
         const pdfPts = [];
         for (const q of (tool === 'draw' ? pts : [[x, y], [x1, y1]])) pdfPts.push(await toPdf(n, q[0], q[1]));
@@ -1115,8 +1148,17 @@ export function initPdfEditor() {
         if (tool !== 'whiteout') {
           // highlight, pen and box are real PDF comments: other readers list them and can reply
           const [a, b] = pdfPts; const box = { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: Math.abs(b[0] - a[0]), height: Math.abs(b[1] - a[1]) };
+          if (tool === 'link') {
+            const target = askLinkTarget(); if (!target) { svg.remove(); return; }
+            const ok = await commit('Adding link…', (doc) => { addLink(PL, doc, n - 1, box, target.page !== undefined ? target.page : target.url); }, [n]);
+            svg.remove(); if (ok) toast(target.url ? `Link to ${target.url} added.` : `Link to page ${target.page + 1} added.`); return;
+          }
+          const lines = tool === 'underline' || tool === 'strikeout' ? await markupLines(n, Math.min(x, x1), Math.min(y, y1), Math.max(x, x1), Math.max(y, y1)) : null;
           const key = await commit('Adding comment…', (doc) => {
-            const ref = tool === 'draw' ? addInk(PL, doc, n - 1, pdfPts, { color: c, width: st.width })
+            const ref = tool === 'underline' || tool === 'strikeout' ? addTextMarkup(PL, doc, n - 1, lines && lines.length ? lines : [box], tool === 'underline' ? 'Underline' : 'StrikeOut', { color: c })
+              : tool === 'ellipse' ? addCircle(PL, doc, n - 1, box, { color: c, width: st.width })
+              : tool === 'arrow' ? addArrow(PL, doc, n - 1, a, b, { color: c, width: st.width })
+              : tool === 'draw' ? addInk(PL, doc, n - 1, pdfPts, { color: c, width: st.width })
               : tool === 'highlight' ? addHighlight(PL, doc, n - 1, box)
                 : addSquare(PL, doc, n - 1, box, { color: c, width: st.width });
             return { info: ref.toString() };
@@ -1145,6 +1187,34 @@ export function initPdfEditor() {
       };
       p.ov.addEventListener('pointermove', move); p.ov.addEventListener('pointerup', up);
     });
+  }
+
+  // the text lines a drag box covers, each cut to the box, as PDF boxes (for underline / strike-out)
+  async function markupLines(n, sx0, sy0, sx1, sy1) {
+    try {
+      const pg = await st.pdf.getPage(n); if ((pg.rotate || 0) % 360) return null;
+      const segs = await getSegs(n); const z = st.zoom; const out = [];
+      const x0 = sx0 / z, x1 = sx1 / z, y0 = sy0 / z, y1 = sy1 / z;
+      for (const sg of segs) {
+        const l = sg.line; const top = l.base - l.size * 0.82, bot = l.base + l.size * 0.22;
+        if (bot < y0 || top > y1 || l.x + l.w < x0 || l.x > x1) continue;
+        const a = Math.max(l.x, x0), b = Math.min(l.x + l.w, x1); if (b - a < 1) continue;
+        const p0 = await toPdf(n, a * z, bot * z), p1 = await toPdf(n, b * z, top * z);
+        out.push({ x: Math.min(p0[0], p1[0]), y: Math.min(p0[1], p1[1]), width: Math.abs(p1[0] - p0[0]), height: Math.abs(p1[1] - p0[1]) });
+      }
+      return out;
+    } catch (_) { return null; }
+  }
+  // where a new link goes: a web address, an e-mail address, or a page number
+  function askLinkTarget() {
+    const v = (window.prompt(`Link to a web address (https://…), an e-mail address, or a page number (1–${st.pdf.numPages}):`, 'https://') || '').trim();
+    if (!v || v === 'https://') return null;
+    if (/^\d+$/.test(v)) { const pn = +v; if (pn < 1 || pn > st.pdf.numPages) { toast(`There is no page ${pn}.`, 'error'); return null; } return { page: pn - 1 }; }
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { url: `mailto:${v}` };
+    let u = v; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = `https://${u}`;
+    if (!/^(https?|mailto|tel):/i.test(u)) { toast('Only web, e-mail and phone links can be added.', 'error'); return null; }
+    try { new URL(u); } catch (_) { toast('That address does not look right.', 'error'); return null; }
+    return { url: u };
   }
 
   async function placePicture(n, x, y) {
@@ -1204,13 +1274,24 @@ export function initPdfEditor() {
     if (t !== 'edit') { st.selImg = null; hideImgBar(); }
     $$('#pe-strip [data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === t || (t === 'place' && b.dataset.pt === 'sign')));
     root.dataset.pt = t;
-    $('#pe-toolopts').classList.toggle('show', ['draw', 'box'].includes(t));
+    $('#pe-toolopts').classList.toggle('show', ['draw', 'box', 'ellipse', 'arrow', 'underline', 'strikeout'].includes(t));
+    $$('#pe-markmenu [data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === t));
+    const mk = $('#pe-markbtn'); if (mk) mk.classList.toggle('on', MARK_TOOLS.includes(t));
     $('#pe-stampbox').classList.toggle('show', t === 'stamp' && !!st.bytes); if (t === 'stamp') renderStampBox();
     $('#pe-measbar').classList.toggle('show', t === 'measure' && !!st.bytes); if (t !== 'measure') measureCancel(); else measureRead('');
     redrawAllMarks();
-    const hint = { stamp: 'Click on the page to place the stamp.', measure: 'Distance: drag a line. Area / perimeter: click the corners, double-click to finish.', note: 'Click where the comment should go.', edit: 'Click text to edit it in place, a picture to move it, or a comment to open it.', text: 'Click anywhere on the page to add text.', highlight: 'Drag over the text to highlight it.', draw: 'Draw on the page.', box: 'Drag to draw a box.', whiteout: 'Drag over anything to cover it with white.', place: 'Click on the page to place it.' }[t];
+    const hint = { stamp: 'Click on the page to place the stamp.', measure: 'Distance: drag a line. Area / perimeter: click the corners, double-click to finish.', note: 'Click where the comment should go.', edit: 'Click text to edit it in place, a picture to move it, or a comment to open it.', text: 'Click anywhere on the page to add text.', highlight: 'Drag over the text to highlight it.', draw: 'Draw on the page.', box: 'Drag to draw a box.', ellipse: 'Drag to draw an oval.', arrow: 'Drag from the start to the point of the arrow.', underline: 'Drag over the text to underline it.', strikeout: 'Drag over the text to strike it out.', link: 'Drag a box over the text or area that should be clickable.', whiteout: 'Drag over anything to cover it with white.', place: 'Click on the page to place it.' }[t];
     if (hint && st.bytes) { $('#pe-hint').textContent = hint; clearTimeout(setTool.t); setTool.t = setTimeout(() => { $('#pe-hint').textContent = ''; }, 4500); }
   }
+  const MARK_TOOLS = ['underline', 'strikeout', 'ellipse', 'arrow', 'link'];
+  (() => {
+    const btn = $('#pe-markbtn'), menu = $('#pe-markmenu'); if (!btn || !menu) return;
+    const close = () => { menu.classList.remove('show'); btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); if (!st.bytes) { openPicker(); return; } const open = !menu.classList.contains('show'); menu.classList.toggle('show', open); btn.setAttribute('aria-expanded', String(open)); if (open) { const r = btn.getBoundingClientRect(); menu.style.top = `${r.top}px`; menu.style.left = `${r.right + 8}px`; const f = menu.querySelector('button'); if (f) f.focus(); } });
+    menu.addEventListener('click', (e) => { const b = e.target.closest('[data-pt]'); if (!b) return; setTool(b.dataset.pt); close(); });
+    menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); btn.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); });
+  })();
   $$('#pe-strip [data-pt]').forEach((b) => b.addEventListener('click', () => {
     if (!st.bytes) { openPicker(); return; }
     const t = b.dataset.pt;
@@ -1900,7 +1981,7 @@ export function initPdfEditor() {
     if (bytes !== st.bytes) return;
     if (st.signed === undefined || st.undo.length === 0) st.signed = sigs.some((g) => !g.empty);
     list.textContent = '';
-    const real = sigs.filter((g) => !g.empty);
+    const real = sigs.filter((g) => !g.empty); st.sigCount = real.length;
     const badge = $('#pe-scount'); badge.textContent = real.length; badge.classList.toggle('show', real.length > 0);
     badge.classList.toggle('bad', real.some((g) => !g.ok || !g.coversWhole));
     $('#pe-sempty').classList.toggle('hidden', sigs.length > 0);
@@ -2128,6 +2209,52 @@ export function initPdfEditor() {
   // is re-drawn as a picture with the boxes burned in (plus an invisible copy of the
   // remaining text), so nothing is ever left behind.
   const pd = { scanned: false, items: [], forBytes: null };
+  // ---------------------------------------------------------------- security check
+  const sec = { forBytes: null, findings: [] };
+  async function secScan() {
+    if (!st.bytes) { $('#pe-sec-list').textContent = ''; $('#pe-sec-msg').textContent = 'Open a PDF first.'; return; }
+    if (sec.forBytes === st.bytes) return;
+    $('#pe-sec-msg').textContent = 'Checking…';
+    try {
+      if (st.signed === undefined) await renderSigs();
+      let perms = [];
+      sec.findings = inspectPdf(PL, await getLib(), st.bytes, { encrypted: st.wasEncrypted, signed: !!st.signed, sigCount: st.sigCount || 0, permissions: perms });
+      sec.forBytes = st.bytes; renderSec();
+    } catch (err) { $('#pe-sec-msg').textContent = `❌ The check could not finish: ${err.message || err}`; }
+  }
+  function renderSec() {
+    const list = $('#pe-sec-list'); list.textContent = '';
+    const icon = { danger: '⛔', warn: '⚠️', info: 'ℹ️', ok: '✅' };
+    const nd = sec.findings.filter((f) => f.level === 'danger').length, nw = sec.findings.filter((f) => f.level === 'warn').length;
+    $('#pe-sec-msg').textContent = nd ? `${nd} high-risk item${nd > 1 ? 's' : ''}${nw ? ` and ${nw} to check` : ''}.` : nw ? `${nw} item${nw > 1 ? 's' : ''} to check.` : 'Nothing risky found.';
+    for (const f of sec.findings) {
+      const d = document.createElement('div'); d.className = `pe-sec-item ${f.level}`;
+      const h = document.createElement('div'); h.className = 'pe-sec-t'; h.textContent = `${icon[f.level]} ${f.title}`;
+      const p = document.createElement('p'); p.textContent = f.detail;
+      d.append(h, p);
+      if (f.items && f.items.length) { const ul = document.createElement('ul'); f.items.forEach((i) => { const li = document.createElement('li'); li.textContent = i; ul.appendChild(li); }); d.appendChild(ul); }
+      list.appendChild(d);
+    }
+    const has = (k) => sec.findings.some((f) => f.key === k);
+    $('#pe-sec-scripts').closest('label').hidden = !(has('js') || has('launch') || has('open') || has('aa') || has('submit') || has('xfa'));
+    $('#pe-sec-files').closest('label').hidden = !has('files');
+    $('#pe-sec-meta').closest('label').hidden = !has('meta');
+    $('#pe-sec-clean').hidden = $$('.pe-sec-opts label').every((l) => l.hidden);
+  }
+  $('#pe-sec-clean') && $('#pe-sec-clean').addEventListener('click', async () => {
+    const what = { scripts: $('#pe-sec-scripts').checked && !$('#pe-sec-scripts').closest('label').hidden, files: $('#pe-sec-files').checked && !$('#pe-sec-files').closest('label').hidden, meta: $('#pe-sec-meta').checked && !$('#pe-sec-meta').closest('label').hidden };
+    if (!what.scripts && !what.files && !what.meta) { toast('Tick what should be removed.', 'warn'); return; }
+    let n = 0;
+    const ok = await commit('Removing…', (doc) => { n = cleanPdf(PL, doc, what); }, 'all');
+    if (ok) { sec.forBytes = null; await secScan(); toast(n ? 'Removed. Save or download the file to keep the clean copy.' : 'Nothing needed removing.'); }
+  });
+  $('#pe-sec-report') && $('#pe-sec-report').addEventListener('click', async () => {
+    await secScan(); if (!sec.findings.length) return;
+    const blob = new Blob([reportHtml(st.name, sec.findings)], { type: 'text/html' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${baseName(st.name)} - security check.html`; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  });
+
   function pdpaReset() { pd.scanned = false; pd.items = []; pd.forBytes = null; $$('.pe-pdpabox').forEach((d) => d.remove()); renderPdpa(); }
   const pdpaOn = () => { const t = new Set($$('[data-pdpa]').filter((c) => c.checked).map((c) => c.dataset.pdpa)); return pd.items.filter((m) => m.on && t.has(m.type)); };
   const normVal = (s) => String(s).toLowerCase().replace(/[๐-๙]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0x0E50 + 48)).replace(/[\s\-.]/g, '');
@@ -2297,6 +2424,7 @@ export function initPdfEditor() {
     const a = b.dataset.act;
     if (a === 'recent') { openRecentDlg(); return; }
     if (a === 'pdpa') { showPanel('pdpa'); if (st.bytes && !pd.scanned) pdpaScan(); return; }
+    if (a === 'security') { showPanel('security'); if (st.bytes) secScan(); return; }
     if (!st.bytes && a !== 'open') { openPicker(); return; }
     if (a === 'open') openPicker();
     else if (a === 'pages') showPanel('pages');
@@ -2680,7 +2808,7 @@ export function initPdfEditor() {
   $('#pe-print').addEventListener('click', printDoc);
   $('#pe-openbtn').addEventListener('click', (e) => { if (window.showOpenFilePicker && e.target !== $('#pe-file')) { e.preventDefault(); openPicker(); } });
 
-  const TOOL_KEYS = { e: 'edit', t: 'text', h: 'highlight', d: 'draw', b: 'box', w: 'whiteout', n: 'note', k: 'stamp', m: 'measure' };
+  const TOOL_KEYS = { e: 'edit', t: 'text', h: 'highlight', d: 'draw', b: 'box', w: 'whiteout', n: 'note', k: 'stamp', m: 'measure', u: 'underline', x: 'strikeout', o: 'ellipse', a: 'arrow', l: 'link' };
   document.addEventListener('keydown', (e) => {
     const inField = e.target.closest && e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
     const mod = e.ctrlKey || e.metaKey; const k = e.key;

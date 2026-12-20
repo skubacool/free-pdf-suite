@@ -9,6 +9,7 @@
     gtag('config', 'G-DYVHYVYNEK');
   </script>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8101871352496283"
        crossorigin="anonymous"></script>
@@ -80,17 +81,14 @@
   <link rel="icon" type="image/png" sizes="192x192" href="../../icon-192.png" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#2563EB" />
+  <meta name="theme-color" content="#1F5FBF" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/tailwind.css?v=8" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tailwind.css?v=9" />
   <style>
-    body { font-family:'Noto Sans Thai', Inter, system-ui, sans-serif; }
-    ::selection { background:#2563EB; color:#fff; }
+    body { font-family:'IBM Plex Sans Thai', system-ui, sans-serif; }
+    ::selection { background:#1F5FBF; color:#fff; }
     .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
     .ad-frame-top    { min-height:90px;  width:100%; }
     .ad-box:not(.has-ha){display:none!important;} /* show only slots that hold a house ad */
@@ -102,14 +100,14 @@
     body[data-ads="off"] aside:has(.ad-box) { display:none; }
     @media (min-width:1024px) { body[data-ads="off"] .ad-layout { grid-template-columns: minmax(0,1fr); } }
     .dropzone { transition: background .25s ease, border-color .25s ease; }
-    .dropzone:hover { border-color:#93C5FD; background:#EFF6FF; }
-    .dropzone.dragover { border-color:#2563EB; background:#DBEAFE; }
+    .dropzone:hover { border-color:#A9C5EE; background:#E8F0FB; }
+    .dropzone.dragover { border-color:#1F5FBF; background:#D3E2F7; }
     #tool-view canvas.preview-canvas { max-width:100%; height:auto; display:block; cursor:crosshair; }
     .place-marker { position:absolute; transform:translate(-50%,-50%); pointer-events:none; }
     .btn { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
     .btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(15,23,42,.15); }
     details.faq summary::-webkit-details-marker { display:none; }
-    details.faq summary::after { content:'+'; font-size:1.4rem; font-weight:300; color:#2563EB; }
+    details.faq summary::after { content:'+'; font-size:1.4rem; font-weight:300; color:#1F5FBF; }
     details.faq[open] summary::after { transform: rotate(45deg); }
   </style>
 
@@ -118,7 +116,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../../app.js?v=44"></script>
+  <script defer src="../../app.js?v=45"></script>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased" data-ads="on" data-default-tool="merge">

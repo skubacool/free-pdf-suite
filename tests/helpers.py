@@ -62,8 +62,9 @@ def sample_image(path, w=1600, h=1100, label='PHOTO'):
 
 
 @contextlib.contextmanager
-def browser(engine='chromium', viewport=(1366, 900), mobile=None):
+def browser(engine=None, viewport=(1366, 900), mobile=None):
     from playwright.sync_api import sync_playwright
+    engine = engine or os.environ.get('UPMYPDF_ENGINE', 'chromium')  # firefox runs in CI
     with sync_playwright() as p:
         kind = getattr(p, engine)
         args = {}

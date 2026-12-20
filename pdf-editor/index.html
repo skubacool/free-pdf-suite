@@ -11,6 +11,7 @@
     gtag('config', 'G-DYVHYVYNEK');
   </script>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8101871352496283"
@@ -38,15 +39,11 @@
   <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#2563EB" />
+  <meta name="theme-color" content="#1F5FBF" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tiny Noto Sans Thai subset (only the glyphs for the language switcher) -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/tailwind.css?v=8" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tailwind.css?v=9" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -70,7 +67,7 @@
   }
   </script>
   <style>
-    ::selection { background:#2563EB; color:#fff; }
+    ::selection { background:#1F5FBF; color:#fff; }
     .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
     .ad-box::before { content:'Advertisement'; position:absolute; top:.5rem; left:50%; transform:translateX(-50%);
       font-size:.6rem; letter-spacing:.15em; text-transform:uppercase; color:#94A3B8; }
@@ -94,21 +91,21 @@
       body[data-ads="off"] .ad-layout { grid-template-columns: minmax(0,1fr); }
     }
     .dropzone { transition: background .25s ease, border-color .25s ease; }
-    .dropzone:hover { border-color:#93C5FD; background:#EFF6FF; }
-    .dropzone.dragover { border-color:#2563EB; background:#DBEAFE; }
+    .dropzone:hover { border-color:#A9C5EE; background:#E8F0FB; }
+    .dropzone.dragover { border-color:#1F5FBF; background:#D3E2F7; }
     #tool-view canvas.preview-canvas { max-width:100%; height:auto; display:block; cursor:crosshair; }
     .place-marker { position:absolute; transform:translate(-50%,-50%); pointer-events:none; }
     .btn { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
     .btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(15,23,42,.15); }
     .btn:not(:disabled):active { transform: translateY(0); }
     details.faq summary::-webkit-details-marker { display:none; }
-    details.faq summary::after { content:'+'; font-size:1.4rem; font-weight:300; color:#2563EB; transition: transform .25s ease; line-height:1; }
+    details.faq summary::after { content:'+'; font-size:1.4rem; font-weight:300; color:#1F5FBF; transition: transform .25s ease; line-height:1; }
     details.faq[open] summary::after { transform: rotate(45deg); }
     @media (prefers-reduced-motion: reduce) { .btn:hover { transform:none; } }
     /* ---- PDF Editor: full-page layout like a desktop PDF app ---- */
-    :root { --pe-brand:#2563EB; --pe-ink:#0f172a; --pe-mute:#64748b; --pe-line:#e2e8f0; --pe-bg:#eef1f5; --pe-panel:#ffffff; }
+    :root { --pe-brand:#1F5FBF; --pe-ink:#12233F; --pe-mute:#4F5B6B; --pe-line:#D7DDE6; --pe-bg:#F4F6F9; --pe-panel:#ffffff; }
     html, body { height:100%; }
-    body.pe-body { margin:0; background:var(--pe-bg); color:var(--pe-ink); font-family:Inter,"Noto Sans Thai",system-ui,"Segoe UI",sans-serif; }
+    body.pe-body { margin:0; background:var(--pe-bg); color:var(--pe-ink); font-family:'IBM Plex Sans Thai',system-ui,"Segoe UI",sans-serif; }
     #pe-app { position:relative; height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
     .pe-top { height:56px; flex:none; display:flex; align-items:center; gap:10px; padding:0 12px; background:#fff; border-bottom:1px solid var(--pe-line); }
     .pe-brand { display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--pe-ink); font-weight:800; }
@@ -123,7 +120,7 @@
     .pe-btn { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border-radius:999px; font-weight:700; font-size:15px; cursor:pointer; border:1px solid transparent; white-space:nowrap; }
     .pe-btn svg { width:18px; height:18px; }
     .pe-btn.primary { background:var(--pe-brand); color:#fff; }
-    .pe-btn.primary:hover:not(:disabled) { background:#1d4ed8; }
+    .pe-btn.primary:hover:not(:disabled) { background:#184C99; }
     .pe-btn.primary:disabled { opacity:.45; cursor:default; }
     .pe-btn.ghost { background:#fff; border-color:#cbd5e1; color:#1e293b; }
     .pe-btn.ghost:hover { background:#f8fafc; }
@@ -166,7 +163,7 @@
     .pe-clist { display:flex; flex-direction:column; gap:8px; }
     .pe-cpage { font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em; margin:6px 4px 0; }
     .pe-card { border:1px solid var(--pe-line); border-left:4px solid #facc15; border-radius:10px; padding:8px 10px; background:#fff; cursor:pointer; }
-    .pe-card.sel { border-color:#93c5fd; border-left-color:var(--pe-brand); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .pe-card.sel { border-color:#A9C5EE; border-left-color:var(--pe-brand); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
     .pe-card .pe-cmeta { display:flex; align-items:center; gap:6px; font-size:12px; color:#64748b; }
     .pe-card .pe-cmeta b { color:#0f172a; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:0 1 auto; }
     .pe-card .pe-cmeta > span:not(.pe-ctype):not(.pe-cact) { white-space:nowrap; flex:none; font-size:11.5px; }
@@ -272,7 +269,7 @@
     .pe-ico-sign { background-color:#ede9fe; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 18c2-1 3-6 5-6s1 5 3 5 3-4 5-4M15 6l3 3-7 7H8v-3z'/%3E%3C/svg%3E"); }
     .pe-ico-pages { background-color:#dcfce7; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='2'%3E%3Crect x='3' y='4' width='7' height='9' rx='1'/%3E%3Crect x='14' y='4' width='7' height='9' rx='1'/%3E%3Cpath d='M3 18h18'/%3E%3C/svg%3E"); }
     .pe-ico-erase { background-color:#f1f5f9; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m14 4 6 6-9 9H6l-3-3z'/%3E%3C/svg%3E"); }
-    .pe-ico-export, .pe-ico-combine, .pe-ico-compress, .pe-ico-lock, .pe-ico-redact, .pe-ico-ocr, .pe-ico-drop, .pe-ico-form, .pe-ico-cert, .pe-ico-archive { background-color:#eff6ff; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E"); }
+    .pe-ico-export, .pe-ico-combine, .pe-ico-compress, .pe-ico-lock, .pe-ico-redact, .pe-ico-ocr, .pe-ico-drop, .pe-ico-form, .pe-ico-cert, .pe-ico-archive { background-color:#E8F0FB; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E"); }
     .pe-ico-lock { background-color:#fdf2f8; }
     .pe-ico-redact { background-color:#f1f5f9; }
     .pe-pagetools { display:flex; flex-wrap:wrap; gap:8px; padding:6px 6px 4px; }
@@ -324,7 +321,7 @@
     .pe-ctx.show { display:block; }
     .pe-ctx button { display:flex; width:100%; align-items:center; gap:12px; border:0; background:none; text-align:left; padding:7px 10px; border-radius:7px; font-size:13.5px; color:#0f172a; cursor:pointer; }
     .pe-ctx button span { flex:1; }
-    .pe-ctx button:hover:not(:disabled), .pe-ctx button:focus-visible { background:#eff6ff; outline:none; }
+    .pe-ctx button:hover:not(:disabled), .pe-ctx button:focus-visible { background:#E8F0FB; outline:none; }
     .pe-ctx button:disabled { color:#94a3b8; cursor:default; }
     .pe-ctx button.danger { color:#b91c1c; }
     .pe-ctx button kbd { font-size:10.5px; }
@@ -341,7 +338,7 @@
     .pe-linkbtn { border:0; background:none; color:var(--pe-brand); font-size:12px; cursor:pointer; padding:2px 4px; }
     .pe-recentlist { display:flex; flex-direction:column; gap:6px; max-height:300px; overflow:auto; }
     .pe-recentitem { display:flex; align-items:center; gap:10px; padding:6px 8px; border:1px solid var(--pe-line); border-radius:10px; background:#fff; cursor:pointer; }
-    .pe-recentitem:hover { border-color:#93c5fd; background:#f8fbff; }
+    .pe-recentitem:hover { border-color:#A9C5EE; background:#f8fbff; }
     .pe-recentitem img, .pe-recentitem .pe-rthumb { width:34px; height:44px; object-fit:cover; border:1px solid var(--pe-line); border-radius:4px; background:#f1f5f9; flex:none; }
     .pe-recentitem .pe-rname { font-weight:600; font-size:13px; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .pe-recentitem .pe-rmeta { font-size:11.5px; color:#64748b; }
@@ -361,10 +358,10 @@
     .pe-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:20px; cursor:pointer; }
     .pe-empty.hidden { display:none; }
     .pe-emptycard { text-align:center; max-width:520px; background:#fff; border:2px dashed #cbd5e1; border-radius:24px; padding:44px 34px; }
-    #pe-app.dropping .pe-emptycard { border-color:var(--pe-brand); background:#eff6ff; }
+    #pe-app.dropping .pe-emptycard { border-color:var(--pe-brand); background:#E8F0FB; }
     .pe-emptycard h1 { font-size:30px; font-weight:800; margin:14px 0 8px; }
     .pe-emptycard p { color:var(--pe-mute); margin:0 0 20px; line-height:1.55; }
-    .pe-emptyicon { width:64px; height:64px; margin:0 auto; border-radius:18px; background:#eff6ff; display:flex; align-items:center; justify-content:center; color:var(--pe-brand); }
+    .pe-emptyicon { width:64px; height:64px; margin:0 auto; border-radius:18px; background:#E8F0FB; display:flex; align-items:center; justify-content:center; color:var(--pe-brand); }
     .pe-emptyicon svg { width:36px; height:36px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
     .pe-hint { position:sticky; bottom:8px; margin:12px auto 0; width:max-content; max-width:90%; background:rgba(15,23,42,.82); color:#fff; font-size:13px; padding:7px 14px; border-radius:999px; pointer-events:none; }
     .pe-hint:empty { display:none; }
@@ -380,15 +377,15 @@
     .pe-float.show { display:flex; }
     .pe-float button, .pe-txtbtn { height:34px; min-width:34px; border:0; background:transparent; border-radius:8px; cursor:pointer; padding:0 8px; font-size:14px; color:#1e293b; display:inline-flex; align-items:center; justify-content:center; gap:4px; }
     .pe-float button:hover, .pe-txtbtn:hover { background:#f1f5f9; }
-    .pe-float button.on { background:#dbeafe; color:#1d4ed8; }
+    .pe-float button.on { background:#D3E2F7; color:#184C99; }
     .pe-float svg { width:18px; height:18px; }
     .pe-float .danger { color:#dc2626; }
     .pe-fmt-font { font-size:13px; font-weight:600; color:#334155; padding:0 8px; max-width:150px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-right:1px solid var(--pe-line); }
     #pe-fmt-size { width:54px; height:32px; border:1px solid #cbd5e1; border-radius:7px; text-align:center; font-size:14px; }
     #pe-fmt-color { width:30px; height:30px; border:0; padding:0; background:none; cursor:pointer; }
     .pe-float .pe-fmt-ok { background:var(--pe-brand); color:#fff; font-weight:700; padding:0 14px; }
-    .pe-float .pe-fmt-ok:hover { background:#1d4ed8; }
-    .pe-float .pe-fmt-pc { font-size:12px; color:#1d4ed8; border:1px solid #bfdbfe; }
+    .pe-float .pe-fmt-ok:hover { background:#184C99; }
+    .pe-float .pe-fmt-pc { font-size:12px; color:#184C99; border:1px solid #BFD3F2; }
     .pe-fmt-note { width:100%; font-size:12px; color:#b45309; padding:0 6px; }
     .pe-fmt-note:empty { display:none; }
     .pe-findbox { position:fixed; top:64px; right:72px; z-index:70; width:min(380px, calc(100vw - 24px)); background:#fff; border:1px solid var(--pe-line); border-radius:14px; padding:10px; box-shadow:0 10px 32px rgba(15,23,42,.18); display:none; }
@@ -450,10 +447,33 @@
     .pe-sheetbody [id^="dz-"], .pe-sheetbody .do-another, .pe-sheetbody .chain-row { display:none !important; }
     .pe-moregrp { font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.06em; padding:16px 12px 6px; }
     .pe-toolitem .pe-emo { width:24px; text-align:center; font-size:19px; line-height:1; flex:none; }
-    .pe-toolitem.on { background:#eff6ff; color:#1d4ed8; }
+    .pe-toolitem.on { background:#E8F0FB; color:#184C99; }
     .pe-ico-find { background-color:#e0f2fe; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='m20 20-4.5-4.5'/%3E%3C/svg%3E"); }
     @media (min-width: 1200px) { #pe-app.sheet-open .pe-main { margin-right:min(560px, 100vw); } }
     @media (max-width: 900px) { .pe-sheet { top:56px; width:100vw; } }
+
+    .pe-forms { position:absolute; inset:0; pointer-events:none; z-index:3; }
+    .pe-fld { position:absolute; box-sizing:border-box; margin:0; border:1px solid rgba(31,95,191,.45); background:#EEF4FF; color:#12233F; font-family:inherit; padding:0 3px; border-radius:2px; }
+    textarea.pe-fld { resize:none; padding:2px 3px; line-height:1.2; }
+    input[type=checkbox].pe-fld, input[type=radio].pe-fld { padding:0; accent-color:#1F5FBF; }
+    .pe-fld:focus { outline:2px solid #1F5FBF; background:#fff; }
+    #pe-app[data-pt="edit"] .pe-fld { pointer-events:auto; }
+    .pe-link { position:absolute; border:1px dashed rgba(31,95,191,.55); border-radius:2px; pointer-events:none; z-index:2; }
+    .pe-markmenu { display:none; position:fixed; z-index:60; background:#fff; border:1px solid var(--pe-line); border-radius:10px; box-shadow:0 8px 24px rgba(15,23,42,.14); padding:4px; min-width:190px; }
+    .pe-markmenu.show { display:block; }
+    .pe-markmenu button { width:100% !important; height:auto !important; justify-content:flex-start !important; gap:10px; padding:8px 10px; font-size:14px; border-radius:8px; }
+    .pe-markmenu button span { width:20px; text-align:center; }
+    .pe-markmenu button kbd { margin-left:auto; font-size:11px; color:#64748b; border:1px solid #e2e8f0; border-radius:4px; padding:0 5px; }
+    .pe-markmenu button.on { background:#E8F0FB !important; color:#184C99 !important; }
+    #pe-app[data-pt="underline"] .pe-ov, #pe-app[data-pt="strikeout"] .pe-ov, #pe-app[data-pt="ellipse"] .pe-ov, #pe-app[data-pt="arrow"] .pe-ov, #pe-app[data-pt="link"] .pe-ov { cursor:crosshair; }
+    .pe-sec-list { display:flex; flex-direction:column; gap:8px; margin:8px 0; }
+    .pe-sec-item { border:1px solid var(--pe-line); border-left:4px solid #1F5FBF; border-radius:8px; padding:8px 10px; background:#fff; }
+    .pe-sec-item.danger { border-left-color:#B42318; } .pe-sec-item.warn { border-left-color:#B54708; } .pe-sec-item.ok { border-left-color:#0E7C66; }
+    .pe-sec-t { font-weight:600; font-size:14px; }
+    .pe-sec-item p { margin:4px 0 0; font-size:12.5px; color:#475569; }
+    .pe-sec-item ul { margin:6px 0 0 16px; padding:0; font-size:12px; color:#475569; word-break:break-all; }
+    .pe-sec-opts { display:flex; flex-direction:column; gap:6px; font-size:13px; margin:6px 0; }
+    .pe-sec-opts label[hidden] { display:none; }
   </style>
 
   <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -461,7 +481,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=44"></script>
+  <script defer src="../app.js?v=45"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 <body class="pe-body" data-ads="on">
@@ -501,6 +521,7 @@
         <button type="button" class="pe-toolitem" data-act="whiteout"><span class="pe-ico pe-ico-erase"></span><span>White-out</span></button>
         <button type="button" class="pe-toolitem" data-act="find"><span class="pe-ico pe-ico-find"></span><span>Find &amp; replace</span></button>
         <button type="button" class="pe-toolitem" data-act="pdpa"><span class="pe-emo">🛡️</span><span>PDPA check <small class="pe-tsub">hide ID, phone, bank, e-mail</small></span></button>
+        <button type="button" class="pe-toolitem" data-act="security"><span class="pe-emo">&#x1F50D;</span><span>Security check <small class="pe-tsub">scripts, hidden files, links, metadata</small></span></button>
         <div id="pe-moretools"></div>
         <div class="pe-leftfoot">
           <p>Edit, sign and convert PDFs for free. Files never leave your device.</p>
@@ -534,6 +555,21 @@
         <p class="pe-small pe-signote">The check is done on this device: it shows whether each signature matches the file and whether the file was changed after signing. It does not check the signer against a list of trusted certificate authorities — compare the signer and issuer names with who you expect.</p>
         <button type="button" id="pe-sadd" class="pe-btn ghost sm" style="margin:8px 6px">Sign with a certificate…</button>
       </div>
+      <div class="pe-panel hidden" data-panel="security">
+        <div class="pe-pdpa">
+          <button type="button" class="pe-pback" data-panelgo="tools">&larr; All tools</button>
+          <h3>Security check <span>ตรวจความปลอดภัย</span></h3>
+          <p class="pe-small">What this PDF can do or hide besides showing pages: scripts, automatic actions, programs it can start, attached files, links, forms that send data, hidden layers and hidden information. Checked on this device.</p>
+          <p id="pe-sec-msg" class="pe-small pe-pdpa-msg"></p>
+          <div id="pe-sec-list" class="pe-sec-list"></div>
+          <div class="pe-sec-opts">
+            <label hidden><input type="checkbox" id="pe-sec-scripts" checked /> Remove scripts and automatic actions</label>
+            <label hidden><input type="checkbox" id="pe-sec-files" checked /> Remove attached files</label>
+            <label hidden><input type="checkbox" id="pe-sec-meta" /> Remove hidden information (author, software, XMP)</label>
+          </div>
+          <div class="pe-pdpa-foot"><button type="button" id="pe-sec-report" class="pe-btn ghost sm">Download report</button> <button type="button" id="pe-sec-clean" class="pe-btn primary sm" hidden>Remove</button></div>
+        </div>
+      </div>
       <div class="pe-panel hidden" data-panel="pdpa">
         <div class="pe-pdpa">
           <button type="button" class="pe-pback" data-panelgo="tools">← All tools</button>
@@ -561,6 +597,14 @@
         <button type="button" data-pt="highlight" title="Highlight" aria-label="Highlight"><svg viewBox="0 0 24 24"><path d="m9 15-3 3h5l1-1M14 4l6 6-8 8-6-6z"/><path d="M4 21h16" class="pe-yel"/></svg></button>
         <button type="button" data-pt="draw" title="Draw" aria-label="Draw"><svg viewBox="0 0 24 24"><path d="M3 17c3-5 5 3 8-2s4-7 7-4 0 6 3 5"/></svg></button>
         <button type="button" data-pt="box" title="Box" aria-label="Draw a box"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
+        <button type="button" id="pe-markbtn" title="More markup: underline, strike-out, oval, arrow, link" aria-label="More markup" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M4 20h16"/></svg></button>
+        <div id="pe-markmenu" class="pe-markmenu" role="menu" aria-label="More markup">
+          <button type="button" role="menuitem" data-pt="underline"><span>U&#x0332;</span> Underline <kbd>U</kbd></button>
+          <button type="button" role="menuitem" data-pt="strikeout"><span>S&#x0336;</span> Strike-out <kbd>X</kbd></button>
+          <button type="button" role="menuitem" data-pt="ellipse"><span>&#x25EF;</span> Oval <kbd>O</kbd></button>
+          <button type="button" role="menuitem" data-pt="arrow"><span>&#x2197;</span> Arrow <kbd>A</kbd></button>
+          <button type="button" role="menuitem" data-pt="link"><span>&#x1F517;</span> Link <kbd>L</kbd></button>
+        </div>
         <button type="button" data-pt="note" title="Sticky note comment (N)" aria-label="Sticky note"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/></svg></button>
         <button type="button" data-pt="stamp" title="Stamp: received, approved, paid… with the date (K)" aria-label="Stamp"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 7h3a2 2 0 0 1 2 2v3H5v-3a2 2 0 0 1 2-2h3z"/><path d="M5 19h14"/></svg></button>
         <button type="button" data-pt="measure" title="Measure distance, area and perimeter (M)" aria-label="Measure"><svg viewBox="0 0 24 24"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
@@ -658,7 +702,7 @@
         <div><h4>File</h4><p><kbd>Ctrl</kbd>+<kbd>O</kbd> Open (several files open as tabs)</p><p><kbd>Ctrl</kbd>+<kbd>S</kbd> Save</p><p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> Download a copy</p><p><kbd>Ctrl</kbd>+<kbd>P</kbd> Print</p><p><kbd>Ctrl</kbd>+<kbd>F</kbd> Find &amp; replace</p><p><kbd>Alt</kbd>+<kbd>PgDn</kbd> / <kbd>PgUp</kbd> Next / previous open file</p><p>Middle-click a file tab to close it</p></div>
         <div><h4>Edit</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</p><p><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</p><p><kbd>Enter</kbd> Finish typing (paragraph: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>)</p><p><kbd>Esc</kbd> Cancel / back to Edit</p><p><kbd>Delete</kbd> Delete the selected item</p><p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Nudge a picture (Shift: 10×)</p><p>Drag a line or picture to move it · <kbd>Shift</kbd> straight · <kbd>Alt</kbd> no snapping</p><p>Right-click for more</p></div>
         <div><h4>View</h4><p><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> Zoom</p><p><kbd>Ctrl</kbd>+<kbd>0</kbd> Fit width</p><p><kbd>PgUp</kbd> / <kbd>PgDn</kbd> Previous / next page</p><p><kbd>Home</kbd> / <kbd>End</kbd> First / last page</p></div>
-        <div><h4>Tools</h4><p><kbd>E</kbd> Edit text &amp; pictures</p><p><kbd>T</kbd> Add text</p><p><kbd>H</kbd> Highlight</p><p><kbd>D</kbd> Draw</p><p><kbd>B</kbd> Box</p><p><kbd>N</kbd> Sticky note</p><p><kbd>K</kbd> Stamp</p><p><kbd>M</kbd> Measure (Enter finishes an area, Backspace removes a corner)</p><p><kbd>W</kbd> White-out</p><p><kbd>?</kbd> This list</p></div>
+        <div><h4>Tools</h4><p><kbd>E</kbd> Edit text &amp; pictures</p><p><kbd>T</kbd> Add text</p><p><kbd>H</kbd> Highlight</p><p><kbd>D</kbd> Draw</p><p><kbd>B</kbd> Box</p><p><kbd>N</kbd> Sticky note</p><p><kbd>K</kbd> Stamp</p><p><kbd>M</kbd> Measure (Enter finishes an area, Backspace removes a corner)</p><p><kbd>W</kbd> White-out</p><p><kbd>U</kbd> Underline &middot; <kbd>X</kbd> Strike-out</p><p><kbd>O</kbd> Oval &middot; <kbd>A</kbd> Arrow &middot; <kbd>L</kbd> Link</p><p><kbd>?</kbd> This list</p></div>
       </div>
     </div>
   </div>
@@ -817,7 +861,7 @@
               </label>
               <label class="text-sm font-semibold">Visibility
                 <span class="mt-1.5 flex items-center gap-2 font-normal">
-                  <input type="range" id="opacity-watermark" min="10" max="60" value="25" class="accent-[#2563EB]" />
+                  <input type="range" id="opacity-watermark" min="10" max="60" value="25" class="accent-[#1F5FBF]" />
                   <span id="opacity-val" class="text-slate-500 text-sm w-10">25%</span>
                 </span>
               </label>
@@ -1167,8 +1211,8 @@
             <label class="block mt-5 text-sm font-semibold">Document language</label>
             <select id="lang-ocr" class="mt-1.5 border border-slate-300 rounded-xl px-4 py-2.5 bg-white">
               <option value="eng" selected>English</option>
-              <option value="tha" style="font-family:'Noto Sans Thai',Inter,sans-serif">ไทย (Thai)</option>
-              <option value="eng+tha" style="font-family:'Noto Sans Thai',Inter,sans-serif">English + ไทย</option>
+              <option value="tha" style="font-family:'IBM Plex Sans Thai',sans-serif">ไทย (Thai)</option>
+              <option value="eng+tha" style="font-family:'IBM Plex Sans Thai',sans-serif">English + ไทย</option>
             </select>
             <label class="block mt-4 text-sm font-semibold">Accuracy</label>
             <select id="dpi-ocr" class="mt-1.5 border border-slate-300 rounded-xl px-4 py-2.5 bg-white">
@@ -1527,8 +1571,8 @@
 12: Conclusion"></textarea>
                 <span class="block mt-1 text-xs font-normal text-slate-500">Page numbers refer to your original PDF.</span>
               </label>
-              <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="outline-bookmark" checked class="accent-[#2563EB]" /> Add sidebar bookmarks (replaces any existing ones)</label>
-              <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="tocpage-bookmark" checked class="accent-[#2563EB]" /> Insert a clickable Table of Contents page at the front</label>
+              <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="outline-bookmark" checked class="accent-[#1F5FBF]" /> Add sidebar bookmarks (replaces any existing ones)</label>
+              <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="tocpage-bookmark" checked class="accent-[#1F5FBF]" /> Insert a clickable Table of Contents page at the front</label>
             </div>
             <button id="btn-bookmark" class="btn mt-6 bg-brand-600 hover:bg-brand-700 text-white font-bold px-7 py-3 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed" disabled>Add Bookmarks</button>
             <p id="status-bookmark" class="mt-4 text-sm font-medium"></p>
@@ -1560,8 +1604,8 @@
                 <input type="text" id="range-split" class="mt-1.5 w-full border border-slate-300 rounded-xl px-4 py-2.5" placeholder="1-3, 5, 8" />
               </label>
               <div class="flex flex-wrap gap-4 text-sm font-medium">
-                <label class="flex items-center gap-2"><input type="radio" name="mode-split" value="extract" checked class="accent-[#2563EB]" /> Keep only these pages</label>
-                <label class="flex items-center gap-2"><input type="radio" name="mode-split" value="remove" class="accent-[#2563EB]" /> Remove these pages</label>
+                <label class="flex items-center gap-2"><input type="radio" name="mode-split" value="extract" checked class="accent-[#1F5FBF]" /> Keep only these pages</label>
+                <label class="flex items-center gap-2"><input type="radio" name="mode-split" value="remove" class="accent-[#1F5FBF]" /> Remove these pages</label>
               </div>
             </div>
             <button id="btn-split" class="btn mt-6 bg-brand-600 hover:bg-brand-700 text-white font-bold px-7 py-3 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed" disabled>Split PDF</button>
