@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DYVHYVYNEK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-DYVHYVYNEK');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batch PDF and Image Processing — Free, Private, in Your Browser</title>
+  <meta name="description" content="Run the same steps on many PDFs and pictures at once: make smaller, watermark, number pages, OCR, convert, resize, protect, join. Progress per file, retry, ZIP. Nothing is uploaded." />
+  <link rel="canonical" href="https://upmypdf.com/batch/" />
+  <link rel="alternate" hreflang="en" href="https://upmypdf.com/batch/" />
+  <link rel="alternate" hreflang="th" href="https://upmypdf.com/th/batch/" />
+  <link rel="alternate" hreflang="x-default" href="https://upmypdf.com/batch/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Batch PDF and Image Processing — Free, Private, in Your Browser" />
+  <meta property="og:description" content="Run the same steps on many PDFs and pictures at once: make smaller, watermark, number pages, OCR, convert, resize, protect, join. Progress per file, retry, ZIP. Nothing is uploaded." />
+  <meta property="og:url" content="https://upmypdf.com/batch/" />
+  <meta property="og:image" content="https://upmypdf.com/og-image.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1F5FBF" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/studio.css?v=1" />
+  <meta name="batch-worker" content="/assets/js/batch-worker.js" />
+</head>
+<body>
+<header class="st-header">
+  <div class="st-in">
+    <a class="st-logo" href="../"><span class="st-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>upmypdf</a>
+    <nav class="st-tabs" aria-label="Studios"><a href="../pdf-editor/">PDF Studio</a><a href="../image-workspace/">Photo Studio</a><a href="../scan-to-pdf/">Scanner</a><a href="../batch/" aria-current="page">Batch</a><a href="../">All tools</a></nav>
+    <div class="st-right"><span class="st-private">Files never leave your device</span><a class="st-btn st-sm" href="../th/batch/" lang="th">ไทย</a></div>
+  </div>
+</header>
+<main id="b-app" class="st-page">
+  <h1 class="st-h1">Batch: many files, one set of steps</h1>
+  <p class="st-lead">Add PDFs and pictures, choose the steps, and press Run. Each file is processed in the background on this device, so the page stays usable — nothing is uploaded.</p>
+  <p><span id="b-msg" class="st-chip" hidden role="status"></span></p>
+  <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));align-items:start;margin-top:.75rem">
+    <section class="st-card st-edge" aria-labelledby="b-h-files">
+      <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><h2 id="b-h-files" style="margin:0;font-size:1.05rem;flex:1">1 · Files</h2><span id="b-count" class="st-muted" style="font-size:.85rem"></span><button type="button" id="b-fromshelf" class="st-btn st-sm">Add from the shelf</button></div>
+      <div id="b-drop" class="st-drop" role="button" tabindex="0" style="margin-top:.75rem"><strong>Drop PDFs and pictures here, or click to choose</strong><div class="st-muted" style="font-size:.85rem;margin-top:.25rem">PDF, JPG, PNG, WebP, HEIC, TIFF, GIF, BMP — as many as you like</div><input type="file" id="b-file" multiple hidden accept="application/pdf,.pdf,image/*,.heic,.heif,.tif,.tiff" /></div>
+      <p id="b-empty" class="st-muted" style="font-size:.9rem">No files yet.</p>
+      <div id="b-table" hidden style="overflow-x:auto;margin-top:.5rem"><table class="st-table"><thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Status</th><th scope="col">Progress</th><th scope="col"></th></tr></thead><tbody id="b-list"></tbody></table></div>
+    </section>
+    <div style="display:grid;gap:1rem">
+      <section class="st-card st-edge" aria-labelledby="b-h-steps">
+        <h2 id="b-h-steps" style="margin:0;font-size:1.05rem">2 · Steps</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem">
+          <select id="b-preset" class="st-select" style="flex:1;min-width:12rem" aria-label="Pipelines"></select>
+          <button type="button" id="b-savepreset" class="st-btn st-sm">Save pipeline</button>
+          <button type="button" id="b-delpreset" class="st-btn st-sm st-danger" disabled>Delete</button>
+        </div>
+        <div id="b-steps" style="display:grid;gap:.6rem;margin-top:.75rem"></div>
+        <p id="b-nosteps" class="st-muted" style="font-size:.9rem">No steps yet. Add one, or load a ready-made pipeline.</p>
+        <select id="b-addstep" class="st-select" style="margin-top:.5rem;width:100%" aria-label="+ Add a step…"><option value="">+ Add a step…</option></select>
+        <ul class="st-muted" style="font-size:.8rem;margin:.75rem 0 0;padding-left:1.1rem"><li>Steps run in the order shown. A step only touches the files it is for (PDF steps skip pictures, and the other way round).</li><li>“Join everything into one PDF” waits for every file; steps after it run on the joined file.</li><li>Pipelines are saved in this browser. Passwords are never saved.</li></ul>
+      </section>
+      <section class="st-card st-edge" aria-labelledby="b-h-run">
+        <h2 id="b-h-run" style="margin:0;font-size:1.05rem">3 · Run</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem">
+          <button type="button" id="b-run" class="st-btn st-primary" disabled>Run</button>
+          <button type="button" id="b-pause" class="st-btn" disabled>Pause</button>
+          <button type="button" id="b-cancel" class="st-btn" disabled>Stop</button>
+          <button type="button" id="b-retry" class="st-btn" disabled>Retry failed</button>
+          <button type="button" id="b-clear" class="st-btn st-danger" disabled>Clear list</button>
+        </div>
+        <div id="b-overall" class="st-bar" style="margin-top:.9rem"><i></i></div>
+        <p id="b-summary" class="st-muted" style="font-size:.85rem;margin:.4rem 0 0" aria-live="polite"></p>
+        <div id="b-results" hidden style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem">
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center"><strong style="flex:1">Results</strong><span id="b-restitle" class="st-muted" style="font-size:.85rem"></span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem"><button type="button" id="b-zip" class="st-btn st-primary">Download all (ZIP)</button><button type="button" id="b-keep" class="st-btn">Keep on the shelf</button></div>
+          <ul id="b-reslist" style="list-style:none;padding:0;margin:.75rem 0 0;max-height:22rem;overflow:auto;font-size:.88rem"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+  <dialog id="b-shelfdlg" style="border:1px solid var(--line);border-radius:6px;padding:1.1rem;max-width:34rem;width:92vw">
+    <h2 style="margin:0 0 .5rem;font-size:1.05rem">Add files from the shelf</h2>
+    <p id="b-shelfempty" class="st-muted" hidden>The shelf is empty. Files you open in PDF Studio, Photo Studio or the Scanner appear here.</p>
+    <div id="b-shelflist" style="max-height:50vh;overflow:auto"></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.8rem"><button type="button" id="b-shelfcancel" class="st-btn">Cancel</button><button type="button" id="b-shelfadd" class="st-btn st-primary">Add selected</button></div>
+  </dialog>
+</main>
+<footer class="st-footer"><div class="st-in"><span>© upmypdf — free PDF and photo tools that run in your browser</span><a href="../pdf-editor/">PDF Studio</a><a href="../image-workspace/">Photo Studio</a><a href="../scan-to-pdf/">Document Scanner</a><a href="../batch/">Batch</a><a href="../compare-pdf/">Compare PDFs</a><a href="../my-data/">My data</a><a href="../about/">About</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy Policy</a><a href="../terms/">Terms</a></div></footer>
+<script src="../assets/js/batch.js?v=1"></script>
+</body>
+</html>

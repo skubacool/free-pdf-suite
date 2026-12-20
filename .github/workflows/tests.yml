@@ -1,0 +1,38 @@
+# Browser tests for upmypdf. Free: this repository is public, so GitHub Actions minutes
+# cost nothing. The tests make their own sample files; no real documents are used.
+name: tests
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['fonts/**', '**/*.md', 'sitemap.xml', 'robots.txt', 'ads.txt']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test tools
+        run: |
+          pip install playwright==1.49.1 pymupdf pillow
+          python -m playwright install --with-deps chromium
+      - name: Run the tests
+        run: python tests/run_all.py
+      - name: Keep test output if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: tests/_out
+          retention-days: 7

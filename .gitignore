@@ -22,3 +22,7 @@ original_app.js
 early_app.js
 app_history.txt
 test_*.pdf
+
+# test output (generated sample files)
+tests/_out/
+__pycache__/

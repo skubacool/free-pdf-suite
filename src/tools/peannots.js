@@ -267,3 +267,55 @@ export function addStampAnnot(PL, doc, pageIdx, img, corners, { name = 'Approved
   const d = ctx.obj({ ...base(PL, ctx, 'Stamp', rect, { contents, author, subject: 'Stamp' }), Name: name, AP: { N: ap } });
   return addToPage(PL, doc.getPage(pageIdx), ctx.register(d));
 }
+
+// ---- text markup on one or more line boxes: underline / strike-out ----
+// boxes: [{x, y, width, height}] in PDF points, one per line of text
+export function addTextMarkup(PL, doc, pageIdx, boxes, kind, { color = [0.88, 0.11, 0.28], contents = '', author } = {}) {
+  const ctx = doc.context;
+  const xs = boxes.flatMap((b) => [b.x, b.x + b.width]), ys = boxes.flatMap((b) => [b.y, b.y + b.height]);
+  const rect = grow([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 1);
+  const ops = boxes.map((b) => {
+    const w = Math.max(0.6, b.height * 0.07); const y = kind === 'StrikeOut' ? b.y + b.height * 0.45 : b.y + b.height * 0.08;
+    return `${f(w)} w ${f(b.x)} ${f(y)} m ${f(b.x + b.width)} ${f(y)} l S`;
+  }).join(' ');
+  const ap = form(PL, ctx, `${rgbOp(color)} RG ${ops}`, rect);
+  const quads = boxes.flatMap((b) => [b.x, b.y + b.height, b.x + b.width, b.y + b.height, b.x, b.y, b.x + b.width, b.y]).map((v) => +f(v));
+  const d = ctx.obj({ ...base(PL, ctx, kind, rect, { contents, author, subject: kind === 'StrikeOut' ? 'Strike-out' : 'Underline' }), C: color, CA: 1, QuadPoints: quads, AP: { N: ap } });
+  return addToPage(PL, doc.getPage(pageIdx), ctx.register(d));
+}
+// ellipse outline inside a box
+export function addCircle(PL, doc, pageIdx, box, { color = [0.88, 0.11, 0.28], width = 2, contents = '', author } = {}) {
+  const ctx = doc.context; const { x, y, width: w, height: h } = box; const hw = width / 2;
+  const rect = [x - hw, y - hw, x + w + hw, y + h + hw];
+  const k = 0.5523, cx = x + w / 2, cy = y + h / 2, rx = w / 2, ry = h / 2;
+  const path = `${f(cx + rx)} ${f(cy)} m ${f(cx + rx)} ${f(cy + ry * k)} ${f(cx + rx * k)} ${f(cy + ry)} ${f(cx)} ${f(cy + ry)} c `
+    + `${f(cx - rx * k)} ${f(cy + ry)} ${f(cx - rx)} ${f(cy + ry * k)} ${f(cx - rx)} ${f(cy)} c `
+    + `${f(cx - rx)} ${f(cy - ry * k)} ${f(cx - rx * k)} ${f(cy - ry)} ${f(cx)} ${f(cy - ry)} c `
+    + `${f(cx + rx * k)} ${f(cy - ry)} ${f(cx + rx)} ${f(cy - ry * k)} ${f(cx + rx)} ${f(cy)} c S`;
+  const ap = form(PL, ctx, `${rgbOp(color)} RG ${f(width)} w ${path}`, rect);
+  const d = ctx.obj({ ...base(PL, ctx, 'Circle', rect, { contents, author, subject: 'Oval' }), C: color,
+    BS: { Type: 'Border', W: width, S: 'S' }, RD: [hw, hw, hw, hw], AP: { N: ap } });
+  return addToPage(PL, doc.getPage(pageIdx), ctx.register(d));
+}
+// arrow from a to b (a Line comment with an open arrow head at b)
+export function addArrow(PL, doc, pageIdx, a, b, { color = [0.88, 0.11, 0.28], width = 2, contents = '', author } = {}) {
+  const ctx = doc.context;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]); const hl = Math.max(8, width * 4);
+  const h1 = [b[0] - hl * Math.cos(ang - 0.45), b[1] - hl * Math.sin(ang - 0.45)], h2 = [b[0] - hl * Math.cos(ang + 0.45), b[1] - hl * Math.sin(ang + 0.45)];
+  const rect = grow([Math.min(a[0], b[0], h1[0], h2[0]), Math.min(a[1], b[1], h1[1], h2[1]), Math.max(a[0], b[0], h1[0], h2[0]), Math.max(a[1], b[1], h1[1], h2[1])], width + 1);
+  const ops = `${rgbOp(color)} RG ${f(width)} w 1 J 1 j ${f(a[0])} ${f(a[1])} m ${f(b[0])} ${f(b[1])} l S ${f(h1[0])} ${f(h1[1])} m ${f(b[0])} ${f(b[1])} l ${f(h2[0])} ${f(h2[1])} l S`;
+  const ap = form(PL, ctx, ops, rect);
+  const d = ctx.obj({ ...base(PL, ctx, 'Line', rect, { contents, author, subject: 'Arrow' }), C: color,
+    L: [a[0], a[1], b[0], b[1]].map((v) => +f(v)), LE: [PL.PDFName.of('None'), PL.PDFName.of('OpenArrow')],
+    BS: { Type: 'Border', W: width, S: 'S' }, AP: { N: ap } });
+  return addToPage(PL, doc.getPage(pageIdx), ctx.register(d));
+}
+// clickable link over a box: to a web address, or to a page of this document (0-based)
+export function addLink(PL, doc, pageIdx, box, target) {
+  const ctx = doc.context; const { x, y, width: w, height: h } = box;
+  const rect = [x, y, x + w, y + h].map((v) => +f(v));
+  const d = { Type: 'Annot', Subtype: 'Link', Rect: rect, Border: [0, 0, 0], F: 4, NM: PL.PDFString.of(uid()) };
+  if (typeof target === 'number') d.Dest = [doc.getPage(target).ref, PL.PDFName.of('XYZ'), PL.PDFNull, PL.PDFNull, PL.PDFNull];
+  else d.A = { Type: 'Action', S: 'URI', URI: PL.PDFString.of(target) };
+  return addToPage(PL, doc.getPage(pageIdx), ctx.register(ctx.obj(d)));
+}

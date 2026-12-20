@@ -5025,6 +5025,8 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       setTimeout(() => URL.revokeObjectURL(url), 120000);
     }
   };
+  window.appHelpers.loadImageEl = loadImageEl;
+
 
   // Draw an image onto a fresh canvas, optionally resized, with an optional flat
   // background (needed when flattening transparency for JPEG, which has no alpha)
@@ -5781,7 +5783,9 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
 
   // ---- Scan to PDF: phone camera or photos -> deskewed, cleaned, multi-page PDF ----
   // Everything (camera frames included) stays in this tab; nothing is uploaded.
-  if ($('#dz-scan')) {
+  // Replaced by src/tools/scanner.js (corner editor, shadow removal, OCR). Kept for one
+  // release as a fallback: open /scan-to-pdf/?legacy=1 to use the previous version.
+  if ($('#dz-scan') && /[?&]legacy=1\b/.test(location.search)) {
     const st = { pages: [], stream: null };
     const MAXDIM = 2000; // cap the working size so the pixel loops stay fast
 
@@ -6145,7 +6149,13 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       const type = r.blob.type || '';
       const list = (type === 'application/pdf' ? CHAIN_PDF : /^image\//.test(type) ? CHAIN_IMG : [])
         .filter((t) => !location.pathname.includes('/' + t.url + '/'));
-      if (!list.length) return;
+      // the studios: open the result there through the shared shelf (kept in this browser)
+      const sh = window.upmypdfShelf;
+      const studios = !sh ? [] : type === 'application/pdf' ? [['pdf', 'Open in PDF Studio'], ['batch', 'Batch']]
+        : /^image\//.test(type) ? [['photo', 'Open in Photo Studio'], ['batch', 'Batch']] : [];
+      const here = (k) => location.pathname.includes('/' + sh.STUDIOS[k].url);
+      const studioList = studios.filter(([k]) => !here(k));
+      if (!list.length && !studioList.length) return;
       const row = document.createElement('div');
       row.className = 'chain-row mt-4 flex flex-wrap items-center gap-2 text-sm';
       const cap = document.createElement('span');
@@ -6167,6 +6177,24 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
           } catch (e) {
             b.disabled = false; b.textContent = original;
             setStatus(tool, `❌ Could not pass the file on: ${e.message || e}`, 'error');
+          }
+        });
+        row.appendChild(b);
+      });
+      studioList.forEach(([k, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.studio = k;
+        b.className = 'btn border border-slate-300 text-slate-800 rounded-lg px-3 py-1.5 font-semibold hover:bg-slate-100';
+        b.textContent = label + ' →';
+        b.addEventListener('click', async () => {
+          const original = b.textContent;
+          try {
+            b.disabled = true; b.textContent = 'Opening…';
+            await sh.openInStudio(k, new File([r.blob], r.filename || 'file', { type: r.blob.type }), { source: tool });
+          } catch (e) {
+            b.disabled = false; b.textContent = original;
+            setStatus(tool, `❌ ${e.message || e}`, 'error');
           }
         });
         row.appendChild(b);

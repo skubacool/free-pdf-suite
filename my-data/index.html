@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DYVHYVYNEK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-DYVHYVYNEK');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Data on This Device — upmypdf</title>
+  <meta name="description" content="See and clear everything upmypdf keeps in this browser: the file shelf, recent files, your fonts, saved pipelines and settings. Nothing is stored on a server." />
+  <link rel="canonical" href="https://upmypdf.com/my-data/" />
+  <link rel="alternate" hreflang="en" href="https://upmypdf.com/my-data/" />
+  <link rel="alternate" hreflang="th" href="https://upmypdf.com/th/my-data/" />
+  <link rel="alternate" hreflang="x-default" href="https://upmypdf.com/my-data/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Your Data on This Device — upmypdf" />
+  <meta property="og:description" content="See and clear everything upmypdf keeps in this browser: the file shelf, recent files, your fonts, saved pipelines and settings. Nothing is stored on a server." />
+  <meta property="og:url" content="https://upmypdf.com/my-data/" />
+  <meta property="og:image" content="https://upmypdf.com/og-image.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1F5FBF" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/studio.css?v=1" />
+</head>
+<body>
+<header class="st-header">
+  <div class="st-in">
+    <a class="st-logo" href="../"><span class="st-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>upmypdf</a>
+    <nav class="st-tabs" aria-label="Studios"><a href="../pdf-editor/">PDF Studio</a><a href="../image-workspace/">Photo Studio</a><a href="../scan-to-pdf/">Scanner</a><a href="../batch/">Batch</a><a href="../" aria-current="page">All tools</a></nav>
+    <div class="st-right"><span class="st-private">Files never leave your device</span><a class="st-btn st-sm" href="../th/my-data/" lang="th">ไทย</a></div>
+  </div>
+</header>
+<main id="md-app" class="st-page" data-strings='{&quot;empty&quot;: &quot;Nothing stored.&quot;, &quot;remove&quot;: &quot;Remove&quot;, &quot;open&quot;: &quot;Open&quot;, &quot;pin&quot;: &quot;Keep&quot;, &quot;unpin&quot;: &quot;Unpin&quot;, &quot;all&quot;: &quot;Remove all&quot;, &quot;none&quot;: &quot;—&quot;, &quot;confirm&quot;: &quot;Remove every file, list and setting upmypdf keeps in this browser? This cannot be undone.&quot;}'>
+  <h1 class="st-h1">Your data on this device</h1>
+  <p class="st-lead">upmypdf never uploads your files. To let you pick up where you left off, some things are kept in this browser only. Here is all of it — remove any of it, or everything.</p>
+  <section class="st-card" style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center">
+    <div style="flex:1;min-width:14rem"><div class="st-label">Storage used by this site in this browser</div><div id="md-usage" style="font-size:1.4rem;font-weight:700">…</div><div class="st-bar" style="margin-top:.4rem;max-width:22rem"><i id="md-usagebar"></i></div></div>
+    <label style="display:flex;gap:.5rem;align-items:center;font-size:.9rem"><input type="checkbox" id="md-persist" /> Keep stored files even when the device is low on space</label>
+    <button type="button" id="md-clearall" class="st-btn st-danger">Remove everything</button>
+  </section>
+  <div style="display:grid;gap:1rem;margin-top:1rem">
+    <section class="st-card st-edge" aria-labelledby="md-h-shelf">
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center"><h2 id="md-h-shelf" style="margin:0;font-size:1.05rem;flex:1">File shelf</h2><span id="md-n-shelf" class="st-muted" style="font-size:.85rem"></span><button type="button" class="st-btn st-sm st-danger" data-clear="shelf">Remove all</button></div>
+      <p class="st-muted" style="font-size:.85rem;margin:.3rem 0 .6rem">Files opened or made in PDF Studio, Photo Studio, the Scanner and Batch, so another studio can open them without choosing them again.</p><label style="display:flex;gap:.5rem;align-items:center;font-size:.9rem;margin-bottom:.4rem"><input type="checkbox" id="md-shelfon" /> Keep files on the shelf</label>
+      <div style="overflow-x:auto"><table class="st-table"><thead><tr><th scope="col">Name</th><th scope="col">Size</th><th scope="col">Kept since</th><th scope="col"></th></tr></thead><tbody id="md-shelf"></tbody></table></div>
+    </section>
+    <section class="st-card st-edge" aria-labelledby="md-h-recent">
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center"><h2 id="md-h-recent" style="margin:0;font-size:1.05rem;flex:1">Recent files (PDF Studio)</h2><span id="md-n-recent" class="st-muted" style="font-size:.85rem"></span><button type="button" class="st-btn st-sm st-danger" data-clear="recent">Remove all</button></div>
+      <p class="st-muted" style="font-size:.85rem;margin:.3rem 0 .6rem">The PDF Studio’s recent list. Where the browser allows, only a link to the file on your disk is kept, not a copy.</p>
+      <div style="overflow-x:auto"><table class="st-table"><thead><tr><th scope="col">Name</th><th scope="col">Size</th><th scope="col">Kept since</th><th scope="col"></th></tr></thead><tbody id="md-recent"></tbody></table></div>
+    </section>
+    <section class="st-card st-edge" aria-labelledby="md-h-fonts">
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center"><h2 id="md-h-fonts" style="margin:0;font-size:1.05rem;flex:1">Fonts you added</h2><span id="md-n-fonts" class="st-muted" style="font-size:.85rem"></span><button type="button" class="st-btn st-sm st-danger" data-clear="fonts">Remove all</button></div>
+      <p class="st-muted" style="font-size:.85rem;margin:.3rem 0 .6rem">Font files you gave PDF Studio so edited text matches your documents.</p>
+      <div style="overflow-x:auto"><table class="st-table"><thead><tr><th scope="col">Name</th><th scope="col">Size</th><th scope="col">Kept since</th><th scope="col"></th></tr></thead><tbody id="md-fonts"></tbody></table></div>
+    </section>
+    <section class="st-card st-edge" aria-labelledby="md-h-other">
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center"><h2 id="md-h-other" style="margin:0;font-size:1.05rem;flex:1">Saved settings</h2><span id="md-n-other" class="st-muted" style="font-size:.85rem"></span><button type="button" class="st-btn st-sm st-danger" data-clear="other">Remove all</button></div>
+      <p class="st-muted" style="font-size:.85rem;margin:.3rem 0 .6rem">Tool presets, saved Batch pipelines and preferences such as recent-files on/off.</p>
+      <div style="overflow-x:auto"><table class="st-table"><thead><tr><th scope="col">Name</th><th scope="col">Size</th><th scope="col">Kept since</th><th scope="col"></th></tr></thead><tbody id="md-other"></tbody></table></div>
+    </section>
+  </div>
+  <p class="st-muted" style="font-size:.85rem;margin-top:1rem">Analytics and advertising cookies are set by Google on most pages of this site. They never receive your files. See the privacy policy. <a href="../privacy-policy/">Privacy policy</a></p>
+</main>
+<footer class="st-footer"><div class="st-in"><span>© upmypdf — free PDF and photo tools that run in your browser</span><a href="../pdf-editor/">PDF Studio</a><a href="../image-workspace/">Photo Studio</a><a href="../scan-to-pdf/">Document Scanner</a><a href="../batch/">Batch</a><a href="../compare-pdf/">Compare PDFs</a><a href="../my-data/">My data</a><a href="../about/">About</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy Policy</a><a href="../terms/">Terms</a></div></footer>
+<script src="../assets/js/mydata.js?v=1"></script>
+</body>
+</html>

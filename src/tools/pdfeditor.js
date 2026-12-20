@@ -22,6 +22,7 @@ import { localFontBytes } from './ttc.js';
 import { listAnnots, addHighlight, addSquare, addInk, addNote, addReply, setStatus, editContents, deleteAnnot, getAuthor, setAuthor, STATES, addMeasureLine, addMeasureShape, addStampAnnot } from './peannots.js';
 import { STAMPS, drawStamp, todayIso, loadStampFont, stampDate } from './pestamp.js';
 import { checkSignatures } from './pesig.js';
+import { shelfAdd, takeShelfParam, openInStudio } from '../shelf.js';
 import { listRecent, getRecent, putRecent, removeRecent, clearRecent, findRecentId, recentEnabled, setRecentEnabled } from './perecent.js';
 
 const NUMERIC = /^[\s\d,.\-+%()฿$]+(บาท|THB|Baht)?\s*$/i;
@@ -91,7 +92,7 @@ export function initPdfEditor() {
   const isDirty = () => !!st.bytes && st.bytes !== st.savedBytes;
   // several PDFs can be open, one tab each; the shown one lives in st, the others keep their
   // own copy of these fields until they are shown again
-  const DOC_KEYS = ['name', 'bytes', 'handle', 'savedBytes', 'recentId', 'undo', 'redo', 'cur', 'picFamilies', 'signed', 'signWarned', 'thumb', 'thumbFor'];
+  const DOC_KEYS = ['name', 'bytes', 'handle', 'savedBytes', 'recentId', 'undo', 'redo', 'cur', 'picFamilies', 'signed', 'signWarned', 'thumb', 'thumbFor', 'shelfId'];
   st.docs = []; st.docId = null; let docSeq = 0; const startTitle = document.title;
   const docField = (d, k) => (d.id === st.docId ? st[k] : d[k]);
   const docDirty = (d) => { const b = docField(d, 'bytes'); return !!b && b !== docField(d, 'savedBytes'); };
@@ -2573,10 +2574,45 @@ export function initPdfEditor() {
     } catch (_) { return ''; }
   }
   async function rememberRecent() {
+    rememberShelf();
     if (!st.bytes || !st.recentId || !recentEnabled()) return;
     if (!st.thumbFor || st.thumbFor !== st.recentId) { st.thumb = await thumbOf(); st.thumbFor = st.recentId; }
     await putRecent({ id: st.recentId, name: st.name, bytes: st.bytes, handle: st.handle, thumb: st.thumb, pages: st.pdf ? st.pdf.numPages : 0, unsaved: isDirty() });
   }
+  // the shared shelf: other studios (Photo, Batch) can open this document without picking it again
+  async function rememberShelf() {
+    if (!st.bytes) return;
+    const bytes = st.bytes, name = st.name;
+    const id = await shelfAdd(new File([bytes], name, { type: 'application/pdf' }), { source: 'pdf', id: st.shelfId || undefined, thumb: st.thumb || '' });
+    if (id && st.bytes === bytes) st.shelfId = id;
+  }
+  // render one page as a PNG file (for Photo Studio)
+  async function pageAsPng(n) {
+    const pg = await st.pdf.getPage(n);
+    const base = pg.getViewport({ scale: 1 });
+    const scale = Math.min(3, 3000 / Math.max(base.width, base.height));
+    const vp = pg.getViewport({ scale });
+    const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+    return new File([blob], `${st.name.replace(/\.pdf$/i, '')}-page${n}.png`, { type: 'image/png' });
+  }
+  const sendTo = async (studio, file) => {
+    try { busy(true, 'Opening…'); await openInStudio(studio, file, { source: 'pdf' }); } catch (err) { busy(false); toast(err.message || String(err), 'error'); }
+  };
+  const sendBtn = document.getElementById('pe-sendto');
+  if (sendBtn) sendBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const r = sendBtn.getBoundingClientRect();
+    openMenu(r.left, r.bottom + 4, [
+      { label: `Edit page ${st.cur} in Photo Studio`, fn: async () => { await endEdit(true); await queue; sendTo('photo', await pageAsPng(st.cur)); } },
+      { label: 'Process in Batch (with other files)', fn: async () => { await endEdit(true); await queue; sendTo('batch', new File([st.bytes], st.name, { type: 'application/pdf' })); } },
+      '-',
+      { label: 'Keep a copy on this device\u2019s shelf', fn: async () => { await endEdit(true); await queue; const id = await shelfAdd(new File([st.bytes], st.name, { type: 'application/pdf' }), { source: 'pdf', force: true, pinned: true, id: st.shelfId || undefined }); if (id) { st.shelfId = id; toast('Kept on the shelf. See everything stored on this device at My data.'); } else toast('This file is too big to keep in the browser.', 'warn'); } },
+      { label: 'See what is stored on this device', fn: () => { location.href = '../my-data/'; } },
+    ]);
+  });
   let remT = null;
   const rememberSoon = () => { clearTimeout(remT); remT = setTimeout(rememberRecent, 1500); };
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} h ago`; return new Date(t).toLocaleDateString(); };
@@ -2674,6 +2710,8 @@ export function initPdfEditor() {
   }, { passive: false });
 
   // opened from Windows ("Open with" / double-click when the app is installed)
+  // opened from another studio or a tool page through the shelf (?shelf=<id>)
+  takeShelfParam().then((f) => { if (f) openFile(f); });
   if ('launchQueue' in window) {
     window.launchQueue.setConsumer(async (params) => {
       for (const h of (params && params.files) || []) {

@@ -1,0 +1,3 @@
+IBM Plex Sans Thai - Copyright 2017 IBM Corp.
+Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+The font files in this folder are unmodified WOFF2 copies used for the site interface.

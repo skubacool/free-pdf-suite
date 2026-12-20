@@ -1,4 +1,5 @@
 import './fastsave.js'; // first: faster pdf-lib saving for every tool
+import './shelf.js'; // the shared file shelf (window.upmypdfShelf) for every page
 import './app_monolith.js';
 import { initPdfGrid } from './tools/pdfgrid.js';
 import { initHeadFoot } from './tools/headfoot.js';
@@ -27,6 +28,7 @@ import { initRmWatermark } from './tools/rmwatermark.js';
 import { initEditImages } from './tools/editimages.js';
 import { initPdfEditor } from './tools/pdfeditor.js';
 import { initPdfA } from './tools/pdfa.js';
+import { initScanner } from './tools/scanner.js';
 import * as officeExport from './tools/officeexport.js';
 window.appOffice = officeExport;
 import * as embeddedFont from './tools/embeddedfont.js';
@@ -63,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     safe(() => initEditImages());
     safe(() => initPdfEditor());
     safe(() => initPdfA());
+    if (!/[?&]legacy=1\b/.test(location.search)) safe(() => initScanner());
     safe(() => initWorkspace()); // after every tool has registered its dropzone
   }
 });
