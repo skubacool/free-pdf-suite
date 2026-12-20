@@ -43,8 +43,14 @@ with browser() as ctx:
     check(f.metadata.get('title') == 'Leave request form', 'title set')
     check('th-TH' in f.xref_get_key(c, 'Lang')[1], 'language set')
     check('true' in f.xref_get_key(c, 'ViewerPreferences/DisplayDocTitle')[1], 'title shown in the window')
-    f0 = f[0]; wd = list(f0.widgets())[0]
-    check(f.xref_get_key(wd.xref, 'TU')[1] not in ('', 'null'), f'field description added ({f.xref_get_key(wd.xref, "TU")})')
+    f0 = f[0]
+    def has_tu():
+        for x in range(1, f.xref_length()):
+            try:
+                if 'employee' in f.xref_get_key(x, 'TU')[1]: return True
+            except Exception: pass
+        return False
+    check(has_tu(), 'field description added')
     check(f.xref_get_key(f0.xref, 'Tabs')[1] == '/S', 'tab order follows structure')
     wait_for(page, "window.__a11y.st.res && window.__a11y.st.res.items.find(i => i.id === 'title').level === 'pass'", 20000)
     L = levels(page); check(L['title'] == 'pass' and L['lang'] == 'pass' and L['tips'] == 'pass' and L['tabs'] == 'pass', f're-check after fixing passes ({L})')
