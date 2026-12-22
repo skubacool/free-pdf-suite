@@ -1,6 +1,6 @@
 """Video Studio, Audio Studio and Screen Recorder. Sample clips are drawn and encoded in the page:
-the colour of each frame gives its source time, and each clip has its own tone."""
-import os, math, wave, struct, random, base64
+the grey level of each frame gives its source time (grey survives every browser's colour conversion), and each clip has its own tone."""
+import os, time, math, wave, struct, random, base64
 from helpers import BASE, OUT, check, finish, sample_image, browser, NetLog, js_errors, set_files, wait_for
 
 MAKE = '''async([secs,hz,g])=>{
@@ -9,7 +9,7 @@ MAKE = '''async([secs,hz,g])=>{
  const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d'),v=new M.CanvasSource(c,{codec:h264?'avc':'vp8',bitrate:2e6}),a=new M.AudioBufferSource({codec:h264?'aac':'opus',bitrate:128000});
  out.addVideoTrack(v,{frameRate:25});out.addAudioTrack(a);await out.start();
  const ab=new AudioBuffer({length:48000*secs,numberOfChannels:1,sampleRate:48000}),d=ab.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=.3*Math.sin(2*Math.PI*hz*i/48000);
- const ad=a.add(ab);for(let i=0;i<secs*25;i++){const q=Math.round(i/25/10*255);x.fillStyle=`rgb(${q},${g},${255-q})`;x.fillRect(0,0,640,360);await v.add(i/25,1/25)}await ad;await out.finalize();
+ const ad=a.add(ab);for(let i=0;i<secs*25;i++){const q=Math.round(i/25/10*255);x.fillStyle=`rgb(${q},${q},${q})`;x.fillRect(0,0,640,360);await v.add(i/25,1/25)}await ad;await out.finalize();
  let s='';const b=new Uint8Array(tgt.buffer);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return [h264?'mp4':'webm',btoa(s)]}'''
 # length, size, colour at the given times, tone (Hz) and level around the given times
 LOOK = '''async(times)=>{const f=window.__result,v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(f);await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('cannot play '+f.type))});
@@ -53,7 +53,7 @@ def video(ctx):
     if done(page, 'export'):
         r = page.evaluate(LOOK, [0.3, 2.5, 3.5, 4.5]); print('  ', {k: v for k, v in r.items()})
         check(abs(r['dur'] - 5) < 0.15, f"length 3 s + 2 s = {r['dur']:.2f} s"); check((r['w'], r['h']) == (640, 360), 'keeps the clip size')
-        want = [1.3, 3.5, 0.5, 1.5]; got = [src_time(p) for p in r['px']]; check(all(abs(a - b) < 0.35 for a, b in zip(want, got)), f'right frames at the right time {[round(x, 1) for x in got]}')
+        want = [1.3, 3.5, 0.5, 1.5]; got = [src_time(p) for p in page.evaluate(FRAMES, [0.3, 2.5, 3.5, 4.5])]; check(all(abs(a - b) < 0.35 for a, b in zip(want, got)), f'right frames at the right time {[round(x, 1) for x in got]}')
         check(r.get('hz') and abs(r['hz'][0] - 440) < 25 and abs(r['hz'][3] - 900) < 40, f"sound follows the clips {r.get('hz')}")
         b = page.evaluate('async()=>{const v=document.createElement("video");v.muted=true;v.src=URL.createObjectURL(window.__result);await new Promise(r=>v.onloadeddata=r);const o=[];for(const t of [1.5,4]){v.currentTime=t;await new Promise(r=>v.onseeked=r);const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);o.push(c.toDataURL().split(",")[1])}return o}')
         for i, x in enumerate(b): open(os.path.join(OUT, f'video_frame{i}.png'), 'wb').write(base64.b64decode(x))
@@ -76,6 +76,9 @@ def tone(path, secs, hz, amp=0.3, noise=0.0, gap=None, rate=48000):
     w.writeframes(bytes(out)); w.close(); return path
 
 
+# colours read from the file itself: a <video> can still show the previous frame just after a jump
+FRAMES = '''async(times)=>{if(!window.Mediabunny)await new Promise((r,j)=>{const s=document.createElement('script');s.src='/assets/vendor/mediabunny.js';s.onload=r;s.onerror=j;document.head.append(s)});const M=window.Mediabunny,i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(window.__result)}),k=new M.CanvasSink(await i.getPrimaryVideoTrack()),o=[];for(const t of times){const c=(await k.getCanvas(t)).canvas;o.push([...c.getContext('2d').getImageData(c.width*.06|0,c.height*.5|0,1,1).data.slice(0,3)])}return o}'''
+META = '''async()=>{if(!window.Mediabunny)await new Promise((r,j)=>{const s=document.createElement('script');s.src='/assets/vendor/mediabunny.js';s.onload=r;s.onerror=j;document.head.append(s)});const M=window.Mediabunny,i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(window.__result)}),a=await i.getPrimaryAudioTrack();return {type:window.__result.type,dur:await i.computeDuration(),codec:typeof a.getCodec==='function'?await a.getCodec():a.codec}}'''
 LEVEL = '''async(ts)=>{const ab=await new OfflineAudioContext(1,1,48000).decodeAudioData(await window.__result.arrayBuffer()),d=ab.getChannelData(0);return {type:window.__result.type,dur:ab.duration,db:ts.map(([a,b])=>{let e=0,n=0;for(let i=a*48000|0;i<Math.min(d.length,b*48000|0);i++){e+=d[i]*d[i];n++}return +(10*Math.log10(e/n+1e-12)).toFixed(1)})}}'''
 
 
@@ -99,8 +102,11 @@ def audio(ctx, clips):
     d1 = page.evaluate('window.__audio.st.buf.duration'); check(abs(d0 - d1 - 2) < 0.1, f'delete selection: {d0:.1f} s to {d1:.1f} s'); page.click('#a-undo'); check(abs(page.evaluate('window.__audio.st.buf.duration') - d0) < 0.01, 'undo')
     for k in ('mp3', 'm4a'):
         if save(k):
-            if k == 'm4a' and not page.evaluate('document.createElement("audio").canPlayType(\'audio/mp4; codecs="mp4a.40.2"\')'): print('   this browser cannot play AAC: file made, not listened to'); continue
-            r = page.evaluate(LEVEL, [[1.2, 1.8]]); check(abs(r['dur'] - d0) < 0.15, f"{k}: {r}")
+            try: r = page.evaluate(LEVEL, [[1.2, 1.8]])
+            except Exception as x:
+                if k != 'm4a': raise
+                r = page.evaluate(META); check(r['codec'] == 'aac', f'this browser cannot play AAC, so the file itself was read: {r}')
+            check(abs(r['dur'] - d0) < 0.15, f"{k}: {r}")
     set_files(page, '#k-file', clips[0]); check(wait_for(page, f'window.__audio.st.buf.duration>{d0}+5.5', 20000), 'sound of a video is joined to the end')
     check(not errs, f'no script errors {errs[:3]}'); check(not net.uploads(), 'nothing uploaded'); page.close()
 
@@ -117,9 +123,9 @@ def recorder():
             page.click('#r-start')
             if not wait_for(page, '!document.querySelector("#r-stop").disabled', 15000):
                 print('   not recording:', page.evaluate('document.querySelector(".k-toast")?.textContent')); check(mode == 'both' and bool(os.environ.get('CI')), f'recording starts ({mode})'); continue
-            page.wait_for_timeout(2500); page.screenshot(path=os.path.join(OUT, f'rec_{mode}.png')); page.click('#r-pause'); page.wait_for_timeout(1500); page.click('#r-pause'); page.wait_for_timeout(1500); page.click('#r-stop')
+            t0 = time.time(); page.wait_for_timeout(2500); page.screenshot(path=os.path.join(OUT, f'rec_{mode}.png')); page.click('#r-pause'); t1 = time.time(); page.wait_for_timeout(3000); t2 = time.time(); page.click('#r-pause'); page.wait_for_timeout(1500); page.click('#r-stop'); want = time.time() - t0 - (t2 - t1)
             if done(page, f'recording {mode}', 40000):
-                r = page.evaluate(LOOK, [1, 2]); print('  ', r); check(3.3 < r['dur'] < 5.2, f"{mode}: {r['dur']:.1f} s, the pause is left out"); check(r['w'] > 300 and 'adur' in r and max(r['db']) > -60, f'{mode}: picture and sound')
+                r = page.evaluate(LOOK, [1, 2]); print('  ', r); check(abs(r['dur'] - want) < 1.2, f"{mode}: {r['dur']:.1f} s of {want:.1f} s, the 3 s pause is left out"); check(r['w'] > 300 and 'adur' in r and max(r['db']) > -60, f'{mode}: picture and sound')
         check(not errs, f'no script errors {errs[:3]}'); b.close()
 
 

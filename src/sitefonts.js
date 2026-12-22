@@ -45,6 +45,7 @@ export function siteFontBytes(id, bold) {
 const faces = {};
 /** Make a hosted font usable for drawing under a family name (its id unless given). */
 export function loadSiteFont(id, family) {
+  if (family !== undefined && typeof family !== 'string') throw new TypeError('loadSiteFont: the second value is a family name'); // list.map(loadSiteFont) passes an index
   const f = siteFont(id) || SITE_FONTS[0], name = family || f.id, set = typeof document !== 'undefined' ? document.fonts : self.fonts;
   const add = async (from, bold, extra) => { const face = new FontFace(name, (await siteFontBytes(from, bold)).slice(0), { weight: bold ? '700' : '400', ...extra }); await face.load(); return face; };
   return faces[name] || (faces[name] = (async () => {

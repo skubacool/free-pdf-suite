@@ -172,7 +172,7 @@ async function frame() {
 async function exportVideo() {
   pause(); const pr = progress(T('Making the video…', 'กำลังสร้างวิดีโอ…')), t0 = Date.now();
   try {
-    await Promise.all([...new Set([...p.titles.map((o) => o.font), ...(p.subs.length ? [p.subStyle.font] : [])])].map(loadFont));
+    await Promise.all([...new Set([...p.titles.map((o) => o.font), ...(p.subs.length ? [p.subStyle.font] : [])])].map((f) => loadFont(f)));
     const f = await renderVideo(p, { name: safeName(baseName(p.clips[0].file.name)) + T('-edited', '-ตัดต่อ'), quality: +st.q, targetMB: st.mb, signal: pr.signal, onprogress: (x) => pr.set(x, `${Math.round(x * 100)}%${x > 0.05 ? T(` · about ${fmtTime((Date.now() - t0) / 1000 / x * (1 - x), false)} left`, ` · เหลือประมาณ ${fmtTime((Date.now() - t0) / 1000 / x * (1 - x), false)} นาที`) : ''}`) });
     resultCard(result, f, h('video', { src: URL.createObjectURL(f), controls: true, playsinline: true }));
     st.dirty = false; if (st.mb && f.size > st.mb * 1e6) toast(T(`The result is ${fmtBytes(f.size)}, over the size you asked for. Try 720p or 480p.`, `ไฟล์ได้ ${fmtBytes(f.size)} เกินขนาดที่ตั้งไว้ ลองเลือก 720p หรือ 480p`), true);
