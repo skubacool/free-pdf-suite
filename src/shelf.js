@@ -168,7 +168,8 @@ export async function openInStudio(studio, fileOrId, opts = {}) {
   const st = STUDIOS[studio]; if (!st) return;
   let id = typeof fileOrId === 'string' ? fileOrId : await shelfAdd(fileOrId, { ...opts, force: true });
   if (!id) throw new Error('This file could not be stored in the browser (too big or storage full).');
-  location.href = `${siteBase()}${st.url}?shelf=${encodeURIComponent(id)}`;
+  const url = `${siteBase()}${st.url}?shelf=${encodeURIComponent(id)}`;
+  if (opts.go) opts.go(url); else location.href = url;
 }
 /** On a studio page: returns the File named by ?shelf=, and removes the parameter. */
 export async function takeShelfParam() {

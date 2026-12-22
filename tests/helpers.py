@@ -104,8 +104,13 @@ class NetLog:
 
 
 def js_errors(page):
-    errs = []
-    page.on('pageerror', lambda e: errs.append(str(e)))
+    errs, ad = [], set()
+    # Leaving a page while Google's ad-quality script is still loading makes that script reject with
+    # nothing ("undefined") in Firefox and Safari, on any page. Only that exact case is left out.
+    mine = lambda r: urlparse(r.url).hostname.endswith('.adtrafficquality.google') if urlparse(r.url).hostname else False
+    page.on('request', lambda r: ad.add(r.url) if mine(r) else None)
+    page.on('requestfinished', lambda r: ad.discard(r.url))
+    page.on('pageerror', lambda e: None if str(e) == 'undefined' and ad else errs.append(str(e)))
     return errs
 
 
