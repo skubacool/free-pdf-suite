@@ -79,3 +79,16 @@ body { color: var(--ink); }
 .st-footer a:hover { color: var(--ink); }
 .st-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---- professional type setting (kept the same in src/tailwind.in.css and assets/studio.css) ----
+   Thai needs its own rules: no letter spacing (it pulls vowels and tone marks off their letters)
+   and taller lines, because marks stack above and below. */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3 { text-wrap: balance; }
+:is(p, li):not(.hsa *) { text-wrap: pretty; }
+table, output, input[type="number"] { font-variant-numeric: tabular-nums; }
+html:lang(en) h1 { line-height: 1.15; letter-spacing: -.02em; }
+html:lang(th) :is(h1, h2, h3, [class*="tracking-"]):not(.hsa *) { letter-spacing: 0; }
+html:lang(th) :is(h1, h2, h3) { line-height: 1.4; }
+html:lang(th) :is(main, article, section) :is(p, li):not(.hsa *) { line-height: 1.75; }
+select { max-width: 100%; }

@@ -75,6 +75,13 @@ def browser(engine=None, viewport=(1366, 900), mobile=None):
         if mobile:
             ctx_args.update(p.devices[mobile]); ctx_args['service_workers'] = 'block'; ctx_args['accept_downloads'] = True
         ctx = b.new_context(**ctx_args)
+        if engine == 'webkit' and BASE.startswith('http://'):
+            # Safari applies upgrade-insecure-requests to 127.0.0.1 too; the plain local server has no https
+            def plain(route):
+                if route.request.resource_type != 'document':
+                    return route.fallback()
+                r = route.fetch(); route.fulfill(response=r, body=r.text().replace('upgrade-insecure-requests', ''))
+            ctx.route(BASE + '**', plain)
         try:
             yield ctx
         finally:
