@@ -1,4 +1,4 @@
-/* nhost.js — optional backend scaffolding for Free PDF Suite.
+/* nhost.js — optional backend scaffolding for upmypdf.
  *
  * The PDF tools are 100% client-side and need NO backend. This module wires
  * in the Nhost SDK so that Authentication, Postgres (GraphQL), Storage or
