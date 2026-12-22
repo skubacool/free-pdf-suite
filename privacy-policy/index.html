@@ -123,7 +123,8 @@
       <h2 class="text-2xl font-bold">Section A — Local-Only Document Processing</h2>
       <p class="mt-4 text-slate-600 leading-relaxed">
         Free PDF Suite is a static web application. Every tool on this site — merging, splitting, rotating,
-        compressing, unlocking, protecting, signing, watermarking, numbering, and converting documents — executes
+        compressing, unlocking, protecting, signing, watermarking, numbering, and converting documents, and editing
+        designs, photos, video and sound — executes
         entirely within your web browser, on your own hardware. When you select a file, your browser's File API
         reads it into volatile working memory (RAM) as a raw byte sequence. Open-source JavaScript libraries
         running locally in the page then parse, transform, and reassemble the document inside the browser's
@@ -142,7 +143,7 @@
       <p class="mt-4 text-slate-600 leading-relaxed">
         The only network requests the application makes are one-time, cacheable downloads of the open-source
         processing libraries themselves (delivered from public content delivery networks) and, where applicable,
-        a font file used for rendering text. These requests occur before and independently of any file you select;
+        a font file used for rendering text or a speech model used for creating subtitles. These requests are independent of any file you select;
         they contain no information about your documents whatsoever.
       </p>
 
@@ -198,6 +199,9 @@
         libraries from the jsDelivr content delivery network and fonts from Google Fonts. Like any web request,
         these deliveries expose your IP address and standard request headers to the respective infrastructure
         providers, subject to their own privacy policies. None of these requests ever contains document content.
+        If you choose to create subtitles from speech, your browser also downloads an open-source speech model once
+        from Hugging Face (huggingface.co) and keeps it in the browser's cache. The recording itself is processed on
+        your device and is not sent there.
       </p>
 
       <h2 class="text-2xl font-bold mt-10">Section F — Children's Privacy</h2>
