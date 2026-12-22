@@ -1,5 +1,5 @@
 // Subtitle maker: speech in a video or recording becomes timed Thai or English text on this device.
-import { T, $, h, btn, field, select, toast, fail, progress, dropArea, pageDrop, sendTo, takeSent, download, baseName, safeName, fmtTime, warnLeave } from './appkit.js';
+import { T, $, h, btn, field, select, toast, fail, progress, dropArea, pageDrop, sendTo, receive, HOST, download, baseName, safeName, fmtTime, warnLeave } from './appkit.js';
 import { openMedia, readPcm } from './vengine.js';
 import { parseSubs, toSrt, toVtt, toTxt, splitLong, dropLoops } from './subs.js';
 
@@ -59,7 +59,7 @@ const save = (fn, ext) => { download(new Blob([(ext === 'srt' ? '\uFEFF' : '') +
 
 const name = h('p', { class: 'k-note' }), count = h('strong', {}, ''), out = h('div', { class: 'k-row', hidden: true },
   btn('SRT', () => save(toSrt, 'srt'), 'st-primary', { id: 's-srt' }), btn('VTT', () => save(toVtt, 'vtt')), btn(T('Plain text', 'ข้อความล้วน'), () => save(toTxt, 'txt')),
-  btn(T('Put on the video', 'ใส่ลงในวิดีโอ'), () => { if (!st.m || !st.m.v) return toast(T('This file has no picture. Add the SRT file to a video in Video Studio.', 'ไฟล์นี้ไม่มีภาพ นำไฟล์ SRT ไปใส่กับวิดีโอใน Video Studio ได้'), true); st.dirty = false; sendTo('video-studio', st.file, { subs: clone() }).catch(fail); }, '', { id: 's-video' }));
+  btn(T('Put on the video', 'ใส่ลงในวิดีโอ'), () => { if (!st.m || !st.m.v) return toast(T('This file has no picture. Add the SRT file to a video in Video Studio.', 'ไฟล์นี้ไม่มีภาพ นำไฟล์ SRT ไปใส่กับวิดีโอใน Video Studio ได้'), true); if (!HOST) st.dirty = false; sendTo('video-studio', st.file, { subs: clone() }).catch(fail); }, '', { id: 's-video' }));
 work.append(h('div', { class: 'k-cols', style: { marginTop: '1rem' } },
   h('div', { class: 'k-stack' }, player, name, h('div', { class: 'k-row' }, count, h('span', { class: 'k-grow' }), out), list),
   h('div', { class: 'st-card st-edge k-stack' },
@@ -70,4 +70,4 @@ work.append(h('div', { class: 'k-cols', style: { marginTop: '1rem' } },
     h('p', { class: 'k-note' }, T('The model is downloaded once and kept in this browser. Your recording is not sent anywhere.', 'โมเดลจะดาวน์โหลดครั้งเดียวและเก็บไว้ในเบราว์เซอร์นี้ ไฟล์เสียงของคุณไม่ถูกส่งไปที่ใด')))));
 host.append(dropArea(T('Drop a video or recording here, or click to choose', 'ลากวิดีโอหรือไฟล์เสียงมาวางที่นี่ หรือคลิกเพื่อเลือก'), 'MP4, MOV, WebM, MP3, M4A, WAV · SRT, VTT', 'video/*,audio/*,.srt,.vtt,.mkv', false, open), work);
 pageDrop(open); warnLeave(() => st.dirty);
-(async () => { if (navigator.gpu && T(0, 1)) { const a = await navigator.gpu.requestAdapter().catch(() => null); if (a && a.features.has('shader-f16')) { st.model = 'best'; $('#s-model').value = 'best'; } } const s = await takeSent('subtitle-maker'); if (s) await open([s.file]); window.__subs = { st, render }; host.dataset.ready = '1'; })();
+(async () => { if (navigator.gpu && T(0, 1)) { const a = await navigator.gpu.requestAdapter().catch(() => null); if (a && a.features.has('shader-f16')) { st.model = 'best'; $('#s-model').value = 'best'; } } await receive('subtitle-maker', (s) => open([s.file])); window.__subs = { st, render }; host.dataset.ready = '1'; })();

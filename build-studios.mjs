@@ -20,6 +20,7 @@ const ENTRIES = {
   'vector': 'src/studios/vector.js',
   'photodev': 'src/studios/photodev.js',
   'brandkit': 'src/studios/brandkit.js',
+  'hub': 'src/studios/hub.js',
 };
 const want = process.argv.slice(2);
 for (const [name, entry] of Object.entries(ENTRIES)) {

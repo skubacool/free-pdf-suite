@@ -1,5 +1,5 @@
 // Video Studio: join, trim, split, titles, subtitles, logo, music, export to MP4 at a chosen size.
-import { T, $, h, btn, field, select, check, slider, toast, fail, progress, dropArea, pageDrop, sendTo, takeSent, loadFont, fontSelect, getBrand, loadImg, imageFile, isImage, baseName, safeName, fmtTime, fmtBytes, resultCard, warnLeave, canvasBlob, toPhoto } from './appkit.js';
+import { T, $, h, btn, field, select, check, slider, toast, fail, progress, dropArea, pageDrop, sendTo, receive, onHide, onBrand, HOST, loadFont, fontSelect, getBrand, loadImg, imageFile, isImage, baseName, safeName, fmtTime, fmtBytes, resultCard, warnLeave, canvasBlob, toPhoto } from './appkit.js';
 import { openMedia, renderVideo, paint, clipAt, clipLen, totalLen } from './vengine.js';
 import { parseSubs } from './subs.js';
 
@@ -136,7 +136,7 @@ function subsTab() {
   const s = p.subStyle, inp = h('input', { type: 'file', accept: '.srt,.vtt', hidden: true, id: 'v-srt', onchange: (e) => { if (e.target.files[0]) addFiles([e.target.files[0]]).then(renderInspector); } });
   return [
     h('p', { class: 'k-note' }, p.subs.length ? T(`${p.subs.length} subtitle lines. They become part of the picture when you export.`, `คำบรรยาย ${p.subs.length} บรรทัด จะฝังลงในภาพเมื่อส่งออก`) : T('Add a subtitle file (SRT or VTT), or create one from the speech in this clip.', 'เพิ่มไฟล์คำบรรยาย (SRT หรือ VTT) หรือสร้างจากเสียงพูดในคลิปนี้')),
-    inp, h('div', { class: 'k-row' }, btn(T('Open subtitle file', 'เปิดไฟล์คำบรรยาย'), () => inp.click(), 'st-sm'), p.subs.length ? btn(T('Remove', 'เอาออก'), () => { p.subs = []; renderInspector(); draw(); }, 'st-sm st-danger') : btn(T('Create from speech', 'สร้างจากเสียงพูด'), () => { const c = p.clips[st.sel]; if (!c || !c.m) return toast(T('Choose a video clip first.', 'เลือกคลิปวิดีโอก่อน'), true); st.dirty = false; sendTo('subtitle-maker', c.file).catch(fail); }, 'st-sm')),
+    inp, h('div', { class: 'k-row' }, btn(T('Open subtitle file', 'เปิดไฟล์คำบรรยาย'), () => inp.click(), 'st-sm'), p.subs.length ? btn(T('Remove', 'เอาออก'), () => { p.subs = []; renderInspector(); draw(); }, 'st-sm st-danger') : btn(T('Create from speech', 'สร้างจากเสียงพูด'), () => { const c = p.clips[st.sel]; if (!c || !c.m) return toast(T('Choose a video clip first.', 'เลือกคลิปวิดีโอก่อน'), true); if (!HOST) st.dirty = false; sendTo('subtitle-maker', c.file).catch(fail); }, 'st-sm')),
     fontSelect(s.font, (v) => { s.font = v; loadFont(v).then(draw); }, { 'aria-label': T('Font', 'ฟอนต์') }),
     slider(T('Size', 'ขนาด'), 0.03, 0.1, 0.005, s.size, (v) => { s.size = v; draw(); }, (v) => Math.round(v * 1000) / 10),
     check(T('Dark box behind the text', 'พื้นหลังเข้มใต้ข้อความ'), s.box, (v) => { s.box = v; draw(); }), color(s.color, (v) => { s.color = v; draw(); }),
@@ -186,6 +186,16 @@ async function exportVideo() {
     h('div', { class: 'st-card st-edge' }, inspector)));
   host.append(drop, work, result); pageDrop(addFiles); warnLeave(() => st.dirty);
   addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) || !p.clips.length) return; if (e.key === ' ') { e.preventDefault(); st.playing ? pause() : play(); } else if (e.key === 'ArrowLeft') go(st.t - 0.1); else if (e.key === 'ArrowRight') go(st.t + 0.1); else if (e.key === 's') cut(); });
-  const s = await takeSent('video-studio'); if (s) { if (s.extra.subs) { p.subs = s.extra.subs; await loadFont(p.subStyle.font); tab = 'subs'; } await addFiles([s.file]); }
+  onHide(() => st.playing && pause()); onBrand(async () => { brand = await getBrand(); loadFont(brand.heading).catch(() => {}); });
+  await receive('video-studio', async (s) => {
+    if (!s.extra.subs) return addFiles([s.file]);
+    await loadFont(p.subStyle.font); tab = 'subs';
+    // the video is still on the timeline (all-in-one studio): place the lines on it instead of adding it again
+    const i = p.clips.findIndex((c) => c.kind === 'video' && c.file.name === s.file.name && c.file.size === s.file.size);
+    if (i < 0) { p.subs = s.extra.subs; return addFiles([s.file]); }
+    const c = p.clips[i], at = p.clips.slice(0, i).reduce((n, x) => n + clipLen(x), 0);
+    p.subs = s.extra.subs.filter((x) => x.end > c.in && x.start < c.out).map((x) => ({ ...x, start: at + Math.max(0, x.start - c.in), end: at + Math.min(c.out, x.end) - c.in }));
+    st.dirty = true; refresh(); return null;
+  });
   window.__video = { p, st, go, addFiles }; host.dataset.ready = '1';
 })();

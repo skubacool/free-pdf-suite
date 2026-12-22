@@ -6135,7 +6135,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
     const db = await idbOpen();
     const t = db.transaction('handoff', 'readwrite');
     t.objectStore('handoff').put(rec, 'pending');
-    return new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+    return new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error); });
   };
   const handoffTake = async () => {
     const db = await idbOpen();
@@ -6219,7 +6219,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       if (!file) return;
       box.classList.add('opacity-70', 'pointer-events-none');
       try {
-        if ('indexedDB' in window) await handoffPut({ name: file.name, type: file.type, buf: await file.arrayBuffer(), target: box.dataset.handoff });
+        if ('indexedDB' in window) await handoffPut({ name: file.name, type: file.type, buf: box.dataset.handoff === 'studio' && file.size > 2e8 ? file : await file.arrayBuffer(), target: box.dataset.handoff });
       } catch (_) { /* open the tool empty; the person can choose the file there */ }
       location.href = box.dataset.url;
     };

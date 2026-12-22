@@ -1,5 +1,5 @@
 // Audio Studio: cut, join, clean noise, level the loudness, record, export MP3/M4A/WAV.
-import { T, $, h, btn, field, select, slider, toast, fail, progress, dropArea, pageDrop, sendTo, takeSent, baseName, safeName, fmtTime, resultCard, warnLeave } from './appkit.js';
+import { T, $, h, btn, field, select, slider, toast, fail, progress, dropArea, pageDrop, sendTo, receive, onHide, baseName, safeName, fmtTime, resultCard, warnLeave } from './appkit.js';
 import { openMedia, readPcm, encodeAudio } from './vengine.js';
 import { denoise, loudness } from './dsp.js';
 
@@ -96,4 +96,4 @@ work.append(h('div', { class: 'k-cols', style: { marginTop: '1rem' } },
 host.append(dropArea(T('Drop a recording, song or video here, or click to choose', 'ลากไฟล์เสียงหรือวิดีโอมาวางที่นี่ หรือคลิกเพื่อเลือก'), T('MP3, M4A, WAV, OGG, MP4, MOV. A second file is joined to the end.', 'MP3, M4A, WAV, OGG, MP4, MOV ไฟล์ที่สองจะต่อท้าย'), 'audio/*,video/*', true, open), h('div', { class: 'k-row', style: { marginTop: '.75rem' } }, recB), work, result);
 pageDrop(open); warnLeave(() => st.dirty); addEventListener('resize', () => draw());
 addEventListener('keydown', (e) => { if (!st.buf || /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) return; if (e.key === ' ') { e.preventDefault(); play(); } else if (e.key === 'Delete' || e.key === 'Backspace') ops.del(); else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') step(st.undo, st.redo); });
-(async () => { const s = await takeSent('audio-studio'); if (s) await open([s.file]); window.__audio = { st, draw }; host.dataset.ready = '1'; })();
+(async () => { onHide(stop); await receive('audio-studio', (s) => open([s.file])); window.__audio = { st, draw }; host.dataset.ready = '1'; })();

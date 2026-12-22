@@ -1,6 +1,6 @@
 // Photo Developer: one look for a whole folder of photos, with per-photo changes, stamps,
 // file naming, ZIP export and a photo report as PDF.
-import { T, TH, $, h, btn, field, select, check, slider, toast, fail, progress, aborted, dropArea, pageDrop, takeSent, resultCard, toPhoto, toPdf as openPdf, imageFile, isImage, loadImg, canvasBlob, jszip, getBrand, loadFont, baseName, safeName, wrapText, warnLeave } from './appkit.js';
+import { T, TH, $, h, btn, field, select, check, slider, toast, fail, progress, aborted, dropArea, pageDrop, receive, onBrand, resultCard, toPhoto, toPdf as openPdf, imageFile, isImage, loadImg, canvasBlob, jszip, getBrand, loadFont, baseName, safeName, wrapText, warnLeave } from './appkit.js';
 import { mk, defaultAdjust, isIdentity, buildLuts, adjustPixels, fitPixels } from './photoengine.js';
 import { glAdjust } from './photogl.js';
 import { fabricReady } from './fabkit.js';
@@ -201,6 +201,7 @@ work.append(h('div', { class: 'k-cols', style: { marginTop: '1rem' } }, h('div',
   h('div', { class: 'k-row' }, peek, btn(T('Turn', 'หมุน'), () => { cur().rot = (cur().rot + 90) % 360; draw(); }, 'st-sm', { id: 'f-turn' }), btn(T('Add photos', 'เพิ่มรูป'), () => more.click(), 'st-sm'), btn(T('Take out this photo', 'เอารูปนี้ออก'), () => { st.items.splice(st.cur, 1); if (!st.items.length) { work.hidden = true; first.hidden = false; dirty = false; return; } strip(); pickPhoto(Math.min(st.cur, st.items.length - 1)); }, 'st-sm st-danger', { id: 'f-out' })), caption, stripBox), side), more);
 host.append(first, work, result); pageDrop(add); warnLeave(() => dirty && st.items.length > 1);
 (async () => {
-  st.brand = await getBrand(); if (st.brand.logos[0]) st.logo = await loadImg(st.brand.logos[0].src).catch(() => null);
-  window.__photodev = { st, draw }; host.dataset.ready = '1'; const s = await takeSent('photo-developer'); if (s) await add([s.file]);
+  const brandIn = async () => { st.brand = await getBrand(); st.logo = st.brand.logos[0] ? await loadImg(st.brand.logos[0].src).catch(() => null) : null; };
+  await brandIn(); onBrand(async () => { await brandIn(); if (st.items.length) draw(); });
+  window.__photodev = { st, draw }; await receive('photo-developer', (s) => add([s.file])); host.dataset.ready = '1';
 })();

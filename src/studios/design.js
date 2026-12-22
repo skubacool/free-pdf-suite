@@ -1,5 +1,5 @@
 // Design Studio and Animation Maker: multi-page layouts, brand kit, vector PDF, PNG, SVG, GIF, MP4.
-import { T, $, h, btn, field, select, check, slider, fail, progress, dialog, pageDrop, takeSent, loadScript, VENDOR, loadFont, fontBytes, fontSelect, fontOf, THAI_RANGE, THAI_FALLBACK, getBrand, readData, loadImg, imageFile, isImage, canvasBlob, jszip, safeName, baseName, resultCard, sendTo, toPhoto, toPdf as openPdf, kvGet, kvSet, words, aborted, download } from './appkit.js';
+import { T, $, h, btn, field, select, check, slider, fail, progress, dialog, pageDrop, receive, onBrand, loadScript, VENDOR, loadFont, fontBytes, fontSelect, fontOf, THAI_RANGE, THAI_FALLBACK, getBrand, readData, loadImg, imageFile, isImage, canvasBlob, jszip, safeName, baseName, resultCard, sendTo, toPhoto, toPdf as openPdf, kvGet, kvSet, words, aborted, download } from './appkit.js';
 import { SIZES, TEMPLATES } from './designtpl.js';
 import { toPdf } from './vecpdf.js';
 import { encodeCanvas } from './vengine.js';
@@ -326,19 +326,23 @@ async function home() {
   try {
     brand = await getBrand(); F = await fabricReady();
     const el = h('canvas', { id: 'd-canvas' }); stage.append(el); c = new F.Canvas(el, { preserveObjectStacking: true, backgroundColor: '#ffffff' });
+    const logoBox = h('div', { class: 'k-stack' });
+    const logos = () => logoBox.replaceChildren(...(brand.logos.length ? [h('h2', {}, T('My logos', 'โลโก้ของฉัน')), h('div', { class: 'd-tools' }, brand.logos.map((l) => h('button', { type: 'button', class: 'st-btn st-sm', title: l.name, onclick: () => addPicture(l.src, l.name).catch(fail) }, h('img', { src: l.src, alt: l.name, style: { maxWidth: '100%', maxHeight: '34px' } }))))] : []));
+    logos();
     const z = (k) => () => { zoomK = k ? zoomK * k : 1; fit(); };
     app.append(
       h('div', { class: 'k-row', style: { marginBottom: '.6rem' } }, title, undoB, redoB, btn('−', z(0.8), SM, { 'aria-label': T('Zoom out', 'ย่อ') }), btn(T('Fit', 'พอดี'), z(0), SM), btn('+', z(1.25), SM, { 'aria-label': T('Zoom in', 'ขยาย') }), h('span', { class: 'k-grow' }),
         btn(T('New', 'ใหม่'), () => { settle(); app.hidden = true; startBox.hidden = false; result.hidden = true; }, SM), btn(T('Export', 'ส่งออก'), () => exportAs().catch(fail), 'st-primary', { id: 'd-export' })),
       h('div', { class: 'd-app' },
         h('div', { class: 'st-card k-stack d-side' }, h('h2', {}, T('Add', 'เพิ่ม')), h('div', { class: 'd-tools' }, btn(T('Heading', 'หัวเรื่อง'), () => addText(true).catch(fail), SM, { id: 'd-heading' }), btn(T('Text', 'ข้อความ'), () => addText(false).catch(fail), SM, { id: 'd-text' }), btn(T('Picture', 'รูปภาพ'), () => pick.click(), SM), btn('QR', () => addQr().catch(fail), SM, { id: 'd-qr' }), SHAPE_NAMES.map(([k, l]) => btn(l, () => place(shapes[k](unit())), SM, { 'data-shape': k }))),
-          brand.logos.length ? h('h2', {}, T('My logos', 'โลโก้ของฉัน')) : null, h('div', { class: 'd-tools' }, brand.logos.map((l) => h('button', { type: 'button', class: 'st-btn st-sm', title: l.name, onclick: () => addPicture(l.src, l.name).catch(fail) }, h('img', { src: l.src, alt: l.name, style: { maxWidth: '100%', maxHeight: '34px' } }))))),
+          logoBox),
         h('div', { style: { minWidth: 0 } }, stage, pages), side));
     host.append(pick, startBox, app, result); snapLines();
     ['object:added', 'object:removed', 'object:modified'].forEach((e) => c.on(e, changed)); c.on('text:changed', () => { clearTimeout(typeT); typeT = setTimeout(changed, 400); });
     ['selection:created', 'selection:updated', 'selection:cleared', 'object:modified'].forEach((e) => c.on(e, inspect)); c.on('mouse:down', settle);
     addEventListener('resize', () => !app.hidden && fit()); addEventListener('keydown', keys); pageDrop(openFiles);
-    await home(); const s = await takeSent(ANIM ? 'animation-maker' : 'design-studio'); if (s) { await fresh('square'); await openFiles([s.file]); }
+    await home(); onBrand(async () => { brand = await getBrand(); loadFont(brand.heading).catch(() => {}); logos(); if (!app.hidden) return; startBox.replaceChildren(); await home(); });
+    await receive(ANIM ? 'animation-maker' : 'design-studio', (s) => openFiles([s.file]));
     window.__design = { doc, c, F, changed, useTemplate, fresh }; host.dataset.ready = '1';
   } catch (e) { fail(e); }
 })();

@@ -5,6 +5,15 @@ import { openInStudio } from '../shelf.js';
 
 export const TH = (document.documentElement.getAttribute('lang') || 'en') === 'th';
 export const T = (en, th) => (TH ? th : en);
+
+// ---- the all-in-one studio (/studio/) runs each tool in a frame of the same site ----
+const findHost = () => { try { return (window.parent !== window && window.parent.__studioHost) || null; } catch (_) { return null; } };
+export const HOST = findHost();
+const SLUG = location.pathname.split('/').filter(Boolean).pop() || '';
+if (HOST) document.documentElement.classList.add('k-embed');
+/** Tell the all-in-one studio about files opened or made here, so its other tools can use them. */
+const opened = (files) => { if (HOST) HOST.opened(SLUG, files); };
+export const keep = (file) => { if (HOST) HOST.made(SLUG, file); };
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -95,7 +104,7 @@ export function dropArea(label, hint, accept, multiple, onfiles, id = 'k-file') 
   const input = h('input', { type: 'file', id, accept, multiple, hidden: true });
   const el = h('div', { class: 'st-drop', role: 'button', tabindex: '0' }, h('strong', {}, label), hint ? h('div', { class: 'st-muted', style: { fontSize: '.85rem', marginTop: '.25rem' } }, hint) : null, input);
   input.addEventListener('click', (e) => e.stopPropagation());
-  input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; if (f.length) onfiles(f); });
+  input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; if (f.length) { opened(f); onfiles(f); } });
   el.addEventListener('click', () => input.click());
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
   return el;
@@ -104,7 +113,7 @@ export function dropArea(label, hint, accept, multiple, onfiles, id = 'k-file') 
 export function pageDrop(onfiles) {
   addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); $$('.st-drop').forEach((d) => d.classList.add('over')); } });
   addEventListener('dragleave', (e) => { if (!e.relatedTarget) $$('.st-drop').forEach((d) => d.classList.remove('over')); });
-  addEventListener('drop', (e) => { $$('.st-drop').forEach((d) => d.classList.remove('over')); if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); onfiles([...e.dataTransfer.files]); } });
+  addEventListener('drop', (e) => { $$('.st-drop').forEach((d) => d.classList.remove('over')); if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); const f = [...e.dataTransfer.files]; opened(f); onfiles(f); } });
 }
 
 // ---- small IndexedDB store: brand kit, autosaves and files handed from one studio to the next ----
@@ -118,17 +127,32 @@ export const kvDel = (k) => kv('readwrite', (s) => s.delete(k)).catch(() => {});
 export const appUrl = (slug) => `/${TH ? 'th/' : ''}${slug}/`;
 /** Open one of the creative studios with a file (kept in this browser only until it is read). */
 export async function sendTo(slug, file, extra = {}) {
-  await kvSet(`handoff:${slug}`, { file, name: file.name, type: file.type, extra, at: Date.now() });
+  if (HOST) { await HOST.send(slug, file, extra, SLUG); return; }
+  const rec = { file, name: file.name, type: file.type, extra, at: Date.now() };
+  await kvSet(`handoff:${slug}`, rec).catch(async () => kvSet(`handoff:${slug}`, { ...rec, file: await file.arrayBuffer() })); // private Safari cannot store files, only their bytes
   location.href = `${appUrl(slug)}?take=1`;
 }
 export async function takeSent(slug) {
   if (!new URLSearchParams(location.search).has('take')) return null;
   history.replaceState(null, '', location.pathname);
-  const it = await kvGet(`handoff:${slug}`); await kvDel(`handoff:${slug}`);
+  return readSent(slug);
+}
+async function readSent(slug) {
+  let it = HOST && HOST.take(slug); // inside /studio/ files are passed directly
+  if (!it) { it = await kvGet(`handoff:${slug}`); await kvDel(`handoff:${slug}`); }
   return it ? { file: new File([it.file], it.name || 'file', { type: it.type || '' }), extra: it.extra || {} } : null;
 }
-export const toPhoto = (file) => openInStudio('photo', file, { source: 'studio' });
-export const toPdf = (file) => openInStudio('pdf', file, { source: 'studio' });
+/** Handles a file sent to this tool: when the page opens, and later while it stays open in /studio/. */
+export async function receive(slug, fn) {
+  window.__studioTake = async () => { const s = await readSent(slug); if (s) await fn(s); };
+  const s = await takeSent(slug); if (s) await fn(s);
+}
+/** Called when another tool of /studio/ comes to the front, and when the brand kit was changed there. */
+export const onHide = (fn) => { window.__studioHide = fn; };
+export const onBrand = (fn) => { window.__studioBrand = fn; };
+const go = HOST ? { go: (url) => HOST.leave(url) } : {};
+export const toPhoto = (file) => openInStudio('photo', file, { source: 'studio', ...go });
+export const toPdf = (file) => openInStudio('pdf', file, { source: 'studio', ...go });
 
 // ---- fonts hosted on this site (all free licences) ----
 export { SITE_FONTS as FONTS, siteFontBytes as fontBytes, loadSiteFont as loadFont, THAI_RANGE, THAI_FALLBACK };
@@ -188,6 +212,6 @@ export function resultCard(host, file, preview, next = []) {
   host.replaceChildren(h('div', { class: 'st-card st-edge k-result' }, preview,
     h('p', {}, h('strong', {}, file.name), ' ', h('span', { class: 'st-chip ok' }, fmtBytes(file.size))),
     h('div', { class: 'k-row' }, btn(T('Download', 'ดาวน์โหลด'), () => download(file, file.name), 'st-primary', { id: 'k-dl' }), next.map(([l, f]) => btn(l, () => Promise.resolve(f()).catch(fail))))));
-  host.hidden = false; window.__result = file; host.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  host.hidden = false; window.__result = file; keep(file); host.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-export function warnLeave(isDirty) { addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } }); }
+export function warnLeave(isDirty) { window.__studioDirty = isDirty; addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } }); }

@@ -1,5 +1,5 @@
 // Picture to vector: turns a logo or drawing into SVG or vector PDF.
-import { T, $, h, btn, field, select, slider, check, toast, fail, progress, dropArea, pageDrop, takeSent, sendTo, loadScript, VENDOR, imageFile, loadImg, pdflib, baseName, safeName, download, fmtBytes } from './appkit.js';
+import { T, $, h, btn, field, select, slider, check, toast, fail, progress, dropArea, pageDrop, receive, keep, sendTo, loadScript, VENDOR, imageFile, loadImg, pdflib, baseName, safeName, download, fmtBytes } from './appkit.js';
 
 const host = $('#app');
 const st = { img: null, file: null, colors: 6, detail: 0.6, smooth: 0.5, nobg: true, mode: 'color', svg: '', res: null };
@@ -96,12 +96,12 @@ async function pdf() {
       }
       put(`${out}f*`);
     }
-    put('Q'); const f = new File([await d.save()], `${name()}.pdf`, { type: 'application/pdf' }); window.__result = f; download(f, f.name);
+    put('Q'); const f = new File([await d.save()], `${name()}.pdf`, { type: 'application/pdf' }); window.__result = f; keep(f); download(f, f.name);
   } catch (e) { fail(e); } finally { pr.close(); }
 }
 work.append(h('div', { class: 'k-cols', style: { marginTop: '1rem' } },
   h('div', { class: 'k-stack' }, h('div', { class: 't-cmp' }, h('figure', {}, before, h('figcaption', {}, T('Original', 'ต้นฉบับ'))), h('figure', {}, after, cap)),
-    h('div', { class: 'k-row' }, btn(T('Download SVG', 'ดาวน์โหลด SVG'), () => { const f = svgFile(); window.__result = f; download(f, f.name); }, 'st-primary', { id: 't-svg' }), btn(T('Download PDF', 'ดาวน์โหลด PDF'), pdf, '', { id: 't-pdf' }), btn(T('Use in Design Studio', 'ใช้ใน Design Studio'), () => sendTo('design-studio', svgFile()).catch(fail)))),
+    h('div', { class: 'k-row' }, btn(T('Download SVG', 'ดาวน์โหลด SVG'), () => { const f = svgFile(); window.__result = f; keep(f); download(f, f.name); }, 'st-primary', { id: 't-svg' }), btn(T('Download PDF', 'ดาวน์โหลด PDF'), pdf, '', { id: 't-pdf' }), btn(T('Use in Design Studio', 'ใช้ใน Design Studio'), () => sendTo('design-studio', svgFile()).catch(fail)))),
   h('div', { class: 'st-card st-edge k-stack' },
     field(T('Kind', 'ชนิด'), select([['color', T('Colour logo or drawing', 'โลโก้หรือภาพวาดสี')], ['bw', T('Black and white (stamp, signature)', 'ขาวดำ (ตราประทับ ลายเซ็น)')]], 'color', (v) => { st.mode = v; later(); }, { id: 't-mode' })),
     slider(T('Colours', 'จำนวนสี'), 2, 24, 1, st.colors, (v) => { st.colors = v; later(); }), slider(T('Detail', 'รายละเอียด'), 0, 1, 0.05, st.detail, (v) => { st.detail = v; later(); }, (v) => `${Math.round(v * 100)}%`),
@@ -109,4 +109,4 @@ work.append(h('div', { class: 'k-cols', style: { marginTop: '1rem' } },
     h('p', { class: 'k-note' }, T('Works best on logos, icons, stamps and drawings with flat colours. A photograph becomes a poster-like picture.', 'เหมาะกับโลโก้ ไอคอน ตราประทับ และภาพวาดสีเรียบ ภาพถ่ายจะกลายเป็นภาพแนวโปสเตอร์')))));
 host.append(dropArea(T('Drop a logo or drawing here, or click to choose', 'ลากโลโก้หรือภาพวาดมาวางที่นี่ หรือคลิกเพื่อเลือก'), 'PNG, JPG, WebP, HEIC', 'image/*,.heic,.heif', false, open), work);
 pageDrop(open);
-(async () => { const s = await takeSent('image-to-vector'); if (s) await open([s.file]); host.dataset.ready = '1'; window.__vector = st; })();
+(async () => { await receive('image-to-vector', (s) => open([s.file])); host.dataset.ready = '1'; window.__vector = st; })();

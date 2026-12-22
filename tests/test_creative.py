@@ -70,7 +70,7 @@ def main():
         check(not errs, f'no script errors {errs[:3]}'); check(not net.bad_hosts(), f'no unknown hosts {net.bad_hosts()}'); check(not net.uploads(), 'nothing uploaded')
 
         # launcher and page checks
-        page.goto(BASE + 'th/studio/'); n = page.locator('.k-tile').count(); check(n > 20, f'launcher: {n} tasks'); page.screenshot(path=os.path.join(OUT, 'studio_th.png'), full_page=True)
+        page.goto(BASE + 'th/studio/'); n = page.locator('a.k-tile').count(); check(n > 20, f'launcher: {n} tasks'); page.screenshot(path=os.path.join(OUT, 'studio_th.png'), full_page=True)
         dead = [h for h in page.evaluate('[...new Set([...document.querySelectorAll("main a, header a, footer a")].map(a=>a.href))]') if ctx.request.get(h).status != 200]; check(not dead, f'every launcher link works {dead}')
         page.fill('#q', 'โปสเตอร์'); check(page.locator('.k-tile:visible').count() == 1, 'finding a task'); page.fill('#q', 'zzzz'); check(page.locator('#none').is_visible(), 'nothing found is said')
         for s_ in SLUGS + ['studio']:

@@ -126,7 +126,7 @@
   <!-- Tailwind CSS -->
   <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/ui/IBMPlexSansThai-700.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/tailwind.css?v=10" />
+  <link rel="stylesheet" href="/tailwind.css?v=11" />
   <style>
     ::selection { background:#1F5FBF; color:#fff; }
 
@@ -188,7 +188,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script defer src="./app.js?v=46"></script>
+  <script defer src="./app.js?v=47"></script>
   <!-- Optional backend scaffolding (Nhost) — inert until configured in nhost.js -->
   <script type="module" src="./nhost.js"></script>
 </head>
@@ -284,6 +284,38 @@
             <a href="image-workspace/" class="mt-4 self-start inline-flex items-center gap-1 border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold rounded-xl px-5 py-2.5 text-sm">Open image workspace &rarr;</a>
           </div>
         </div>
+        <!-- creative start -->
+        <div class="mt-4 grid lg:grid-cols-2 gap-4 text-left">
+          <div class="flex flex-col bg-white border border-slate-200 border-t-4 border-t-violet-500 rounded-2xl shadow-sm p-5 md:p-7">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-2xl">🎨</span>
+              <div class="text-xl md:text-2xl font-extrabold text-slate-900">Design</div>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">Posters, notices, posts, name cards and moving banners with your logo and Thai fonts. Everything opens in one studio.</p>
+            <label data-handoff="studio" data-url="studio/" class="home-drop mt-5 grow flex flex-col items-center justify-center gap-1 border-2 border-dashed border-violet-300 bg-violet-50 rounded-xl px-4 py-7 text-center cursor-pointer hover:border-violet-500 transition">
+              <input type="file" accept="image/*,.heic,.heif" class="hidden" />
+              <span class="text-3xl">🖼️</span>
+              <span class="font-bold text-slate-900">Drop a picture to design with</span>
+              <span class="text-sm text-slate-500">or <span class="underline font-semibold text-violet-600">choose a file</span></span>
+            </label>
+            <div class="mt-4 flex flex-wrap items-center gap-2"><a href="studio/#design-studio" class="inline-flex items-center gap-1 border border-violet-300 text-violet-600 hover:bg-violet-50 font-bold rounded-xl px-5 py-2.5 text-sm">Start a design &rarr;</a><a href="studio/#animation-maker" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Moving banner</a><a href="studio/#brand-kit" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Brand Kit</a></div>
+          </div>
+          <div class="flex flex-col bg-white border border-slate-200 border-t-4 border-t-teal-500 rounded-2xl shadow-sm p-5 md:p-7">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-2xl">🎬</span>
+              <div class="text-xl md:text-2xl font-extrabold text-slate-900">Video and Sound</div>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">Cut a video, add titles and music, clean up sound and create subtitles, all on the same open file.</p>
+            <label data-handoff="studio" data-url="studio/" class="home-drop mt-5 grow flex flex-col items-center justify-center gap-1 border-2 border-dashed border-teal-300 bg-teal-50 rounded-xl px-4 py-7 text-center cursor-pointer hover:border-teal-500 transition">
+              <input type="file" accept="video/*,audio/*,.mkv,.mov" class="hidden" />
+              <span class="text-3xl">🎞️</span>
+              <span class="font-bold text-slate-900">Drop a video or recording</span>
+              <span class="text-sm text-slate-500">or <span class="underline font-semibold text-teal-600">choose a file</span></span>
+            </label>
+            <div class="mt-4 flex flex-wrap items-center gap-2"><a href="studio/#video-studio" class="inline-flex items-center gap-1 border border-teal-300 text-teal-600 hover:bg-teal-50 font-bold rounded-xl px-5 py-2.5 text-sm">Open Video Studio &rarr;</a><a href="studio/#screen-recorder" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Record my screen</a><a href="studio/#audio-studio" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Clean up sound</a></div>
+          </div>
+        </div>
+        <!-- /creative start -->
         <div class="mt-8 max-w-2xl mx-auto relative">
           <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">🔍</span>
           <input type="search" id="search-tools" autocomplete="off" style="padding-left:2.9rem;padding-right:2.9rem;font-size:1.05rem" class="w-full py-4 bg-white border border-slate-300 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all text-slate-900" placeholder="Search PDF tools — merge, compress, sign, convert…" />
@@ -322,8 +354,8 @@
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <a href="/studio/" class="toolcard block bg-white border border-slate-200 rounded-2xl p-5 text-left">
             <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-slate-100 text-2xl">🧭</span>
-            <div class="font-bold mt-3">All studios</div>
-            <p class="text-sm text-slate-500 mt-1">Not sure which one? Choose the task and the right studio opens.</p>
+            <div class="font-bold mt-3">Creative Studio</div>
+            <p class="text-sm text-slate-500 mt-1">Every design, video and sound tool in one place. Open a file once and use them all.</p>
           </a>
           <a href="/design-studio/" class="toolcard block bg-white border border-slate-200 rounded-2xl p-5 text-left">
             <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-slate-100 text-2xl">🎨</span>
