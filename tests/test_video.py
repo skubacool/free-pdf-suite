@@ -98,7 +98,9 @@ def audio(ctx, clips):
     box = page.locator('#a-wave').bounding_box(); page.mouse.move(box['x'] + box['width'] * .5, box['y'] + 60); page.mouse.down(); page.mouse.move(box['x'] + box['width'] * .75, box['y'] + 60, steps=5); page.mouse.up(); page.click('#a-del')
     d1 = page.evaluate('window.__audio.st.buf.duration'); check(abs(d0 - d1 - 2) < 0.1, f'delete selection: {d0:.1f} s to {d1:.1f} s'); page.click('#a-undo'); check(abs(page.evaluate('window.__audio.st.buf.duration') - d0) < 0.01, 'undo')
     for k in ('mp3', 'm4a'):
-        if save(k): r = page.evaluate(LEVEL, [[1.2, 1.8]]); check(abs(r['dur'] - d0) < 0.15, f"{k}: {r}")
+        if save(k):
+            if k == 'm4a' and not page.evaluate('document.createElement("audio").canPlayType(\'audio/mp4; codecs="mp4a.40.2"\')'): print('   this browser cannot play AAC: file made, not listened to'); continue
+            r = page.evaluate(LEVEL, [[1.2, 1.8]]); check(abs(r['dur'] - d0) < 0.15, f"{k}: {r}")
     set_files(page, '#k-file', clips[0]); check(wait_for(page, f'window.__audio.st.buf.duration>{d0}+5.5', 20000), 'sound of a video is joined to the end')
     check(not errs, f'no script errors {errs[:3]}'); check(not net.uploads(), 'nothing uploaded'); page.close()
 

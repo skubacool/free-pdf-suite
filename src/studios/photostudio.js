@@ -3,6 +3,7 @@
 // adjustments with curves, levels and a histogram (WebGL, CPU fallback); brush, eraser,
 // clone, heal, selections (rectangle, ellipse, lasso, magic wand); crop, resize, rotate;
 // undo/redo; export to PNG/JPG/WebP/PDF; projects saved as .upphoto files or to the shelf.
+import { loadSiteFont, fontOptions } from '../sitefonts.js';
 import { BLENDS, BLEND_NAMES, mk, clone, defaultAdjust, isIdentity, buildLuts, adjustPixels, histogram, magicWand, maskBounds, healDab, fitPixels, curveTable } from './photoengine.js';
 import { glAdjust } from './photogl.js';
 import { shrinkFile, pngSmall } from './photoshrink.js';
@@ -14,23 +15,8 @@ const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform ==
 // iPhone/iPad Safari refuses canvases over 16.7 million pixels; elsewhere allow 24 MP
 const MAX_PX = IOS ? 16777216 : 24000000;
 const HISTORY_BYTES = IOS ? 160e6 : 480e6;
-const FONTS = [
-  ['IBM Plex Sans Thai', '/fonts/ui/IBMPlexSansThai-400.woff2', '/fonts/ui/IBMPlexSansThai-700.woff2'],
-  ['Sarabun', '/fonts/g/Sarabun_400Regular.ttf', '/fonts/g/Sarabun_700Bold.ttf'],
-  ['Kanit', '/fonts/g/Kanit_400Regular.ttf', '/fonts/g/Kanit_700Bold.ttf'],
-  ['Prompt', '/fonts/g/Prompt_400Regular.ttf', '/fonts/g/Prompt_700Bold.ttf'],
-  ['Mitr', '/fonts/g/Mitr_400Regular.ttf', '/fonts/g/Mitr_700Bold.ttf'],
-  ['Bai Jamjuree', '/fonts/g/BaiJamjuree_400Regular.ttf', '/fonts/g/BaiJamjuree_700Bold.ttf'],
-  ['Charm', '/fonts/g/Charm_400Regular.ttf', '/fonts/g/Charm_700Bold.ttf'],
-  ['Roboto', '/fonts/g/Roboto_400Regular.ttf', '/fonts/g/Roboto_700Bold.ttf'],
-];
-const fontLoaded = new Set();
-async function ensureFont(fam, bold) {
-  const f = FONTS.find((x) => x[0] === fam); if (!f) return;
-  const key = fam + (bold ? 'b' : '');
-  if (fontLoaded.has(key)) return;
-  try { const face = new FontFace(fam, `url(${bold ? f[2] : f[1]})`, { weight: bold ? '700' : '400' }); await face.load(); document.fonts.add(face); fontLoaded.add(key); } catch (_) { /* offline: browser falls back */ }
-}
+const ensureFont = (fam) => loadSiteFont(fam, fam).catch(() => { const e = document.querySelector('#ps-status'); if (e) e.textContent = t(`The font ${fam} could not be downloaded. Check the connection.`, `ดาวน์โหลดฟอนต์ ${fam} ไม่ได้ กรุณาตรวจอินเทอร์เน็ต`); });
+const fontMenu = (now) => { const d = document.createElement('select'); d.append(...fontOptions(TH, 'label')); [...d.options].forEach((q) => q.toggleAttribute('selected', q.value === now)); return d.innerHTML; };
 
 const CSS = `
 #ps-app{--ink:#12233F;--ink2:#4F5B6B;--line:#D7DDE6;--surf:#F4F6F9;--card:#fff;--act:#1F5FBF;--acts:#E8F0FC;--ok:#0E7C66;--bad:#B42318;
@@ -100,7 +86,7 @@ export function initPhotoStudio(host) {
   if (!host || host.dataset.ready) return null;
   host.dataset.ready = '1';
   if (!document.getElementById('ps-css')) { const s = document.createElement('style'); s.id = 'ps-css'; s.textContent = CSS; document.head.appendChild(s); }
-  ensureFont('IBM Plex Sans Thai', false); ensureFont('IBM Plex Sans Thai', true);
+  ensureFont('IBM Plex Sans Thai');
 
   // ------------------------------------------------------------------ state
   const st = {
@@ -767,7 +753,7 @@ export function initPhotoStudio(host) {
     } else if (k === 'text') {
       const s = l && l.kind === 'text' ? l.text : null;
       h += s ? `<div class="ps-row"><textarea id="ps-tcontent" rows="3" style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit">${escapeHtml(s.content)}</textarea></div>
-        <div class="ps-row"><label for="ps-tfont">${t('Font', 'ฟอนต์')}</label><select id="ps-tfont">${FONTS.map((f) => `<option${f[0] === s.font ? ' selected' : ''}>${f[0]}</option>`).join('')}</select></div>
+        <div class="ps-row"><label for="ps-tfont">${t('Font', 'ฟอนต์')}</label><select id="ps-tfont">${fontMenu(s.font)}</select></div>
         ${rangeRow('ps-tsize', t('Size', 'ขนาด'), 6, 600, Math.round(s.size))}
         <div class="ps-row"><label for="ps-tcolor">${t('Colour', 'สี')}</label><input type="color" id="ps-tcolor" value="${s.color}"><label style="flex:0 0 auto"><input type="checkbox" id="ps-tbold" ${s.bold ? 'checked' : ''}> ${t('Bold', 'ตัวหนา')}</label><label style="flex:0 0 auto"><input type="checkbox" id="ps-titalic" ${s.italic ? 'checked' : ''}> ${t('Italic', 'ตัวเอียง')}</label></div>
         <div class="ps-row"><label for="ps-talign">${t('Align', 'จัดแนว')}</label><select id="ps-talign"><option value="left">${t('Left', 'ซ้าย')}</option><option value="center">${t('Centre', 'กึ่งกลาง')}</option><option value="right">${t('Right', 'ขวา')}</option></select></div>

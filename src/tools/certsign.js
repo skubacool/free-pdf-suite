@@ -8,6 +8,7 @@
 // and a /ByteRange placeholder, save with a classic cross-reference table so the
 // byte offsets are stable, then hash every byte except the placeholder, sign the
 // digest with node-forge, and write the signature into the placeholder.
+import { loadSiteFont } from '../sitefonts.js';
 const FORGE_URL = 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js';
 const pad10 = (n) => String(n).padStart(10, '0');
 
@@ -161,11 +162,11 @@ export function initCertSign() {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
-    try { await document.fonts.load('16px "Sarabun"'); await document.fonts.load('16px "Noto Sans Thai"'); } catch (_) {}
+    await loadSiteFont('Sarabun', 'UPM Sarabun');
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#1d4ed8'; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4);
     g.fillStyle = '#1d4ed8';
-    const fam = '"Sarabun","Noto Sans Thai","Segoe UI",Arial,sans-serif';
+    const fam = '"UPM Sarabun"';
     g.font = `bold 22px ${fam}`; g.fillText('Digitally signed by', 18, 36);
     g.fillStyle = '#111827'; g.font = `bold 34px ${fam}`;
     let n = name;

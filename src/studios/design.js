@@ -1,5 +1,5 @@
 // Design Studio and Animation Maker: multi-page layouts, brand kit, vector PDF, PNG, SVG, GIF, MP4.
-import { T, $, h, btn, field, select, check, slider, fail, progress, dialog, pageDrop, takeSent, loadScript, VENDOR, loadFont, fontBytes, fontSelect, getBrand, readData, loadImg, imageFile, isImage, canvasBlob, jszip, safeName, baseName, resultCard, sendTo, toPhoto, toPdf as openPdf, kvGet, kvSet, words, aborted, download } from './appkit.js';
+import { T, $, h, btn, field, select, check, slider, fail, progress, dialog, pageDrop, takeSent, loadScript, VENDOR, loadFont, fontBytes, fontSelect, fontOf, THAI_RANGE, THAI_FALLBACK, getBrand, readData, loadImg, imageFile, isImage, canvasBlob, jszip, safeName, baseName, resultCard, sendTo, toPhoto, toPdf as openPdf, kvGet, kvSet, words, aborted, download } from './appkit.js';
 import { SIZES, TEMPLATES } from './designtpl.js';
 import { toPdf } from './vecpdf.js';
 import { encodeCanvas } from './vengine.js';
@@ -253,7 +253,7 @@ async function exportAs() {
 }
 async function svg(s) {
   const used = new Set(), walk = (o) => { if (o.fontFamily) used.add(`${o.fontFamily}|${+o.fontWeight >= 600 || o.fontWeight === 'bold'}`); if (o.getObjects) o.getObjects().forEach(walk); }; s.getObjects().forEach(walk); let css = '';
-  for (const k of used) { const [fam, b] = k.split('|'), d = await readData(new Blob([await fontBytes(fam, b === 'true')], { type: 'font/ttf' })); css += `@font-face{font-family:"${fam}";font-weight:${b === 'true' ? 700 : 400};src:url(${d})}`; }
+  for (const k of used) { const [fam, b] = k.split('|'), d = await readData(new Blob([await fontBytes(fam, b === 'true')], { type: 'font/ttf' })); css += `@font-face{font-family:"${fam}";font-weight:${b === 'true' ? 700 : 400};src:url(${d})}`; if (!fontOf(fam).thai) css += `@font-face{font-family:"${fam}";font-weight:${b === 'true' ? 700 : 400};unicode-range:${THAI_RANGE};src:url(${await readData(new Blob([await fontBytes(THAI_FALLBACK, b === 'true')], { type: 'font/ttf' }))})}`; }
   const out = s.toSVG(); s.dispose(); return css ? out.replace(/(<svg[^>]*>)/, `$1<style>${css}</style>`) : out;
 }
 async function movie(kind, name, pr) {

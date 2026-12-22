@@ -1,6 +1,6 @@
 // Fabric canvas -> PDF with real vector shapes and selectable text (fonts embedded).
 // Anything PDF drawing cannot express here (shadows, gradients, clips) is placed as a sharp picture.
-import { pdflib, fontBytes, canvasBlob } from './appkit.js';
+import { pdflib, fontBytes, canvasBlob, fontOf, THAI_FALLBACK } from './appkit.js';
 
 const n = (v) => (Math.abs(v) < 1e-6 ? '0' : (+v.toFixed(4)).toString());
 function rgba(c) {
@@ -10,21 +10,31 @@ function rgba(c) {
 const rgb = (k) => k.slice(0, 3).map((v) => n(v / 255)).join(' ');
 
 /** Tell the PDF font the width and the letters of alternate glyphs (raised tone marks and so on). */
-function known(f) {
+function known(f, bytes) {
+  // A copy used only for layout: listing a font's letters first makes its glyphs forget which letter they came from.
+  f.shape = window.fontkit.create(new Uint8Array(bytes));
   const list = f.embedder.glyphCache.access(), have = new Set(list.map((g) => g.id));
   f.note = (g, codePoints) => {
-    if (have.has(g.id) || !codePoints.length) return;
+    if (!codePoints.length) return;
+    if (have.has(g.id)) { // government fonts file raised tone marks under private codes: name the real letter
+      const at = list.findIndex((x) => x.id === g.id), old = list[at].codePoints || [];
+      if (!old.some((c) => c >= 0xe000 && c <= 0xf8ff) || codePoints.some((c) => c >= 0xe000 && c <= 0xf8ff)) return;
+      list.splice(at, 1);
+    }
     have.add(g.id); list.push(Object.create(g, { id: { value: g.id }, codePoints: { value: codePoints }, advanceWidth: { value: g.advanceWidth } })); list.sort((a, b) => a.id - b.id);
   };
   return f;
 }
 
+const TH_CH = /[\u0E00-\u0E7F]/;
 /** pages: [{ canvas: StaticCanvas (rendered), w, h, bg }], size in CSS pixels; scale: points per pixel. */
 export async function toPdf(pages, { title = '', bleed = 0, scale = 0.75 } = {}) {
   const PL = await pdflib(), F = window.fabric, doc = await PL.PDFDocument.create(); doc.registerFontkit(window.fontkit);
   doc.setTitle(title || 'Design'); doc.setCreator('upmypdf.com'); doc.setProducer('upmypdf.com');
   const op = (s) => PL.PDFOperator.of(s), fonts = {}, images = new Map();
-  const font = async (fam, bold) => { const k = `${fam}|${bold}`; return fonts[k] || (fonts[k] = known(await doc.embedFont(await fontBytes(fam, bold), { subset: false }))); };
+  const font = async (fam, bold) => { const k = `${fam}|${bold}`; return fonts[k] || (fonts[k] = known(await doc.embedFont(await fontBytes(fam, bold), { subset: false }), await fontBytes(fam, bold))); };
+  // emoji and other letters the font does not have
+  const strange = async (o) => { const fk = (await font(o.fontFamily, false)).embedder.font, latin = !fontOf(o.fontFamily).thai; return [...o.text].some((c) => !/\s/.test(c) && !(latin && TH_CH.test(c)) && !fk.hasGlyphForCodePoint(c.codePointAt(0))); };
   const image = async (src, el) => {
     if (images.has(src)) return images.get(src);
     let im;
@@ -56,29 +66,37 @@ export async function toPdf(pages, { title = '', bleed = 0, scale = 0.75 } = {})
 
     const text = async (o, w, h, fill) => {
       if (!fill) return;
-      const bold = o.fontWeight === 'bold' || +o.fontWeight >= 600, f = await font(o.fontFamily, bold), fk = f.embedder.font, key = page.node.newFontDictionary('F', f.ref);
-      const fs = o.fontSize, u = 1000 / fk.unitsPerEm, cs = ((o.charSpacing || 0) / 1000) * fs, slant = o.fontStyle === 'italic' ? 0.21 : 0;
+      const bold = o.fontWeight === 'bold' || +o.fontWeight >= 600, own = await font(o.fontFamily, bold), thai = !fontOf(o.fontFamily).thai && TH_CH.test(o.text) ? await font(THAI_FALLBACK, bold) : null;
+      const keys = new Map(), keyOf = (f) => { if (!keys.has(f)) keys.set(f, page.node.newFontDictionary('F', f.ref)); return keys.get(f); };
+      const fs = o.fontSize, cs = ((o.charSpacing || 0) / 1000) * fs, slant = o.fontStyle === 'italic' ? 0.21 : 0;
       put(`${rgb(fill)} rg`); let top = -h / 2;
       o.textLines.forEach((s, i) => {
         const lh = o.getHeightOfLine(i), max = lh / o.lineHeight, x = -w / 2 + o._getLineLeftOffset(i), y = top + max - max * o._fontSizeFraction;
-        top += lh; if (!s.trim()) return;
-        const run = fk.layout(s), G = run.glyphs; let out = '', rise = 0, seg = '', pen = 0;
+        top += lh; if (!s.trim()) return; let at = x;
+        // Thai typed in an English font is written in the Thai fallback font, as on the screen.
+        (thai ? s.match(/[\u0E00-\u0E7F]+|[^\u0E00-\u0E7F]+/g) : [s]).forEach((part) => {
+        const f = thai && TH_CH.test(part) ? thai : own, fk = f.shape, u = 1000 / fk.unitsPerEm, key = keyOf(f), run = fk.layout(part.replace(/([\u0E48-\u0E4B]*)\u0E33/g, '\u0E4D$1\u0E32')), G = run.glyphs; // sara am: the ring goes under the tone mark, as browsers do
+        let out = '', rise = 0, seg = '', pen = 0, amEnd = -1;
         const flush = () => { if (seg) { out += `\n[${seg}] TJ`; seg = ''; } };
         // Every glyph at the exact place the font asks for: Thai vowels and tone marks stack correctly.
         G.forEach((g, j) => {
           const q = run.positions[j], dx = q.xOffset * u, adv = q.xAdvance * u + (q.xAdvance ? (cs / fs) * 1000 : 0), k = dx + g.advanceWidth * u - adv, from = [...(g.codePoints || [])];
-          // Sara am is drawn as two glyphs; name the pair so copying and searching give the letter back.
-          const am = from.includes(0xe33) && G[j + 1] && (G[j + 1].codePoints || [])[0] === 0xe32;
-          f.note(g, am ? from.map((c) => (c === 0xe33 ? 0xe4d : c)) : from);
-          if (am) { flush(); out += `\n/Span <</ActualText <FEFF${from.map((c) => c.toString(16).padStart(4, '0')).join('')}>>> BDC`; }
+          // Name those glyphs together, so copying and searching give tone mark + sara am back.
+          f.note(g, from);
+          if (from.includes(0xe4d)) {
+            const all = []; let m = j; do { all.push(...(G[m].codePoints || [])); } while (!(G[m].codePoints || []).includes(0xe32) && ++m < G.length && m < j + 4);
+            if (all.includes(0xe32)) { flush(); amEnd = m; out += `\n/Span <</ActualText <FEFF${all.filter((c) => c !== 0xe4d).map((c) => (c === 0xe32 ? 0xe33 : c).toString(16).padStart(4, '0')).join('')}>>> BDC`; }
+          }
           if (q.yOffset !== rise) { flush(); rise = q.yOffset; out += `\n${n((rise / fk.unitsPerEm) * fs)} Ts`; }
           if (Math.abs(dx) > 0.01) seg += `${n(-dx)} `;
           seg += `<${g.id.toString(16).padStart(4, '0')}> `; if (Math.abs(k) > 0.01) seg += `${n(k)} `; pen += adv;
-          if (j && (G[j - 1].codePoints || []).includes(0xe33) && from[0] === 0xe32) { flush(); out += '\nEMC'; }
+          if (j === amEnd) { flush(); out += '\nEMC'; amEnd = -1; }
         });
         flush();
-        put('BT', '0 Ts', `${key} ${n(fs)} Tf`, `1 0 ${n(slant)} -1 ${n(x)} ${n(y)} Tm`, out.trim(), '0 Ts', 'ET');
-        if (o.underline) put(`${n(x)} ${n(y + fs * 0.1)} ${n((pen / 1000) * fs)} ${n(fs * 0.06)} re`, 'f');
+        put('BT', '0 Ts', `${key} ${n(fs)} Tf`, `1 0 ${n(slant)} -1 ${n(at)} ${n(y)} Tm`, out.trim(), '0 Ts', 'ET');
+        if (o.underline) put(`${n(at)} ${n(y + fs * 0.1)} ${n((pen / 1000) * fs)} ${n(fs * 0.06)} re`, 'f');
+        at += (pen / 1000) * fs;
+        });
       });
     };
 
@@ -88,6 +106,7 @@ export async function toPdf(pages, { title = '', bleed = 0, scale = 0.75 } = {})
       if (type === 'group' && !o.shadow && !o.clipPath) { for (const c of o.getObjects()) await draw(c, a); return; }
       const grad = (typeof o.fill === 'object' && o.fill) || (typeof o.stroke === 'object' && o.stroke);
       const known = ['rect', 'ellipse', 'circle', 'triangle', 'polygon', 'polyline', 'path', 'line', 'image', 'textbox', 'i-text', 'text'].includes(type);
+      if (type.includes('text') && (await strange(o))) { await picture(o); return; }
       if (!known || o.shadow || o.clipPath || grad || o.skewX || o.skewY || (type === 'image' && (o.filters || []).length)) { await picture(o); return; }
       put('q', `${base.map(n).join(' ')} cm`, `${o.calcTransformMatrix().map(n).join(' ')} cm`); alpha(a);
       const w = o.width, h = o.height, fill = rgba(o.fill), stroke = o.strokeWidth > 0 ? rgba(o.stroke) : null;

@@ -2,6 +2,7 @@
  * Libraries: pdf-lib (write/assemble), pdfjs-dist (read/render/decrypt), mammoth (docx -> html).
  * No file data ever leaves the browser. */
 'use strict';
+import { loadSiteFont, siteFontBytes } from './sitefonts.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------- helpers
@@ -4943,9 +4944,15 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         const width = orient === 'portrait' ? 595.28 : 841.89;
         const height = orient === 'portrait' ? 841.89 : 595.28;
         
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+        // a hosted font goes inside the picture, so the page looks the same on every device
+        const face = async (bold) => {
+          const u = new Uint8Array(await siteFontBytes('Sarabun', bold)); let q = '';
+          for (let i = 0; i < u.length; i += 32768) q += String.fromCharCode(...u.subarray(i, i + 32768));
+          return `@font-face{font-family:"UPM Sarabun";font-weight:${bold ? 700 : 400};src:url(data:font/ttf;base64,${btoa(q)})}`;
+        };
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><style>${await face(false)}${await face(true)}</style>
           <foreignObject width="100%" height="100%">
-            <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;width:100%;height:100%;padding:${margin}px;background:#ffffff;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;font-size:12px;line-height:1.5;">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;width:100%;height:100%;padding:${margin}px;background:#ffffff;font-family:'UPM Sarabun',sans-serif;font-size:12px;line-height:1.5;">
               ${htmlText}
             </div>
           </foreignObject>
@@ -5506,7 +5513,8 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         const c = drawImageCanvas(img, nw, nh, type === 'image/jpeg' ? '#ffffff' : null);
         const ctx = c.getContext('2d');
         const fs = Math.max(8, Math.round(nw * sizePct / 100));
-        ctx.font = `bold ${fs}px Inter, Arial, sans-serif`;
+        await loadSiteFont('Inter', 'UPM Inter'); // English in Inter, Thai in Sarabun, on every device
+        ctx.font = `700 ${fs}px "UPM Inter"`;
         ctx.fillStyle = color; ctx.globalAlpha = opacity;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         if (pos === 'tiled') {

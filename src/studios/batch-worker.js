@@ -4,6 +4,7 @@
    Everything stays on this device: the only network use is loading the same libraries
    and fonts the site always uses (pdf-lib, fontkit, @cantoo/pdf-lib, a Thai font). */
 /* global PDFLib, fontkit */
+import { loadSiteFont } from '../sitefonts.js';
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 const SITE = new URL('../../', self.location.href).href;
 let encLib = null;
@@ -337,6 +338,7 @@ const IMG_OPS = {
   async watermark(file, p) {
     const bmp = await decodeImage(file); const type = keepType(file.type);
     const text = String(p.text || '© Company');
+    await loadSiteFont('IBMPlexSansThai', 'IBM Plex Sans Thai');
     const oc = drawTo(bmp, bmp.width, bmp.height, type, (g, c) => {
       g.drawImage(bmp, 0, 0);
       const size = Math.max(12, Math.round((+p.size || 5) / 100 * Math.min(c.width, c.height) * 1.6));

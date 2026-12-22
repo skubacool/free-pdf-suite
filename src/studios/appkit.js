@@ -1,5 +1,6 @@
 // Shared parts of the creative studios (design, video, audio, recorder, subtitles, vector,
 // photo developer, brand kit): language, small DOM helpers, fonts, brand kit, file hand-over.
+import { SITE_FONTS, siteFont, siteFontBytes, loadSiteFont, fontOptions, THAI_RANGE, THAI_FALLBACK } from '../sitefonts.js';
 import { openInStudio } from '../shelf.js';
 
 export const TH = (document.documentElement.getAttribute('lang') || 'en') === 'th';
@@ -130,26 +131,9 @@ export const toPhoto = (file) => openInStudio('photo', file, { source: 'studio' 
 export const toPdf = (file) => openInStudio('pdf', file, { source: 'studio' });
 
 // ---- fonts hosted on this site (all free licences) ----
-const G = (id, label, thai = true) => ({ id, label, thai, r: `/fonts/g/${id}_400Regular.ttf`, b: `/fonts/g/${id}_700Bold.ttf` });
-export const FONTS = [
-  G('Kanit', 'Kanit'), G('Prompt', 'Prompt'), G('Sarabun', 'Sarabun'), { id: 'THSarabunNew', label: 'TH Sarabun New', thai: true, r: '/fonts/THSarabunNew.ttf', b: '/fonts/THSarabunNew-Bold.ttf' },
-  G('IBMPlexSansThai', 'IBM Plex Sans Thai'), G('NotoSansThai', 'Noto Sans Thai'), G('Mitr', 'Mitr'), G('Athiti', 'Athiti'), G('BaiJamjuree', 'Bai Jamjuree'), G('K2D', 'K2D'), G('Krub', 'Krub'), G('Niramit', 'Niramit'),
-  G('Pridi', 'Pridi'), G('Taviraj', 'Taviraj'), G('Trirong', 'Trirong'), G('Mali', 'Mali'), G('Fahkwang', 'Fahkwang'), G('ChakraPetch', 'Chakra Petch'), G('Charm', 'Charm'), G('Charmonman', 'Charmonman'),
-  G('Inter', 'Inter', false), G('Montserrat', 'Montserrat', false), G('Poppins', 'Poppins', false), G('Lato', 'Lato', false), G('Oswald', 'Oswald', false), G('PlayfairDisplay', 'Playfair Display', false), G('Lora', 'Lora', false), G('Roboto', 'Roboto', false),
-];
-export const fontOf = (id) => FONTS.find((f) => f.id === id) || FONTS[0];
-const fontCache = {};
-export function fontBytes(id, bold) {
-  const f = fontOf(id), url = bold ? f.b : f.r;
-  return fontCache[url] || (fontCache[url] = fetch(url).then((r) => { if (!r.ok) throw new Error(`${f.label}: ${r.status}`); return r.arrayBuffer(); }).catch((e) => { delete fontCache[url]; throw e; }));
-}
-const faces = {};
-/** Make a hosted font usable in canvas drawing (family name = its id). */
-export function loadFont(id) {
-  const f = fontOf(id);
-  return faces[f.id] || (faces[f.id] = Promise.all([[false, '400'], [true, '700']].map(async ([b, weight]) => { const face = new FontFace(f.id, (await fontBytes(f.id, b)).slice(0), { weight }); await face.load(); document.fonts.add(face); })).then(() => f.id));
-}
-export const fontSelect = (value, onchange, attrs) => select(FONTS.map((f) => [f.id, f.label + (f.thai ? '' : T(' (English only)', ' (อังกฤษเท่านั้น)'))]), value, onchange, attrs);
+export { SITE_FONTS as FONTS, siteFontBytes as fontBytes, loadSiteFont as loadFont, THAI_RANGE, THAI_FALLBACK };
+export const fontOf = (id) => siteFont(id) || SITE_FONTS[0];
+export const fontSelect = (value, onchange, attrs = {}) => { const s = h('select', { class: 'st-select', onchange: (e) => onchange && onchange(e.target.value), ...attrs }, fontOptions(TH)); s.value = fontOf(value).id; return s; };
 
 // ---- Thai has no spaces between words: break lines at dictionary words ----
 let seg;
@@ -179,8 +163,8 @@ export function cleanBrand(b) {
   if (!b || typeof b !== 'object') return o;
   o.name = String(b.name || '').slice(0, 120); o.contact = String(b.contact || '').slice(0, 300);
   const cs = (Array.isArray(b.colors) ? b.colors : []).filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 12); if (cs.length) o.colors = cs;
-  if (FONTS.some((f) => f.id === b.heading)) o.heading = b.heading;
-  if (FONTS.some((f) => f.id === b.body)) o.body = b.body;
+  if (SITE_FONTS.some((f) => f.id === b.heading)) o.heading = b.heading;
+  if (SITE_FONTS.some((f) => f.id === b.body)) o.body = b.body;
   o.logos = (Array.isArray(b.logos) ? b.logos : []).filter((l) => l && /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/.test(l.src)).slice(0, 12).map((l) => ({ name: String(l.name || 'logo').slice(0, 80), src: l.src }));
   return o;
 }
