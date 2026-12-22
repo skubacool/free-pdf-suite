@@ -106,10 +106,12 @@ def audio(ctx, clips):
     d1 = page.evaluate('window.__audio.st.buf.duration'); check(abs(d0 - d1 - 2) < 0.1, f'delete selection: {d0:.1f} s to {d1:.1f} s'); page.click('#a-undo'); check(abs(page.evaluate('window.__audio.st.buf.duration') - d0) < 0.01, 'undo')
     for k in ('mp3', 'm4a'):
         if save(k):
+            check(not errs, f'no script errors up to {k} {errs[:3]}'); before_probe = len(errs)
             try: r = page.evaluate(LEVEL, [[1.2, 1.8]])
             except Exception as x:
                 if k != 'm4a': raise
-                r = page.evaluate(META); check(r['codec'] == 'aac', f'this browser cannot play AAC, so the file itself was read: {r}')
+                r = page.evaluate(META); page.wait_for_timeout(300); del errs[before_probe:]  # Firefox also reports this test's own failed decode as a page error
+                check(r['codec'] == 'aac', f'this browser cannot play AAC, so the file itself was read: {r}')
             check(abs(r['dur'] - d0) < 0.15, f"{k}: {r}")
     set_files(page, '#k-file', clips[0]); check(wait_for(page, f'window.__audio.st.buf.duration>{d0}+5.5', 20000), 'sound of a video is joined to the end')
     check(not errs, f'no script errors {errs[:3]}'); check(not net.uploads(), 'nothing uploaded'); page.close()
