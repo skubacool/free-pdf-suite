@@ -78,6 +78,10 @@ def tone(path, secs, hz, amp=0.3, noise=0.0, gap=None, rate=48000):
 
 # colours read from the file itself: a <video> can still show the previous frame just after a jump
 FRAMES = '''async(times)=>{if(!window.Mediabunny)await new Promise((r,j)=>{const s=document.createElement('script');s.src='/assets/vendor/mediabunny.js';s.onload=r;s.onerror=j;document.head.append(s)});const M=window.Mediabunny,i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(window.__result)}),k=new M.CanvasSink(await i.getPrimaryVideoTrack()),o=[];for(const t of times){const c=(await k.getCanvas(t)).canvas;o.push([...c.getContext('2d').getImageData(c.width*.06|0,c.height*.5|0,1,1).data.slice(0,3)])}return o}'''
+# The pretend microphone beeps twice a second. SOUND: beeps (#) and silence (.) in the file, each 0.1 s.
+# TAP writes down the same for the raw microphone, to tell a recorder fault from a quiet microphone.
+SOUND = '''async()=>{const d=(await new OfflineAudioContext(1,1,48000).decodeAudioData(await window.__result.arrayBuffer())).getChannelData(0);let o='';for(let i=0;i+4800<=d.length;i+=4800){let e=0;for(let j=i;j<i+4800;j++)e+=d[j]*d[j];o+=e/4800>1e-3?'#':'.'}return o}'''
+TAP = '''const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async(c)=>{const s=await g(c);if(s.getAudioTracks().length){const a=new AudioContext({sampleRate:48000}),n=a.createAnalyser();n.fftSize=4096;a.createMediaStreamSource(new MediaStream([s.getAudioTracks()[0]])).connect(n);const b=new Float32Array(4800>4096?4096:4800);window.__raw='';window.__ctx=a;clearInterval(window.__iv);window.__iv=setInterval(()=>{n.getFloatTimeDomainData(b);let e=0;for(const x of b)e+=x*x;window.__raw+=e/b.length>1e-3?'#':'.'},100)}return s}'''
 META = '''async()=>{if(!window.Mediabunny)await new Promise((r,j)=>{const s=document.createElement('script');s.src='/assets/vendor/mediabunny.js';s.onload=r;s.onerror=j;document.head.append(s)});const M=window.Mediabunny,i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(window.__result)}),a=await i.getPrimaryAudioTrack();return {type:window.__result.type,dur:await i.computeDuration(),codec:typeof a.getCodec==='function'?await a.getCodec():a.codec}}'''
 LEVEL = '''async(ts)=>{const ab=await new OfflineAudioContext(1,1,48000).decodeAudioData(await window.__result.arrayBuffer()),d=ab.getChannelData(0);return {type:window.__result.type,dur:ab.duration,db:ts.map(([a,b])=>{let e=0,n=0;for(let i=a*48000|0;i<Math.min(d.length,b*48000|0);i++){e+=d[i]*d[i];n++}return +(10*Math.log10(e/n+1e-12)).toFixed(1)})}}'''
 
@@ -111,21 +115,29 @@ def audio(ctx, clips):
     check(not errs, f'no script errors {errs[:3]}'); check(not net.uploads(), 'nothing uploaded'); page.close()
 
 
-def recorder():
+def recorder(again=True):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         args = {} if os.environ.get('CI') else {'channel': os.environ.get('UPMYPDF_CHANNEL', 'chrome')}
         b = p.chromium.launch(headless=True, args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--auto-select-desktop-capture-source=Entire screen'], **args)
-        ctx = b.new_context(viewport={'width': 1200, 'height': 850}, service_workers='block', permissions=['camera', 'microphone']); page = ctx.new_page(); errs = js_errors(page)
+        ctx = b.new_context(viewport={'width': 1200, 'height': 850}, service_workers='block', permissions=['camera', 'microphone']); page = ctx.new_page(); page.add_init_script(TAP); errs = js_errors(page)
         check(ready(page, 'screen-recorder/'), 'Screen Recorder starts')
         for mode in ('cam', 'both'):
             page.evaluate('()=>{window.__result=null}'); page.select_option('#r-mode', mode); page.uncheck('#r-count') if page.is_checked('#r-count') else None
             page.click('#r-start')
             if not wait_for(page, '!document.querySelector("#r-stop").disabled', 15000):
-                print('   not recording:', page.evaluate('document.querySelector(".k-toast")?.textContent')); check(mode == 'both' and bool(os.environ.get('CI')), f'recording starts ({mode})'); continue
-            t0 = time.time(); page.wait_for_timeout(2500); page.screenshot(path=os.path.join(OUT, f'rec_{mode}.png')); page.click('#r-pause'); t1 = time.time(); page.wait_for_timeout(3000); t2 = time.time(); page.click('#r-pause'); page.wait_for_timeout(1500); page.click('#r-stop'); want = time.time() - t0 - (t2 - t1)
+                why = page.evaluate('document.querySelector(".k-toast")?.textContent') or ''; print('   not recording:', why)
+                if again and ('not sending' in why or 'No camera' in why): print('   the pretend camera of this browser died: once more in a new browser'); b.close(); return 'again'
+                check(mode == 'both' and bool(os.environ.get('CI')), f'recording starts ({mode})'); continue
+            t0 = time.time(); page.wait_for_timeout(2500); page.screenshot(path=os.path.join(OUT, f'rec_{mode}.png')); page.click('#r-pause'); t1 = time.time(); page.wait_for_timeout(3000); t2 = time.time(); page.click('#r-pause'); page.wait_for_timeout(1500); raw = page.evaluate('window.__raw||""'); page.click('#r-stop'); want = time.time() - t0 - (t2 - t1)
             if done(page, f'recording {mode}', 40000):
-                r = page.evaluate(LOOK, [1, 2]); print('  ', r); check(abs(r['dur'] - want) < 1.2, f"{mode}: {r['dur']:.1f} s of {want:.1f} s, the 3 s pause is left out"); check(r['w'] > 300 and 'adur' in r and max(r['db']) > -60, f'{mode}: picture and sound')
+                r = page.evaluate(LOOK, [1, 2]); print('  ', r); check(abs(r['dur'] - want) < 1.2, f"{mode}: {r['dur']:.1f} s of {want:.1f} s, the 3 s pause is left out"); check(r['w'] > 300 and 'adur' in r, f'{mode}: picture and sound'); gap = lambda x: max(map(len, x.split('#'))); snd = page.evaluate(SOUND); check(mode != 'cam' or gap(snd) <= max(9, gap(raw) + 2), f'{mode}: every beep is in the file: {snd} microphone: {raw}')
+        # a camera that is slow to wake up: 2 x 2 first, the real picture two seconds later; then one that never does
+        SLOW = '''(wake)=>{navigator.mediaDevices.getUserMedia=async(c)=>{if(!c.video)throw new DOMException('','NotFoundError');const k=document.createElement('canvas');k.width=k.height=2;const g=k.getContext('2d');setInterval(()=>{g.fillStyle='#0a0';g.fillRect(0,0,k.width,k.height)},40);if(wake)setTimeout(()=>{k.width=640;k.height=360},2000);return k.captureStream(25)}}'''
+        page.goto(BASE + 'screen-recorder/'); wait_for(page, "document.getElementById('app').dataset.ready==='1'"); page.evaluate(SLOW, True); page.select_option('#r-mode', 'cam'); page.uncheck('#r-mic'); page.uncheck('#r-count') if page.is_checked('#r-count') else None
+        page.click('#r-start'); wait_for(page, '!document.querySelector("#r-stop").disabled', 15000); page.wait_for_timeout(1500); page.click('#r-stop')
+        if done(page, 'slow camera', 40000): r = page.evaluate(LOOK, [0.5]); check((r['w'], r['h']) == (640, 360) and r['px'][0][1] > 120, f"slow camera: waits for the real picture {r['w']}x{r['h']} {r['px']}")
+        page.evaluate(SLOW, False); page.click('#r-start'); check(wait_for(page, '/not sending a picture/.test(document.querySelector(".k-toast.on.bad")?.textContent||"")', 20000) and not page.is_disabled('#r-start'), 'dead camera: a clear message, and Start works again')
         check(not errs, f'no script errors {errs[:3]}'); b.close()
 
 
@@ -134,5 +146,5 @@ with browser() as ctx:
     pg = ctx.new_page(); pg.goto(BASE + 'brand-kit/'); can = pg.evaluate("typeof VideoEncoder!=='undefined' && typeof AudioEncoder!=='undefined'"); pg.close()
     if can: c = video(ctx); audio(ctx, c)
     else: print('  this browser has no video encoder: skipped')
-if engine == 'chromium': recorder()
+if engine == 'chromium': recorder() == 'again' and recorder(False)
 finish('test_video')

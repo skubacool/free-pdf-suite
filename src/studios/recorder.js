@@ -17,7 +17,11 @@ function problem(e) {
 }
 // A page in the background gets no animation frames, so a small worker keeps time instead.
 const ticker = (fps, fn) => { const w = new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${1000 / fps})`], { type: 'text/javascript' }))); w.onmessage = fn; return () => w.terminate(); };
-const vid = async (stream) => { const v = h('video', { playsinline: true, autoplay: true }); v.muted = true; v.srcObject = stream; await v.play(); if (!v.videoWidth) await new Promise((r) => v.addEventListener('loadedmetadata', r, { once: true })); return v; };
+const vid = async (stream) => { const v = h('video', { playsinline: true, autoplay: true }); v.muted = true; v.srcObject = stream;
+  // Until a camera or screen sends its first picture, the browser may report an empty 2 x 2 one: wait for the real size.
+  const late = new Error(T('The camera or screen is not sending a picture. Close other programs that use the camera, then start again.', 'กล้องหรือหน้าจอยังไม่ส่งภาพ กรุณาปิดโปรแกรมอื่นที่ใช้กล้อง แล้วเริ่มใหม่'));
+  await new Promise((ok, no) => { const t = setTimeout(() => no(late), 12000), see = () => { if (v.videoWidth > 2) { clearTimeout(t); ok(); } }; ['loadedmetadata', 'resize', 'playing'].forEach((k) => v.addEventListener(k, see)); v.play().then(see, (e) => { clearTimeout(t); no(e); }); });
+  return v; };
 let r0 = null; // streams being set up
 function cleanup() { const r = rec || r0; if (r) { (r.streams || []).forEach((s) => s.getTracks().forEach((t) => t.stop())); if (r.stopTick) r.stopTick(); if (r.ac) r.ac.close().catch(() => {}); if (r.pip) document.exitPictureInPicture && document.pictureInPictureElement && document.exitPictureInPicture().catch(() => {}); } rec = r0 = null; start.disabled = false; pauseB.disabled = stopB.disabled = true; pauseB.textContent = T('Pause', 'หยุดชั่วคราว'); }
 
