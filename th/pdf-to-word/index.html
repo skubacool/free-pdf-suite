@@ -25,7 +25,7 @@
   <meta property="og:title" content="แปลง PDF เป็น Word ออนไลน์ ฟรี - ไม่ต้องอัปโหลดไฟล์" />
   <meta property="og:description" content="แปลงไฟล์ PDF เป็นเอกสาร Word ที่แก้ไขได้ ฟรี ไม่ต้องสมัครสมาชิก ทำงานในเบราว์เซอร์ ไฟล์ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์" />
   <meta property="og:url" content="https://upmypdf.com/th/pdf-to-word/" />
-  <meta property="og:site_name" content="Free PDF Suite" />
+  <meta property="og:site_name" content="upmypdf" />
   <meta property="og:image" content="https://upmypdf.com/og-image.png" />
   <meta property="og:locale" content="th_TH" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -85,7 +85,8 @@
 
 
   <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/tailwind.css?v=9" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tailwind.css?v=10" />
   <style>
     body { font-family:'IBM Plex Sans Thai', system-ui, sans-serif; }
     ::selection { background:#1F5FBF; color:#fff; }
@@ -116,7 +117,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../../app.js?v=45"></script>
+  <script defer src="../../app.js?v=46"></script>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased" data-ads="on" data-default-tool="pdf2word">
@@ -124,8 +125,8 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center gap-4">
       <a href="../" class="flex items-center gap-2.5 font-extrabold text-lg">
-        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-brand-600 text-white text-xl">&#x1F4C4;</span>
-        Free PDF Suite
+        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-brand-600 text-white text-xl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        upmypdf
       </a>
       <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
         <a href="../merge-pdf/" class="px-3 py-1.5 rounded-lg hover:bg-slate-100">รวมไฟล์</a>
@@ -244,7 +245,7 @@
         <a href="../../privacy-policy/" class="hover:text-slate-900">นโยบายความเป็นส่วนตัว</a>
       </nav>
       <div class="flex flex-col md:flex-row items-center gap-4 justify-between">
-        <div>&#169; <span id="year"></span> Free PDF Suite — เครื่องมือ PDF ฟรี ทำงานในเบราว์เซอร์</div>
+        <div>&#169; <span id="year"></span> upmypdf — เครื่องมือ PDF ฟรี ทำงานในเบราว์เซอร์</div>
         <div class="flex items-center gap-2 font-semibold text-emerald-700">&#x1F6E1;&#xFE0F; ไฟล์ไม่ออกจากเครื่องคุณ</div>
       </div>
     </div>

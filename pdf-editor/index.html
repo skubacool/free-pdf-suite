@@ -25,7 +25,7 @@
   <meta property="og:title" content="Free PDF Editor Online - Edit Text, Images & Pages" />
   <meta property="og:description" content="Edit a PDF free: type directly on the page in the same font, change pictures, add text, highlight, draw, sign and reorder pages. 100% private, in your browser. No sign-up." />
   <meta property="og:url" content="https://upmypdf.com/pdf-editor/" />
-  <meta property="og:site_name" content="Free PDF Suite" />
+  <meta property="og:site_name" content="upmypdf" />
   <meta property="og:image" content="https://upmypdf.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -43,7 +43,8 @@
 
 
   <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/tailwind.css?v=9" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tailwind.css?v=10" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -61,7 +62,7 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Free PDF Suite", "item": "https://upmypdf.com/" },
+      { "@type": "ListItem", "position": 1, "name": "upmypdf", "item": "https://upmypdf.com/" },
       { "@type": "ListItem", "position": 2, "name": "PDF Editor", "item": "https://upmypdf.com/pdf-editor/" }
     ]
   }
@@ -381,6 +382,7 @@
     .pe-float svg { width:18px; height:18px; }
     .pe-float .danger { color:#dc2626; }
     .pe-fmt-font { font-size:13px; font-weight:600; color:#334155; padding:0 8px; max-width:150px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-right:1px solid var(--pe-line); }
+    .pe-fmt-pick { height:32px; max-width:132px; border:1px solid #cbd5e1; border-radius:7px; font-size:13px; background:#fff; }
     #pe-fmt-size { width:54px; height:32px; border:1px solid #cbd5e1; border-radius:7px; text-align:center; font-size:14px; }
     #pe-fmt-color { width:30px; height:30px; border:0; padding:0; background:none; cursor:pointer; }
     .pe-float .pe-fmt-ok { background:var(--pe-brand); color:#fff; font-weight:700; padding:0 14px; }
@@ -481,14 +483,14 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=45"></script>
+  <script defer src="../app.js?v=46"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 <body class="pe-body" data-ads="on">
 <div id="pe-app" data-pt="edit">
   <header class="pe-top">
     <button type="button" id="pe-left-open" class="pe-iconbtn" title="All tools" aria-label="Show or hide all tools"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <a href="../" class="pe-brand" title="upmypdf home"><span class="pe-logo">PDF</span><span class="pe-brandtxt">upmypdf</span></a>
+    <a href="../" class="pe-brand" title="upmypdf home"><span class="pe-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="pe-brandtxt">upmypdf</span></a>
     <span id="pe-docname" class="pe-docname">PDF Editor</span>
     <span id="pe-changes" class="pe-changes"></span>
     <div class="pe-topright">
@@ -718,6 +720,7 @@
   <!-- floating format bar while typing -->
   <div id="pe-fmt" class="pe-float" role="toolbar" aria-label="Text format">
     <span id="pe-fmt-font" class="pe-fmt-font">Font</span>
+    <select id="pe-fmt-pick" class="pe-fmt-pick" title="Use one of the fonts hosted on this site: the same on every device" aria-label="Choose a font"><option value="">Same font</option></select>
     <button type="button" id="pe-fmt-minus" title="Smaller" aria-label="Smaller">−</button>
     <input type="number" id="pe-fmt-size" step="0.5" min="2" aria-label="Font size" />
     <button type="button" id="pe-fmt-plus" title="Bigger" aria-label="Bigger">+</button>
@@ -1637,7 +1640,7 @@
 </section>
   <footer class="bg-white border-t border-slate-200 mt-10">
     <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col md:flex-row items-center gap-4 justify-between text-sm text-slate-500">
-      <div>© <span id="year"></span> Free PDF Suite — Free, private, in-browser PDF tools.</div>
+      <div>© <span id="year"></span> upmypdf — Free, private, in-browser PDF tools.</div>
       <nav class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a href="../merge-pdf/" class="hover:text-slate-900">Merge PDF</a>
         <a href="../split-pdf/" class="hover:text-slate-900">Split PDF</a>

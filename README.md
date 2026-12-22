@@ -1,4 +1,4 @@
-# Free PDF Suite
+# upmypdf
 
 **Live site:** https://upmypdf.com/
 

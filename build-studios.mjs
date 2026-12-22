@@ -12,6 +12,14 @@ const ENTRIES = {
   'photostudio': 'src/studios/photostudio.js',
   'compare': 'src/studios/compare.js',
   'a11y': 'src/studios/a11y.js',
+  'design': 'src/studios/design.js',
+  'video': 'src/studios/video.js',
+  'audio': 'src/studios/audio.js',
+  'recorder': 'src/studios/recorder.js',
+  'subtitles': 'src/studios/subtitles.js',
+  'vector': 'src/studios/vector.js',
+  'photodev': 'src/studios/photodev.js',
+  'brandkit': 'src/studios/brandkit.js',
 };
 const want = process.argv.slice(2);
 for (const [name, entry] of Object.entries(ENTRIES)) {

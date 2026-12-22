@@ -25,7 +25,7 @@
   <meta property="og:title" content="Excel to PDF Online Free - Convert XLSX, XLS & CSV to PDF" />
   <meta property="og:description" content="Convert Excel and CSV spreadsheets to PDF. Files never leave your device." />
   <meta property="og:url" content="https://upmypdf.com/excel-to-pdf/" />
-  <meta property="og:site_name" content="Free PDF Suite" />
+  <meta property="og:site_name" content="upmypdf" />
   <meta property="og:image" content="https://upmypdf.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -38,7 +38,7 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Excel to PDF — Free PDF Suite",
+    "name": "Excel to PDF — upmypdf",
     "url": "https://upmypdf.com/excel-to-pdf/",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any (Web Browser)",
@@ -51,7 +51,7 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Free PDF Suite", "item": "https://upmypdf.com/" },
+      { "@type": "ListItem", "position": 1, "name": "upmypdf", "item": "https://upmypdf.com/" },
       { "@type": "ListItem", "position": 2, "name": "Excel to PDF", "item": "https://upmypdf.com/excel-to-pdf/" }
     ]
   }
@@ -89,7 +89,8 @@
 
 
   <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/tailwind.css?v=9" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tailwind.css?v=10" />
   <style>
     ::selection { background:#1F5FBF; color:#fff; }
     .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
@@ -133,7 +134,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=45"></script>
+  <script defer src="../app.js?v=46"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 
@@ -142,8 +143,8 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center gap-4">
       <a href="../" class="flex items-center gap-2.5 font-extrabold text-lg">
-        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-brand-600 text-white text-xl">📄</span>
-        Free PDF Suite
+        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-brand-600 text-white text-xl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        upmypdf
       </a>
       <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
         <a href="../merge-pdf/"    class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900">Merge</a>
@@ -1319,7 +1320,7 @@
 
   <footer class="bg-white border-t border-slate-200 mt-10">
     <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col md:flex-row items-center gap-4 justify-between text-sm text-slate-500">
-      <div>© <span id="year"></span> Free PDF Suite — Free, private, in-browser PDF tools.</div>
+      <div>© <span id="year"></span> upmypdf — Free, private, in-browser PDF tools.</div>
       <nav class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a href="../merge-pdf/" class="hover:text-slate-900">Merge PDF</a>
         <a href="../split-pdf/" class="hover:text-slate-900">Split PDF</a>

@@ -24,17 +24,17 @@
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Free PDF Suite — Private, In-Browser PDF Tools" />
+  <meta property="og:title" content="upmypdf — Private, In-Browser PDF Tools" />
   <meta property="og:description" content="Merge, split, compress, unlock, sign and convert PDFs for free. 100% client-side: files never leave your device." />
   <meta property="og:url" content="https://upmypdf.com/change-pdf-bg-color/" />
-  <meta property="og:site_name" content="Free PDF Suite" />
+  <meta property="og:site_name" content="upmypdf" />
   <meta property="og:image" content="https://upmypdf.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://upmypdf.com/og-image.png" />
-  <meta name="twitter:title" content="Free PDF Suite — Private, In-Browser PDF Tools" />
+  <meta name="twitter:title" content="upmypdf — Private, In-Browser PDF Tools" />
   <meta name="twitter:description" content="Merge, split, compress, unlock, sign and convert PDFs for free — without uploading anything." />
 
   <!-- Structured data: WebApplication -->
@@ -42,7 +42,7 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Free PDF Suite",
+    "name": "upmypdf",
     "url": "https://upmypdf.com/change-pdf-bg-color/",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any (Web Browser)",
@@ -61,7 +61,7 @@
       {
         "@type": "Question",
         "name": "Are these online PDF tools really free?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Yes. All fourteen tools on Free PDF Suite — merge, split, rotate, compress, unlock, protect, sign, page numbers, watermark, type on PDF and every converter — are completely free with no sign-up, no forced watermarks and no daily limits. The site is supported by advertising." }
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. All fourteen tools on upmypdf — merge, split, rotate, compress, unlock, protect, sign, page numbers, watermark, type on PDF and every converter — are completely free with no sign-up, no forced watermarks and no daily limits. The site is supported by advertising." }
       },
       {
         "@type": "Question",
@@ -101,7 +101,7 @@
       {
         "@type": "Question",
         "name": "Which browsers and devices are supported?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Free PDF Suite works in all modern browsers — Chrome, Edge, Firefox and Safari — on Windows, macOS, Linux, Android and iOS. No installation or browser extension is needed." }
+        "acceptedAnswer": { "@type": "Answer", "text": "upmypdf works in all modern browsers — Chrome, Edge, Firefox and Safari — on Windows, macOS, Linux, Android and iOS. No installation or browser extension is needed." }
       }
     ]
   }
@@ -123,7 +123,8 @@
 
   <!-- Tailwind CSS -->
   <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/tailwind.css?v=9" />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tailwind.css?v=10" />
   <style>
     ::selection { background:#1F5FBF; color:#fff; }
 
@@ -185,7 +186,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script defer src="../app.js?v=45"></script>
+  <script defer src="../app.js?v=46"></script>
   <!-- Optional backend scaffolding (Nhost) — inert until configured in nhost.js -->
   <script type="module" src="../nhost.js"></script>
 </head>
@@ -196,8 +197,8 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center gap-4">
       <button data-home onclick="window.location.href='../'" class="flex items-center gap-2.5 font-extrabold text-lg">
-        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-brand-600 text-white text-xl">📄</span>
-        Free PDF Suite
+        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-brand-600 text-white text-xl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        upmypdf
       </button>
       <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
         <a href="../merge-pdf/"    class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900">Merge</a>
@@ -2307,11 +2308,11 @@
       <div class="mt-8 border-t border-slate-200">
         <details class="faq border-b border-slate-200 py-4" open>
           <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold">Are these online PDF tools really free?</summary>
-          <p class="mt-2.5 text-slate-600">Yes. All fourteen tools on Free PDF Suite — merge, split, rotate, compress, unlock, protect, sign, page numbers, watermark, type on PDF and every converter — are completely free with no sign-up, no forced watermarks and no daily limits. The site is supported by advertising, which keeps the tools free for everyone.</p>
+          <p class="mt-2.5 text-slate-600">Yes. All fourteen tools on upmypdf — merge, split, rotate, compress, unlock, protect, sign, page numbers, watermark, type on PDF and every converter — are completely free with no sign-up, no forced watermarks and no daily limits. The site is supported by advertising, which keeps the tools free for everyone.</p>
         </details>
         <details class="faq border-b border-slate-200 py-4">
           <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold">Are my PDF files uploaded to a server?</summary>
-          <p class="mt-2.5 text-slate-600">No. All processing happens locally inside your web browser using modern JavaScript libraries. Your documents are never transmitted over the network — there is no server-side processing at all. That makes Free PDF Suite suitable for confidential contracts, invoices, medical records and personal documents.</p>
+          <p class="mt-2.5 text-slate-600">No. All processing happens locally inside your web browser using modern JavaScript libraries. Your documents are never transmitted over the network — there is no server-side processing at all. That makes upmypdf suitable for confidential contracts, invoices, medical records and personal documents.</p>
         </details>
         <details class="faq border-b border-slate-200 py-4">
           <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold">Can I split a PDF or extract only certain pages?</summary>
@@ -2339,7 +2340,7 @@
         </details>
         <details class="faq border-b border-slate-200 py-4">
           <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold">Which browsers and devices are supported?</summary>
-          <p class="mt-2.5 text-slate-600">Free PDF Suite works in all modern browsers — Chrome, Edge, Firefox and Safari — on Windows, macOS, Linux, Android and iOS. No installation, plug-in or browser extension is needed.</p>
+          <p class="mt-2.5 text-slate-600">upmypdf works in all modern browsers — Chrome, Edge, Firefox and Safari — on Windows, macOS, Linux, Android and iOS. No installation, plug-in or browser extension is needed.</p>
         </details>
       </div>
     </div>
@@ -2348,7 +2349,7 @@
   <!-- ================= FOOTER ================= -->
   <footer class="bg-white border-t border-slate-200">
     <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col md:flex-row items-center gap-4 justify-between text-sm text-slate-500">
-      <div>© <span id="year"></span> Free PDF Suite — Free, private, in-browser PDF tools.</div>
+      <div>© <span id="year"></span> upmypdf — Free, private, in-browser PDF tools.</div>
       <nav class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a href="../merge-pdf/" class="hover:text-slate-900">Merge PDF</a>
         <a href="../split-pdf/" class="hover:text-slate-900">Split PDF</a>

@@ -1,3 +1,6 @@
+import { loadSiteFont } from '../sitefonts.js';
+
+const SIG = 'UPM Signature'; // hosted Thai + English script, the same on every device
 export function initSignTool(appHelpers) {
   const {
     $, $$, setupDropzone, hideResult, setStatus, loadPdfJs, renderPreview, fmtBytes,
@@ -92,6 +95,7 @@ export function initSignTool(appHelpers) {
 
   // 3. Typing Logic
   const typeText = $('#sig-type-text');
+  typeText.style.fontFamily = `"${SIG}"`;
   typeText.addEventListener('input', () => {
     if (state.mode === 'type') syncDataUrl();
   });
@@ -116,13 +120,15 @@ export function initSignTool(appHelpers) {
   });
 
   // 5. Syncing DataUrl from active mode
-  const syncDataUrl = () => {
+  const syncDataUrl = async () => {
     if (state.mode === 'draw') {
       // Check if canvas is empty
       const d = ctx.getImageData(0, 0, pad.width, pad.height).data;
       const isEmpty = !d.some(c => c !== 0);
       state.dataUrl = isEmpty ? null : pad.toDataURL('image/png');
     } else if (state.mode === 'type') {
+      try { await loadSiteFont('Charmonman', SIG); } catch (e) { setStatus('sign', `❌ ${e.message}`, 'error'); return; }
+      if (state.mode !== 'type') return;
       const text = typeText.value.trim();
       if (!text) {
         state.dataUrl = null;
@@ -131,7 +137,7 @@ export function initSignTool(appHelpers) {
         const tCtx = tCanvas.getContext('2d');
         tCanvas.width = 500;
         tCanvas.height = 200;
-        tCtx.font = "60px 'Segoe Script', 'Brush Script MT', 'Lucida Handwriting', cursive";
+        let px = 64; do { px -= 4; tCtx.font = `700 ${px}px "${SIG}"`; } while (px > 16 && tCtx.measureText(text).width > 480);
         tCtx.fillStyle = '#000';
         tCtx.textAlign = 'center';
         tCtx.textBaseline = 'middle';

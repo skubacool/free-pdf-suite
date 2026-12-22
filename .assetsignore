@@ -1,0 +1,19 @@
+# Cloudflare uploads this folder as the website: leave out everything that is not part of it.
+# (.git alone is over the 25 MB limit for one file and made every build fail.)
+.git
+.github
+.claude
+.gitignore
+.assetsignore
+node_modules
+/src
+/tests
+/scratch
+/README.md
+/MARKETING.md
+/package.json
+/package-lock.json
+/build-studios.mjs
+/vite.config.js
+/tailwind.config.cjs
+/wrangler.jsonc

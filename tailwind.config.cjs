@@ -13,7 +13,9 @@ module.exports = {
         slate: { 50: '#F4F6F9', 600: '#4F5B6B', 800: '#1B2E4D', 900: '#12233F' },
       },
       borderRadius: { lg: '0.375rem', xl: '0.5rem', '2xl': '0.625rem' },
-      fontFamily: { sans: ['IBM Plex Sans Thai', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'] },
+      fontFamily: { sans: ['IBM Plex Sans Thai', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'],
+        // text boxes hold extracted Thai text: a device's code font has no Thai letters
+        mono: ['IBM Plex Sans Thai', 'ui-monospace', 'monospace'] },
     },
   },
 };

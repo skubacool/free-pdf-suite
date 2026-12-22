@@ -8,6 +8,7 @@
 // Every action is applied to the real PDF straight away and the page is re-drawn from
 // it, so the screen always shows exactly what you will download. Undo / redo keep the
 // previous versions in memory. Nothing leaves the browser.
+import { siteFont, siteFontBytes, loadSiteFont, fontOptions } from '../sitefonts.js';
 import { extractLines, addTextLayer, fixMsThai, rangeBox } from './textlayer.js';
 import { findPersonalData, maskValue, PDPA_TYPES } from './pepdpa.js';
 import { parseFontName, resolveFont } from './fontmatch.js';
@@ -707,6 +708,7 @@ export function initPdfEditor() {
       ed.style.font = state.fontCss ? state.fontCss.font(px) : `${state.bold ? 700 : 400} ${px}px sans-serif`;
       if (state.fullFace) ed.style.fontFamily = `"${state.fullFace}", ${(state.fontCss ? state.fontCss.font(10) : '10px sans-serif').replace(/^.*?10px\s+/, '')}`;
       if (state.bold !== s.bold) ed.style.fontWeight = state.bold ? '700' : '400';
+      if (state.pick) { ed.style.fontFamily = `"${state.pick}"`; ed.style.fontWeight = state.bold ? '700' : '400'; }
       ed.style.color = state.color;
       ed.style.lineHeight = `${h}px`;
       ed.style.textAlign = state.align === 'auto' ? s.autoAlign : state.align;
@@ -757,6 +759,7 @@ export function initPdfEditor() {
     const f = $('#pe-fmt');
     const s = state.s;
     $('#pe-fmt-font').textContent = (s.isNew && s.tpl ? parseFontName(s.tpl.rawName).family : parseFontName(s.rawName).family) || 'Font';
+    if ($('#pe-fmt-pick')) $('#pe-fmt-pick').value = state.pick || '';
     $('#pe-fmt-size').value = Math.round(state.size * 10) / 10;
     $('#pe-fmt-bold').classList.toggle('on', state.bold);
     $('#pe-fmt-color').value = state.color;
@@ -773,6 +776,7 @@ export function initPdfEditor() {
   const hideFmt = () => $('#pe-fmt').classList.remove('show');
 
   // finish typing: write it into the PDF (keep=true) or throw it away
+  const pickedFont = async (state) => (state.pick ? { family: siteFont(state.pick).label, bytes: new Uint8Array(await siteFontBytes(state.pick, state.bold)), w: state.bold ? 700 : 400 } : undefined);
   async function endEdit(keep) {
     forms.flush();
     const state = st.editing;
@@ -784,10 +788,10 @@ export function initPdfEditor() {
     state.el.remove();
     const p = pageEl(state.n); if (p) $$('.pe-line', p.ov).forEach((d) => d.classList.remove('dim'));
     const s = state.s;
-    const changed = text !== state.orig || state.size !== s.size || state.bold !== s.bold || state.colorTouched || state.align !== 'auto';
+    const changed = text !== state.orig || state.size !== s.size || state.bold !== s.bold || state.colorTouched || state.align !== 'auto' || !!state.pick;
     if (!keep || !changed || (s.isNew && !text.trim())) return;
     const e = { text: s.isNew ? text.trim() : text, size: state.size, bold: state.bold, align: state.align, color: state.colorTouched ? hexToRgb(state.color) : null };
-    const info = await commit(s.isNew ? 'Adding text…' : 'Changing text…', (doc) => writeLine(doc, state.n, s, e), [state.n]);
+    const info = await commit(s.isNew ? 'Adding text…' : 'Changing text…', async (doc) => writeLines(doc, state.n, [{ s, e, picFont: await pickedFont(state) }]), [state.n]);
     if (info && info.raster) toast('This page could not be edited as text, so it was re-drawn as a sharp image with searchable text.', 'warn');
     else if (info && info.missing) toast(`Some characters (${info.missing}) are not in this PDF's copy of the font, so the closest match was used.`, 'warn');
   }
@@ -992,6 +996,18 @@ export function initPdfEditor() {
   $('#pe-fmt-color').addEventListener('input', () => { if (!st.editing) return; st.editing.color = $('#pe-fmt-color').value; st.editing.colorTouched = true; fmtChange(); });
   $$('#pe-fmt [data-align]').forEach((b) => b.addEventListener('click', () => { if (!st.editing) return; st.editing.align = st.editing.align === b.dataset.align ? 'auto' : b.dataset.align; $$('#pe-fmt [data-align]').forEach((q) => q.classList.toggle('on', q.dataset.align === st.editing.align)); fmtChange(); st.editing.el.focus(); }));
   $('#pe-fmt-done').addEventListener('click', () => endEdit(true));
+  // any font hosted on the site, for the text being edited: the same choice on every device
+  const pick = $('#pe-fmt-pick');
+  if (pick) {
+    pick.append(...fontOptions(document.documentElement.lang === 'th'));
+    pick.addEventListener('change', async () => {
+      const state = st.editing; if (!state) return;
+      const id = pick.value;
+      if (id) { try { await loadSiteFont(id); } catch (e) { toast(e.message, 'error'); pick.value = state.pick || ''; return; } }
+      if (st.editing !== state) return;
+      state.pick = id || null; fmtChange(); state.el.focus();
+    });
+  }
   // Desktop Chrome / Edge can hand over the fonts installed on this computer (after the user
   // allows it). Office PCs have Angsana, Cordia, Browallia, Tahoma, Calibri ...: with them,
   // letters the PDF's copy of the font lacks are written in that exact font too.
@@ -1024,7 +1040,7 @@ export function initPdfEditor() {
   });
   $('#pe-fmt-cancel').addEventListener('click', () => endEdit(false));
   // keep focus in the text while using the bar
-  $('#pe-fmt').addEventListener('pointerdown', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
+  $('#pe-fmt').addEventListener('pointerdown', (e) => { if (!e.target.closest('input, select')) e.preventDefault(); });
 
   // ---------------------------------------------------------------- pictures
   function imgPointer(e, n, i, img, d, vp) {
@@ -1244,11 +1260,12 @@ export function initPdfEditor() {
     cv.addEventListener('pointermove', (e) => { if (!sig.drawing) return; ctx.lineTo(...pos(e)); ctx.stroke(); sig.has = true; });
     cv.addEventListener('pointerup', () => { sig.drawing = false; });
     $('#pe-sign-clear').addEventListener('click', () => { ctx.clearRect(0, 0, cv.width, cv.height); sig.has = false; $('#pe-sign-type').value = ''; });
-    $('#pe-sign-type').addEventListener('input', () => {
+    $('#pe-sign-type').addEventListener('input', async () => {
+      try { await loadSiteFont('Charmonman', 'UPM Signature'); } catch (e) { toast(e.message, 'error'); return; }
       ctx.clearRect(0, 0, cv.width, cv.height);
       const t = $('#pe-sign-type').value; sig.has = !!t.trim();
       ctx.fillStyle = $('#pe-sign-color').value; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-      ctx.font = `64px "Segoe Script","Brush Script MT","Lucida Handwriting",cursive`;
+      ctx.font = '700 64px "UPM Signature"';
       ctx.fillText(t, cv.width / 2, cv.height / 2, cv.width - 20);
     });
     $('#pe-sign-cancel').addEventListener('click', () => $('#pe-sign').classList.remove('show'));
@@ -1463,6 +1480,7 @@ export function initPdfEditor() {
       const px = state.size * z;
       ed.style.font = state.fontCss ? state.fontCss.font(px) : `${state.bold ? 700 : 400} ${px}px sans-serif`;
       if (state.bold !== first.bold) ed.style.fontWeight = state.bold ? '700' : '400';
+      if (state.pick) { ed.style.fontFamily = `"${state.pick}"`; ed.style.fontWeight = state.bold ? '700' : '400'; }
       ed.style.color = state.color;
       ed.style.lineHeight = `${para.gap * (state.size / first.size) * z}px`;
       ed.style.textAlign = state.align === 'auto' ? para.align : state.align;
@@ -1533,7 +1551,7 @@ export function initPdfEditor() {
     const text = state.el.innerText;
     state.el.remove(); $$('.pe-paracover', p.ov).forEach((d) => d.remove());
     $$('.pe-line', p.ov).forEach((d) => d.classList.remove('dim'));
-    const changed = text.replace(/\s+/g, ' ').trim() !== state.orig.replace(/\s+/g, ' ').trim() || state.size !== first.size || state.bold !== first.bold || state.colorTouched || state.align !== 'auto';
+    const changed = text.replace(/\s+/g, ' ').trim() !== state.orig.replace(/\s+/g, ' ').trim() || state.size !== first.size || state.bold !== first.bold || state.colorTouched || state.align !== 'auto' || !!state.pick;
     if (!keep || !changed) return;
     const gap = para.gap * (state.size / first.size);
     const color = state.colorTouched ? hexToRgb(state.color) : null;
@@ -1552,7 +1570,7 @@ export function initPdfEditor() {
     // old lines no longer needed are erased
     const used = new Set(items.map((it) => it.s));
     para.lines.forEach((q) => { if (!used.has(q)) items.push({ s: q, e: { text: '', size: q.size, bold: q.bold, align: 'left', color: null } }); });
-    const info = await commit('Changing paragraph…', (doc) => writeLines(doc, state.n, items), [state.n]);
+    const info = await commit('Changing paragraph…', async (doc) => { const f = await pickedFont(state); if (f) items.forEach((it) => { it.picFont = f; }); return writeLines(doc, state.n, items); }, [state.n]);
     if (info && info.raster) toast('This page could not be edited as text, so it was re-drawn as a sharp image with searchable text.', 'warn');
     else if (info && info.missing) toast(`Some characters (${info.missing}) are not in this PDF's copy of the font, so the closest match was used.`, 'warn');
     // runs into whatever is under it?
