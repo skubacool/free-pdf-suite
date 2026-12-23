@@ -140,7 +140,7 @@ export async function takeSent(slug) {
 async function readSent(slug) {
   let it = HOST && HOST.take(slug); // inside /studio/ files are passed directly
   if (!it) { it = await kvGet(`handoff:${slug}`); await kvDel(`handoff:${slug}`); }
-  return it ? { file: new File([it.file], it.name || 'file', { type: it.type || '' }), extra: it.extra || {} } : null;
+  return it ? { file: new File([it.file], it.name || 'file', { type: it.type || '' }), extra: it.extra || {}, more: it.more || [] } : null;
 }
 /** Handles a file sent to this tool: when the page opens, and later while it stays open in /studio/. */
 export async function receive(slug, fn) {

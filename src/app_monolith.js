@@ -620,7 +620,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   //    <body data-default-tool="..."> and ship without #home-view. They never
   //    write to the URL, so each route remains a clean, individually indexable
   //    document with its own immutable <head> metadata.
-  const TOOLS = ['editimages', 'rmwatermark', 'merge', 'split', 'rotate', 'compress', 'unlock', 'protect', 'sign', 'seal', 'type', 'pagenum', 'watermark', 'word2pdf', 'pdf2word', 'img2pdf', 'pdf2jpg', 'pdf2png', 'grayscale', 'redact', 'extractimg', 'addpage', 'pdf2ppt', 'pdf2excel', 'excel2pdf', 'delete', 'organize', 'crop', 'nup', 'ocr', 'targetsize', 'pdf2text', 'pdf2md', 'pdf2html', 'text2pdf', 'wordcount', 'metaview', 'metaedit', 'metaremove', 'flatten', 'unannotate', 'reverse', 'duplicate', 'interleave', 'zippdf', 'resize', 'invert', 'flip', 'scanned', 'longpage', 'split-horiz', 'addcover', 'removeblank', 'pdf2webp', 'svg2pdf', 'md2pdf', 'bgcolor', 'dimensions', 'links', 'compare', 'booklet', 'formfiller', 'png2pdf', 'webp2pdf', 'bmp2pdf', 'gif2pdf', 'tiff2pdf', 'divide', 'addimage', 'embedfile', 'extractfiles', 'xml2pdf', 'inspect', 'html2pdf', 'imgcompress', 'imgresize', 'imgconvert', 'heic2jpg', 'imgtargetsize', 'imgcrop', 'photoid', 'imgbgremove', 'imgocr', 'imgrotate', 'imgwatermark', 'imground', 'faviconmk', 'imgpalette', 'imgmerge', 'scan', 'letterhead', 'pdfgrid', 'headfoot', 'bates', 'qrcode', 'textdiff', 'batchrename', 'highlighter', 'bookmark', 'tableextract', 'invoice', 'imagecollage', 'workspace', 'erase', 'edittext', 'annotate', 'formcreate', 'certsign', 'findredact', 'pdfa'];
+  const TOOLS = ['everyday', 'editimages','rmwatermark', 'merge', 'split', 'rotate', 'compress', 'unlock', 'protect', 'sign', 'seal', 'type', 'pagenum', 'watermark', 'word2pdf', 'pdf2word', 'img2pdf', 'pdf2jpg', 'pdf2png', 'grayscale', 'redact', 'extractimg', 'addpage', 'pdf2ppt', 'pdf2excel', 'excel2pdf', 'delete', 'organize', 'crop', 'nup', 'ocr', 'targetsize', 'pdf2text', 'pdf2md', 'pdf2html', 'text2pdf', 'wordcount', 'metaview', 'metaedit', 'metaremove', 'flatten', 'unannotate', 'reverse', 'duplicate', 'interleave', 'zippdf', 'resize', 'invert', 'flip', 'scanned', 'longpage', 'split-horiz', 'addcover', 'removeblank', 'pdf2webp', 'svg2pdf', 'md2pdf', 'bgcolor', 'dimensions', 'links', 'compare', 'booklet', 'formfiller', 'png2pdf', 'webp2pdf', 'bmp2pdf', 'gif2pdf', 'tiff2pdf', 'divide', 'addimage', 'embedfile', 'extractfiles', 'xml2pdf', 'inspect', 'html2pdf', 'imgcompress', 'imgresize', 'imgconvert', 'heic2jpg', 'imgtargetsize', 'imgcrop', 'photoid', 'imgbgremove', 'imgocr', 'imgrotate', 'imgwatermark', 'imground', 'faviconmk', 'imgpalette', 'imgmerge', 'scan', 'letterhead', 'pdfgrid', 'headfoot', 'bates', 'qrcode', 'textdiff', 'batchrename', 'highlighter', 'bookmark', 'tableextract', 'invoice', 'imagecollage', 'workspace', 'erase', 'edittext', 'annotate', 'formcreate', 'certsign', 'findredact', 'pdfa'];
   const DEDICATED_TOOL = document.body.dataset.defaultTool || '';
   const activate = (view, scroll = true) => {
     const isTool = TOOLS.includes(view);
@@ -6146,6 +6146,8 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
     return v || null;
   };
 
+  window.appHandoffPut = handoffPut; // the home page's "Open any file" (src/home.js)
+
   // Offer "keep going" buttons on a finished result, so the output can move
   // straight into the next tool without a download/re-upload round trip.
   function chainButtons(tool) {
@@ -6240,6 +6242,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       const file = new File([rec.buf], rec.name || 'file', { type: rec.type || '' });
       const dt = new DataTransfer();
       dt.items.add(file);
+      if (input.multiple) (rec.more || []).forEach((f) => dt.items.add(new File([f.buf], f.name || 'file', { type: f.type || '' })));
       input.files = dt.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
       setStatus(rec.target, `✅ Opened ${rec.name} — nothing was uploaded.`, 'success');
@@ -6325,7 +6328,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   // locally on their device) for faster repeat access.
   (() => {
     const cards = document.querySelectorAll('.toolcard');
-    if (!cards.length) return;
+    if (!cards.length || document.querySelector('.hm-grid')) return; // the home page has its own "Your tools" (src/home.js)
     let list = [];
     try { list = JSON.parse(localStorage.getItem('upmypdf_recent') || '[]'); } catch (_) {}
     list = list.filter((r) => r && r.url && r.name);
@@ -6341,57 +6344,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
     anchor.parentElement.insertBefore(wrap, anchor);
   })();
 
-  // ------------------------------------------------------ homepage tool search
-  // Live-filter the tool grid on hub pages so the growing catalogue stays
-  // browsable. Hides category headings whose tools are all filtered out.
-  (() => {
-    const cards = [...document.querySelectorAll('.toolcard')];
-    if (cards.length <= 8) return;
-    let input = document.getElementById('search-tools');
-    let empty = document.getElementById('search-empty');
-    const clearBtn = document.getElementById('search-clear');
-    // Hub pages without a static search box (e.g. locale homepages): inject one.
-    if (!input) {
-      const firstGrid = cards[0].parentElement;
-      const anchor = (firstGrid.previousElementSibling && firstGrid.previousElementSibling.tagName === 'H2') ? firstGrid.previousElementSibling : firstGrid;
-      const box = document.createElement('div');
-      box.className = 'max-w-2xl mx-auto relative mb-8';
-      box.innerHTML = '<span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">🔍</span>'
-        + '<input type="search" id="search-tools" autocomplete="off" style="padding-left:2.9rem;font-size:1.05rem" class="w-full py-4 bg-white border border-slate-300 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-900" />';
-      anchor.parentElement.insertBefore(box, anchor);
-      input = box.querySelector('#search-tools');
-    }
-    if (!empty) {
-      empty = document.createElement('p');
-      empty.id = 'search-empty';
-      empty.className = 'hidden mt-4 text-slate-500';
-      (input.closest('div') || input).insertAdjacentElement('afterend', empty);
-    }
-    input.setAttribute('placeholder', `Search ${cards.length} PDF tools — merge, compress, sign, convert…`);
-    const grids = [...new Set(cards.map((c) => c.parentElement))];
-    const apply = () => {
-      const raw = input.value.trim();
-      const q = raw.toLowerCase();
-      let anyVisible = false;
-      cards.forEach((c) => { const hit = !q || c.textContent.toLowerCase().includes(q); c.style.display = hit ? '' : 'none'; if (hit) anyVisible = true; });
-      grids.forEach((g) => {
-        const vis = [...g.querySelectorAll('.toolcard')].some((c) => c.style.display !== 'none');
-        g.style.display = vis ? '' : 'none';
-        const h = g.previousElementSibling;
-        if (h && h.tagName === 'H2') h.style.display = vis ? '' : 'none';
-      });
-      if (clearBtn) clearBtn.classList.toggle('hidden', !raw);
-      const noHits = !!raw && !anyVisible;
-      empty.classList.toggle('hidden', !noHits);
-      if (noHits) empty.textContent = `No tools match “${raw}”. Try “merge”, “compress”, or “convert”.`;
-    };
-    input.addEventListener('input', apply);
-    if (clearBtn) clearBtn.addEventListener('click', () => { input.value = ''; apply(); input.focus(); });
-    // Press "/" anywhere to jump to search (unless already typing in a field).
-    document.addEventListener('keydown', (e) => {
-      if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); input.focus(); }
-    });
-  })();
+  // The home page tool search lives in src/search.js.
 
   // ----------------------------------------------------------------- DARK MODE
   // The prebuilt Tailwind has no dark: variants, so dark mode is a hand-written

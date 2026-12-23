@@ -1,5 +1,9 @@
 import './fastsave.js'; // first: faster pdf-lib saving for every tool
 import './shelf.js'; // the shared file shelf (window.upmypdfShelf) for every page
+import { initTextSize } from './textsize.js';
+import { initSearch } from './search.js';
+import { initTopbar } from './topbar.js';
+import { initHome } from './home.js';
 import './app_monolith.js';
 import { initPdfGrid } from './tools/pdfgrid.js';
 import { initHeadFoot } from './tools/headfoot.js';
@@ -39,6 +43,10 @@ const safe = (fn) => { try { fn(); } catch (e) { console.warn('[upmypdf] module 
 
 document.addEventListener('DOMContentLoaded', () => {
   safe(() => initHouseAds());
+  safe(() => initTextSize());
+  safe(() => initTopbar());
+  safe(() => initHome({ handoffPut: window.appHandoffPut }));
+  safe(() => initSearch());
   safe(() => initPdfGrid());
   safe(() => initHeadFoot());
   safe(() => initBates());

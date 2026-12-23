@@ -11,8 +11,12 @@
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
+    "jsbarcode": "^3.12.3",
+    "lucide-static": "^1.96.0",
+    "qrcode-generator": "^2.0.4",
     "tailwindcss": "^3.4.19",
     "terser": "^5.51.4",
-    "vite": "^6.4.6"
+    "vite": "^6.4.6",
+    "zxing-wasm": "^3.1.9"
   }
 }

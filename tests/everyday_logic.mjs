@@ -1,0 +1,45 @@
+// Rules of the everyday tools, checked against known answers. Run: node tests/everyday_logic.mjs
+import * as L from '../src/studios/everyday/logic.js';
+let bad = 0; const eq = (a, b, m) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) { bad++; console.log('  FAIL', m, x, '!=', y); } };
+const th = (s) => L.bahtTextTh(L.toSatang(s));
+for (const [a, b] of [['0', 'ศูนย์บาทถ้วน'], ['1', 'หนึ่งบาทถ้วน'], ['10', 'สิบบาทถ้วน'], ['11', 'สิบเอ็ดบาทถ้วน'], ['21', 'ยี่สิบเอ็ดบาทถ้วน'], ['101', 'หนึ่งร้อยเอ็ดบาทถ้วน'], ['1,250.50', 'หนึ่งพันสองร้อยห้าสิบบาทห้าสิบสตางค์'], ['0.25', 'ยี่สิบห้าสตางค์'], ['1000000', 'หนึ่งล้านบาทถ้วน'], ['1000001', 'หนึ่งล้านเอ็ดบาทถ้วน'], ['11000000', 'สิบเอ็ดล้านบาทถ้วน'], ['1000000000000', 'หนึ่งล้านล้านบาทถ้วน'], ['123456789.01', 'หนึ่งร้อยยี่สิบสามล้านสี่แสนห้าหมื่นหกพันเจ็ดร้อยแปดสิบเก้าบาทหนึ่งสตางค์'], ['๑๒๓', 'หนึ่งร้อยยี่สิบสามบาทถ้วน'], ['-5', 'ลบห้าบาทถ้วน'], ['1.999', 'สองบาทถ้วน']]) eq(th(a), b, `baht ${a}`);
+eq(L.bahtTextEn(125050), 'One thousand two hundred fifty baht and fifty satang', 'english'); eq(L.bahtTextEn(2100000000), 'Twenty-one million baht only', 'english big');
+eq([L.toSatang('abc'), L.toSatang(''), L.toSatang('1.2.3'), L.toSatang('.5')], [null, null, null, 50], 'amounts');
+eq(L.tax(1000000, { wht: 3 }), { base: 1000000, vat: 70000, total: 1070000, wht: 30000, net: 1040000, exact: true }, 'tax base');
+eq(L.tax(1070000, { from: 'total', wht: 3 }).net, 1040000, 'tax total'); eq(L.tax(1040000, { from: 'net', wht: 3 }).base, 1000000, 'tax net');
+eq(L.tax(9700, { from: 'net', vat: 0, wht: 3 }).base, 10000, 'tax gross-up');
+for (let t = 1; t < 60000; t += 7) { const r = L.tax(t, { from: 'total', wht: 3 }); if (r.base + r.vat !== t || Math.abs(r.vat - r.base * 0.07) > 1.01) { eq(r, t, 'total adds up'); break; } const n = L.tax(t, { from: 'net', wht: 5 }); if (n.exact && n.net !== t) { eq(n, t, 'net'); break; } }
+const d = L.readDate; eq(L.isoDate(d('29/02/2567')), '2024-02-29', 'BE date'); eq(d('31/02/2024'), null, 'no such day');
+eq(L.ymdBetween(d('1990-05-15'), d('2026-12-23')), { y: 36, m: 7, d: 8 }, 'age'); eq(L.ymdBetween(d('2024-01-31'), d('2024-03-01')), { y: 0, m: 1, d: 1 }, 'month end');
+eq(L.daysBetween(d('2026-12-23'), d('2027-01-01')), 9, 'days'); eq(L.workDays(d('2026-12-21'), d('2026-12-31'), [0, 6], ['2026-12-31']), { days: 8, holidays: 1 }, 'work days');
+eq(L.isoDate(L.addMonths(d('2026-01-31'), 1)), '2026-02-28', 'add month'); eq(L.isoDate(L.addWorkDays(d('2026-12-25'), 1)), '2026-12-28', 'add work day'); eq(L.isoDate(L.addMonths(d('2026-01-15'), -2)), '2025-11-15', 'back');
+eq(L.fromLand({ rai: 1, ngan: 2, wa: 50 }), 2600, 'land'); eq(L.toLand(2600), { rai: 1, ngan: 2, wa: 50 }, 'land back'); eq(L.toLand(1599.99), { rai: 1, ngan: 0, wa: 0 }, 'land carry');
+eq(L.KEYS_OK, true, 'key map is one to one'); eq(L.fixKeyboard('l;ylfu'), 'สวัสดี', 'keyboard'); eq(L.fixKeyboard('้ำสสน'), 'hello', 'keyboard back'); eq(L.fixKeyboard('Vvo^[y;'), 'ฮอนูบัว', 'shifted');
+eq(L.crc16('123456789'), '29B1', 'crc');
+// published sample of the open PromptPay format (phone 000-000-0000 family uses the same layout)
+const pp = L.promptPay(L.promptPayId('081-234-5678'), 12550); eq(pp.slice(0, -4), '00020101021229370016A0000006770101110113006681234567853037645406125.505802TH6304', 'promptpay layout'); eq(L.readPayment(pp), { promptpay: true, to: '0812345678', amount: '125.50', name: '', currency: '764' }, 'promptpay reads back');
+eq(L.promptPayId('1234567890123'), null, 'wrong ID number'); eq(L.promptPayId('1101700230708'), L.thaiIdOk('1101700230708') ? { kind: 'id', value: '1101700230708' } : null, 'id'); eq(L.readPayment(`${pp.slice(0, -1)}X`), null, 'damaged QR');
+const l = L.loan(1000000, 6, 120); eq(l.pay, 11102.05, 'loan'); eq(l.rows.at(-1).left, 0, 'loan ends at 0'); eq(Math.abs(l.rows.reduce((s, r) => s + r.cap, 0) - 1000000) < 0.01, true, 'capital adds up'); eq(L.loan(1200, 0, 12).pay, 100, 'no interest'); eq(L.loan(1000000, 6, 120, 5000).months < 80, true, 'extra');
+const f = L.flatLoan(500000, 3, 60); eq([f.pay, f.interest], [9583.33, 75000], 'flat'); eq(Math.abs(f.real - 5.64) < 0.03, true, `flat real rate ${f.real}`);
+// broken Thai
+const word = 'สวัสดี ชื่อ-นามสกุล 123', w874 = new Map(); for (let i = 128; i < 256; i++) w874.set(new TextDecoder('windows-874').decode(new Uint8Array([i])), i);
+const tis = Uint8Array.from([...word].map((c) => (c.charCodeAt(0) < 128 ? c.charCodeAt(0) : w874.get(c)))), u8 = new TextEncoder().encode(word);
+eq(L.fixThai(new TextDecoder('windows-1252').decode(tis)), word, 'TIS as Western'); eq(L.fixThai(new TextDecoder('windows-1252').decode(u8)), word, 'UTF-8 as Western'); eq(L.fixThai(new TextDecoder('windows-874').decode(u8)), word, 'UTF-8 as Thai');
+eq(L.readText(tis).text, word, 'reads TIS'); for (const s of [word, 'Café déjà vu', 'เธอชื่อธิดา', 'plain', 'ราคา 5€', 'Müller Straße']) eq(L.fixThai(s), s, `leaves alone ${s}`);
+eq(L.parseCsv('a,b\r\n"x, ""y""",2\n\n"l1\nl2",007\n'), [['a', 'b'], ['x, "y"', '2'], ['l1\nl2', '007']], 'csv'); eq(L.parseCsv(L.toCsv([['ก', 'a"b'], ['1,2', '']]).slice(1)), [['ก', 'a"b'], ['1,2', '']], 'csv round trip');
+const p = L.password(16, ['abc', 'XYZ', '123']); eq(p.length === 16 && /[abc]/.test(p) && /[XYZ]/.test(p) && /[123]/.test(p), true, 'password');
+// second set: tax, pay, savings, bills, documents
+const R = await import('../src/studios/everyday/rules.js');
+eq([150000, 300000, 500000, 750000, 1000000, 2000000, 5000000, 6000000].map(R.bandTax), [0, 7500, 27500, 65000, 115000, 365000, 1265000, 1615000], 'tax bands');
+eq([0, 1000, 15000, 17500, 90000].map(R.socialSecurity), [0, 83, 750, 875, 875], 'social security');
+{ const r = R.incomeTax({ monthly: 50000, sso: 10500, paid: 20000 }); eq([r.income, r.expense, r.allow, r.net, r.tax, r.band, r.due], [600000, 100000, 70500, 429500, 20450, 10, 450], 'income tax'); eq([R.incomeTax({ monthly: 26700, sso: 10500 }).tax, R.incomeTax({ monthly: 26800, sso: 10500 }).tax > 0], [0, true], 'where tax starts');
+  eq(R.incomeTax({ monthly: 50000, life: 95000, health: 25000, esg: 900000, home: 200000, retire: 700000 }).allow, 60000 + 100000 + 180000 + 100000 + 500000, 'limits'); eq(R.incomeTax({ monthly: 50000, give: 999999 }).net, (600000 - 160000) * 0.9, 'donation limit'); }
+{ const D = (a, b) => R.severanceDays(L.readDate(a), L.readDate(b)); eq([D('1/1/2026', '29/4/2026'), D('1/1/2026', '30/4/2026'), D('1/1/2025', '30/12/2025'), D('1/1/2025', '31/12/2025'), D('1/1/2022', '31/12/2024'), D('1/1/2019', '31/12/2024'), D('1/1/2015', '31/12/2024'), D('1/1/2005', '31/12/2024')], [0, 30, 30, 90, 180, 240, 300, 400], 'severance steps'); }
+eq(R.overtime({ pay: 24000, kind: 'month', hours: 8, ot: 10, hol: 8, holOt: 2 }), { hr: 100, ot: 1500, hol: 800, holOt: 600, total: 2900 }, 'overtime month'); eq(R.overtime({ pay: 400, kind: 'day', hours: 8, ot: 2, hol: 8, holOt: 0 }).total, 950, 'overtime day');
+eq([R.savings(0, 1000, 0, 12).total, R.savings(1000, 0, 12, 12).total, R.savings(0, 1000, 12, 12).total], [12000, 1126.83, 12682.5], 'savings'); { const m = R.savingsGoal(1000000, 10000, 2, 120); eq(Math.abs(R.savings(10000, m, 2, 120).total - 1000000) < 2, true, 'goal'); } eq(R.savingsGoal(100, 200, 1, 12), 0, 'goal reached');
+eq([R.bmi(65, 168), R.bmiBand(18.4), R.bmiBand(18.5), R.bmiBand(22.9), R.bmiBand(23), R.bmiBand(25), R.bmiBand(30)], [23, 0, 1, 1, 2, 3, 4], 'bmi');
+{ const l = [...'abcdefghij'], c = {}; for (let i = 0; i < 20000; i++) { const x = R.shuffle(l)[0]; c[x] = (c[x] || 0) + 1; } eq(Object.keys(c).length === 10 && Object.values(c).every((v) => v > 1750 && v < 2250), true, `fair ${JSON.stringify(c)}`); const g = R.groups(l, 3); eq([g.map((x) => x.length).sort(), g.flat().sort().join('')], [[3, 3, 4], 'abcdefghij'], 'teams'); }
+eq([R.zonedTime('Asia/Bangkok', 2026, 12, 23, 9, 0), R.zonedTime('America/New_York', 2026, 7, 1, 9, 0), R.zonedTime('America/New_York', 2026, 1, 5, 9, 0), R.zonedTime('Asia/Kolkata', 2026, 1, 5, 0, 15)].map((t) => new Date(t).toISOString().slice(0, 16)), ['2026-12-23T02:00', '2026-07-01T13:00', '2026-01-05T14:00', '2026-01-04T18:45'], 'time zones');
+{ const r = R.splitBill(3, [{ amount: 10000, who: [0, 1, 2] }, { amount: 5000, who: [0] }], { service: 10, vat: 7, discount: 0 }); eq([r.total, r.parts.reduce((a, b) => a + b)], [17655, 17655], 'split adds up'); eq(r.parts[1] - r.parts[2] <= 1 && r.parts[0] > r.parts[1] * 2, true, 'split fair'); eq(R.splitBill(3, [{ amount: 100, who: [0, 1, 2] }]).parts, [34, 33, 33], 'odd satang'); eq(R.splitBill(2, []).parts, [0, 0], 'empty'); }
+eq(R.docTotals([{ qty: 2, price: 50000 }], { mode: 'add', wht: 3 }), { sub: 100000, discount: 0, base: 100000, vat: 7000, total: 107000, wht: 3000, pay: 104000 }, 'document adds VAT'); eq(R.docTotals([{ qty: 1, price: 107000 }], { mode: 'in' }), { sub: 107000, discount: 0, base: 100000, vat: 7000, total: 107000, wht: 0, pay: 107000 }, 'document VAT inside'); eq(R.docTotals([{ qty: 1, price: 1000 }], { discount: 5000 }).total, 0, 'discount limit');
+console.log(bad ? `everyday_logic: ${bad} FAILED` : 'everyday_logic: ALL OK'); process.exit(bad ? 1 : 0);
