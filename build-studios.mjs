@@ -21,6 +21,8 @@ const ENTRIES = {
   'photodev': 'src/studios/photodev.js',
   'brandkit': 'src/studios/brandkit.js',
   'hub': 'src/studios/hub.js',
+  'imgopt': 'src/studios/imgopt.js',
+  'imgopt-worker': 'src/studios/imgopt-worker.js',
 };
 const want = process.argv.slice(2);
 for (const [name, entry] of Object.entries(ENTRIES)) {

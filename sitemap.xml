@@ -876,6 +876,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://upmypdf.com/th/compress-image/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://upmypdf.com/th/image-to-vector/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

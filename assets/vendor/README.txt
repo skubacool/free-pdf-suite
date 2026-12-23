@@ -7,4 +7,9 @@ fabric.js            Fabric.js 7.4.0                 MIT          https://github
 imagetracer.js       ImageTracer.js 1.2.6            Unlicense    https://github.com/jankovicsandras/imagetracerjs
 gifenc.mjs           gifenc 1.0.3                    MIT          https://github.com/mattdesl/gifenc
 
+squoosh/             jSquash builds of the Squoosh image encoders, Apache-2.0 (squoosh/LICENSE.txt)
+                     https://github.com/jamsinclair/jSquash
+                     jpeg 1.6.0 (MozJPEG, BSD-3-Clause and IJG), webp 1.5.0 (libwebp, BSD-3-Clause),
+                     avif 2.1.1 (libavif and libaom, BSD-2-Clause), oxipng 2.3.0 (OxiPNG, MIT)
+
 Source code for each version is on npm (https://www.npmjs.com) under the package names above.
