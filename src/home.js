@@ -28,7 +28,7 @@ export function initHome({ handoffPut }) {
   const send = async (slug, b) => {
     const list = await tools().catch(() => []), t = list.find((x) => x.s === slug); if (!t) { location.href = `/${slug}/`; return; } b.classList.add('busy'); let url = t.u;
     try {
-      if (SENT.has(slug)) { const rec = { file: files[0], name: files[0].name, type: files[0].type, more: files.slice(1), at: Date.now() }; await kvSet(`handoff:${slug}`, rec).catch(async () => kvSet(`handoff:${slug}`, { ...rec, more: [], file: await files[0].arrayBuffer() })); url += '?take=1'; }
+      if (SENT.has(slug)) { const rec = { file: files[0], name: files[0].name, type: files[0].type, more: files.slice(1), at: Date.now() }; await kvSet(`handoff:${slug}`, rec).catch(async () => kvSet(`handoff:${slug}`, { ...rec, file: await files[0].arrayBuffer(), more: await Promise.all(files.slice(1).map(async (f) => ({ name: f.name, type: f.type, buf: await f.arrayBuffer() }))) })); url += '?take=1'; }
       else if (t.k) { const all = await Promise.all(files.map(async (f) => ({ name: f.name, type: f.type, buf: await f.arrayBuffer() }))); await handoffPut({ ...all[0], more: all.slice(1), target: t.k }); }
     } catch (_) { /* the tool opens empty and the file can be chosen there */ }
     location.href = url;

@@ -4,11 +4,11 @@
  *    deploy is picked up immediately; fall back to cache only when offline.
  *  - jsdelivr libraries (version-pinned, immutable): cache-first for speed/offline.
  * This avoids the classic PWA trap where cache-first serves stale app.js forever. */
-const CACHE = 'upmypdf-v6';
+const CACHE = 'upmypdf-v7';
 const CORE = [
   '/',
   '/offline.html',
-  '/app.js?v=48',
+  '/app.js?v=49',
   '/tailwind.css?v=12',
   '/assets/home.css?v=1',
   '/assets/icons.svg?v=1',
@@ -32,7 +32,7 @@ const keep = (u) => fetch(new Request(u, { mode: u.startsWith('http') ? 'cors' :
 self.addEventListener('message', (e) => {
   const l = e.data && e.data.keep; if (l !== 'en' && l !== 'th') return;
   const p = l === 'th' ? '/th/' : '/';
-  e.waitUntil((async () => { for (const u of [p, `/assets/tools-${l}.json?v=1`, '/assets/studio.css?v=2', '/assets/apps.css?v=4', '/assets/js/everyday.js?v=1', '/assets/js/pdfjs4.js', ...LIGHT.map((x) => `${p}${x}/`)]) if (!(await caches.match(u))) await keep(u); })());
+  e.waitUntil((async () => { for (const u of [p, `/assets/tools-${l}.json?v=1`, '/assets/studio.css?v=2', '/assets/apps.css?v=4', '/assets/js/everyday.js?v=2', '/assets/js/pdfjs4.js', ...LIGHT.map((x) => `${p}${x}/`)]) if (!(await caches.match(u))) await keep(u); })());
 });
 
 self.addEventListener('install', (e) => {
