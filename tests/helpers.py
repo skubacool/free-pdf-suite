@@ -14,6 +14,7 @@ ALLOWED = {'127.0.0.1', 'localhost', 'upmypdf.com', 'cdn.jsdelivr.net', 'www.goo
            'googleads.g.doubleclick.net', 'www.google.com', 'tpc.googlesyndication.com', 'staticimgly.com'}
 # Google analytics/ad-network hosts (the site's existing ads + GA4); never sent file bytes - see uploads()
 GOOGLE_ADS = ('.withgoogle.com', '.adtrafficquality.google', '.googlesyndication.com', '.doubleclick.net', '.google-analytics.com', '.googletagmanager.com', '.google.com', '.gstatic.com')
+LIVE_ADS = ('.googlesyndication.com', '.doubleclick.net', '.adtrafficquality.google', '.googletagmanager.com', '.google-analytics.com')
 # Hosts that may receive data uploads (POST): analytics beacons only, never file bytes.
 BEACON = {'www.google-analytics.com', 'region1.google-analytics.com', 'ep2.adtrafficquality.google', 'pagead2.googlesyndication.com', 'googleads.g.doubleclick.net', 'www.google.com'}
 
@@ -75,6 +76,10 @@ def browser(engine=None, viewport=(1366, 900), mobile=None):
         if mobile:
             ctx_args.update(p.devices[mobile]); ctx_args['service_workers'] = 'block'; ctx_args['accept_downloads'] = True
         ctx = b.new_context(**ctx_args)
+        if engine == 'firefox' or os.environ.get('UPMYPDF_NO_ADS'):
+            # A page is "loaded" only when Google's ad servers have answered, so a slow one failed tests at
+            # random. Firefox runs without ads and analytics; the Chrome run still loads them.
+            ctx.route(lambda u: (urlparse(u).hostname or '').endswith(LIVE_ADS), lambda r: r.abort())
         if engine == 'webkit' and BASE.startswith('http://'):
             # Safari applies upgrade-insecure-requests to 127.0.0.1 too; the plain local server has no https
             def plain(route):
