@@ -171,6 +171,10 @@ const cmyk2rgb = (c, m, y, k) => [(1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) 
 // `decode(fontRef, code)` is given, the text it draws.
 // disp: optional transform from PDF space to the page as displayed (pdf.js viewport at
 // scale 1). With it, positions are in display coordinates, which keeps rotated pages simple.
+export const BOX_TAG = 'UPMbox_';
+// names one text instruction by its place, so exactly the instructions of one text box can be found again
+export const showKey = (h) => `${h.sx.toFixed(2)}|${h.sy.toFixed(2)}|${h.codes}`;
+
 export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) {
   const { PDFName, PDFDict, PDFArray, PDFRef } = PL;
   const ctx = pdfDoc.context;
@@ -187,11 +191,12 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
     let fill = fill0;
     let tm = ID, tlm = ID, fs = 0, font = null, Tc = 0, Tw = 0, Th = 1, TL = 0, Tr = 0;
     let alpha = alpha0; // fill opacity from /ca (PowerPoint draws some text fully transparent over a picture of it)
+    const tags = [], marks = []; // text boxes written by the PDF Editor carry a tag naming their box and row
     const show = (op, items, pre) => {
       const info = font ? fontInfo(font) : null;
       const fref = font ? fontRefOf(font) : null;
       const startM = mul(tm, ctm);
-      let adv = 0; let codes = 0; const ok = !!info; let str = '';
+      let adv = 0; let codes = 0; const ok = !!info; let str = ''; const chars = decode ? [] : null;
       const parts = []; // [{num}] or [{glyph: bytes, a0, a1}] in drawing order, for glyph-level erasing
       if (info) {
         for (const it of items) {
@@ -206,7 +211,7 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
             parts.push({ glyph: b.slice(i, i + len), a0, a1: adv });
             i += len;
             codes++;
-            if (decode) str += decode(fref, code) || '';
+            if (decode) { const t = decode(fref, code) || ''; str += t; chars.push({ t, code, one: info.bytes === 1, a0, a1: adv }); }
           }
         }
       }
@@ -214,7 +219,7 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
       const [sx, sy] = apply(posM, 0, 0);
       const [ex, ey] = apply(posM, adv, 0);
       const scaleY = Math.hypot(posM[2], posM[3]);
-      shows.push({ op, pre, ok, adv, codes, text: str, owner, parts, startM: posM, fref, sx, sy, ex, ey, size: Math.abs(fs) * scaleY, horiz: Math.abs(posM[1]) < 1e-3 * Math.abs(posM[0]) && posM[0] > 0 && Math.abs(posM[2]) < 1e-3 * Math.abs(posM[3]), fs, Th, Tr, alpha, color: fill.slice() });
+      shows.push({ font, mark: marks.length ? marks[marks.length - 1] : null, chars, op, pre, ok, adv, codes, text: str, owner, parts, startM: posM, fref, sx, sy, ex, ey, size: Math.abs(fs) * scaleY, horiz: Math.abs(posM[1]) < 1e-3 * Math.abs(posM[0]) && posM[0] > 0 && Math.abs(posM[2]) < 1e-3 * Math.abs(posM[3]), fs, Th, Tr, alpha, color: fill.slice() });
       tm = mul([1, 0, 0, 1, adv, 0], tm);
     };
     for (const op of ops) {
@@ -233,6 +238,8 @@ export function scanShows(PL, pdfDoc, page, contentText, stdFont, decode, disp) 
           if (v.length === 1) fill = [v[0], v[0], v[0]]; else if (v.length === 3) fill = v.slice(); else if (v.length === 4) fill = cmyk2rgb(v[0], v[1], v[2], v[3]);
           break;
         }
+        case 'BMC': case 'BDC': { const t = (a[0] && a[0].name) || ''; const own = t.startsWith(BOX_TAG); tags.push(own); if (own) marks.push(t); break; }
+        case 'EMC': if (tags.pop()) marks.pop(); break;
         case 'BT': tm = tlm = ID; break;
         case 'Tf': font = a[0] && a[0].name; fs = num(a, 1); break;
         case 'Tc': Tc = num(a, 0); break;
@@ -310,13 +317,15 @@ export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont,
   for (const sh of shows) {
     if (!sh.horiz) continue;
     const lo = Math.min(sh.sx, sh.ex), hi = Math.max(sh.sx, sh.ex);
-    const on = targets.filter((t) => Math.abs(sh.sy - t.y) <= Math.max(1, t.size * 0.3) && hi > t.x0 - 0.5 && lo < t.x1 + 0.5 && sh.size > t.size * 0.55 && sh.size < t.size * 1.8);
+    // own: the box's instructions are known, so nothing else on that height is touched (a dotted line, a neighbour)
+    const mine = targets.filter((t) => t.own && t.own.has(showKey(sh)));
+    const on = mine.length ? mine : targets.filter((t) => !t.own && !(t.skipBoxes && sh.mark) && Math.abs(sh.sy - t.y) <= Math.max(1, t.size * 0.3) && hi > t.x0 - 0.5 && lo < t.x1 + 0.5 && sh.size > t.size * 0.55 && sh.size < t.size * 1.8);
     if (!on.length) continue;
     if (!sh.ok) return { ok: false, reason: 'font without width data' };
     const invisible = sh.Tr === 3 || sh.Tr === 7 || sh.alpha < 0.02;
     // If the instruction also carries words outside the edited line(s), only the glyphs
     // whose middle falls on an edited line are taken out; the others stay exactly in place.
-    const inside = (x) => on.some((t) => x > t.x0 - t.size * 0.12 && x < t.x1 + t.size * 0.12);
+    const inside = (x) => mine.length || on.some((t) => x > t.x0 - t.size * 0.12 && x < t.x1 + t.size * 0.12);
     let partial = false; let removed = 0;
     const drop = sh.parts.map((g) => {
       if (!g.glyph) return false;
@@ -353,7 +362,9 @@ export function planVectorErase(PL, pdfDoc, page, targets, contentText, stdFont,
       if (!p.codes) return { ok: false, reason: 'invisible text over a picture' };
       continue;
     }
+    if (!p.codes && t.skipBoxes) return planVectorErase(PL, pdfDoc, page, targets.map((q) => ({ ...q, skipBoxes: false })), contentText, stdFont, disp, hiddenOk);
     if (!p.codes) return { ok: false, reason: 'line not found in page instructions' };
+    if (t.own) continue;
     // text drawn two or three times over itself (fake bold) is normal; far more means a mismatch
     if (chars && (p.codes < chars * 0.45 || p.codes > chars * 4.5)) return { ok: false, reason: 'character count mismatch' };
   }
