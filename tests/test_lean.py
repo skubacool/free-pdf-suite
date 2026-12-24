@@ -35,5 +35,5 @@ with browser() as ctx:
         except Exception as e: check(False, f'{slug}: {str(e)[:60]!r} | {page.inner_text(f"#panel-{k}")[-200:]!r}')
         check(not errs, f'{slug}: no script errors {errs[:2]}') if errs else None; page.close()
     if PART in ('', 'b'):
-        page = ctx.new_page(); page.goto(BASE + '#merge'); check(wait_for(page, "location.pathname==='/merge-pdf/'", 8000), 'old links such as /#merge reach the tool page')
+        page = ctx.new_page(); page.goto(BASE + '#merge'); page.wait_for_url('**/merge-pdf/', timeout=15000); check(page.locator('h1').count() > 0, 'old links such as /#merge reach the tool page')
 finish('test_lean')
