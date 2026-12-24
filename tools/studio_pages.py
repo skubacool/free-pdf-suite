@@ -122,7 +122,7 @@ def batch_page(lang):
     cols = ''.join(f'<th scope="col">{c}</th>' for c in d['col'])
     notes = ''.join(f'<li>{html.escape(n)}</li>' for n in d['notes'])
     up = '../' * depth
-    return head(lang, depth, d['title'], d['desc'], canon, alt, '  <meta name="batch-worker" content="/assets/js/batch-worker.js" />\n') + f"""
+    return head(lang, depth, d['title'], d['desc'], canon, alt, '  <meta name="batch-worker" content="/assets/js/batch-worker.js?v=2" />\n') + f"""
 <body>
 {header(lang, depth, 'batch/', other)}
 <main id="b-app" class="st-page">

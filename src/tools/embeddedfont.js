@@ -1,4 +1,5 @@
 import { referenceMarks, identifyMark } from './thaimarks.js';
+import { withPositions } from '../thaitext.js';
 // Reuse the fonts that are embedded INSIDE a PDF to write new text in exactly the
 // same typeface. A PDF normally embeds only a subset of each font (the glyphs the
 // document uses), so this works for every character the document already
@@ -134,7 +135,7 @@ export class EmbFont {
       } else expanded.push(cp);
     }
     cps = expanded;
-    const codes = [], missing = [];
+    const codes = [], missing = [], items = [];
     let cluster = null;
     let width = 0;
     const up = this.upem;
@@ -146,16 +147,21 @@ export class EmbFont {
       codes.push(code);
       width += this.widthOf(code);
       const g = this.glyph(code);
+      // The PDF often holds only the low form of a mark (the ์ of น์). Over a vowel (ธิ์) that form would
+      // land on the vowel, so it is raised to sit just above it.
+      let dy = 0;
+      if (isMark && THAI_ABOVE.has(cp) && cluster && cluster.markTop != null && g && g.bbox && g.bbox.minY < cluster.markTop - 0.03 * up) dy = cluster.markTop + 0.03 * up - g.bbox.minY;
+      items.push({ hex: code.toString(16).padStart(this.kind === 'cid' ? 4 : 2, '0'), dx: 0, dy: (dy / up) * 1000 });
       if (!isMark) {
         const bb = g && g.bbox ? g.bbox : { minX: 0, maxX: 0, minY: 0, maxY: 0 };
         const adv = g ? g.advanceWidth : 0;
         cluster = { base: code, top: bb.maxY, bottom: Math.min(0, bb.minY), baseMid: (bb.minX + bb.maxX) / 2 - adv };
       } else if (cluster && g && g.bbox) {
-        if (THAI_ABOVE.has(cp)) cluster.top = Math.max(cluster.top, g.bbox.maxY);
+        if (THAI_ABOVE.has(cp)) { cluster.top = Math.max(cluster.top, g.bbox.maxY + dy); cluster.markTop = Math.max(cluster.markTop ?? -Infinity, g.bbox.maxY + dy); }
         else cluster.bottom = Math.min(cluster.bottom, g.bbox.minY);
       }
     });
-    const hex = codes.map((c) => c.toString(16).padStart(this.kind === 'cid' ? 4 : 2, '0')).join('');
+    const hex = items.some((i) => i.dy) ? withPositions(items, size) : items.map((i) => i.hex).join('');
     return { hex, width: (width / 1000) * size, missing, codes };
   }
 }

@@ -4,6 +4,7 @@
    Everything stays on this device: the only network use is loading the same libraries
    and fonts the site always uses (pdf-lib, fontkit, @cantoo/pdf-lib, a Thai font). */
 /* global PDFLib, fontkit */
+import { installThaiMarks } from '../thaitext.js';
 import { loadSiteFont } from '../sitefonts.js';
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 const SITE = new URL('../../', self.location.href).href;
@@ -11,6 +12,7 @@ let encLib = null;
 
 function need(name) {
   if (name === 'pdf' && !self.PDFLib) importScripts(`${CDN}pdf-lib@1.17.1/dist/pdf-lib.min.js`);
+  if (name === 'pdf') installThaiMarks(self.PDFLib);
   if (name === 'fontkit' && !self.fontkit) importScripts(`${CDN}@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js`);
   if (name === 'enc' && !encLib) {
     need('pdf');

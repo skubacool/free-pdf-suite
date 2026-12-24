@@ -224,7 +224,7 @@ export async function planLine(ctx, opts) {
         continue;
       }
       if (!sf) { for (const ch of ck.s) dropped.push(ch); continue; } // no matching font could be loaded
-      const t = ck.k === 'thai' ? ck.s.replace(/ำ/g, 'ํา') : ck.s; // SARA AM as NIKHAHIT + SARA AA extracts cleanly
+      const t = ck.k === 'thai' ? ck.s.replace(/([\u0E48-\u0E4B]?)\u0E33/g, '\u0E4D$1\u0E32') : ck.s; // SARA AM as NIKHAHIT + SARA AA extracts cleanly
       runs.push({ kind: 'sub', text: t, sf, scale, width: sf.font.widthOfTextAtSize(t, size * scale) });
     }
   };
@@ -232,7 +232,7 @@ export async function planLine(ctx, opts) {
   // the full copy of the same font (one the user added, or hosted on the site) can draw any letter
   const fullRun = async (str) => {
     const uf = await userFont(ctx, opts.userBytes, `user|${opts.userKey || opts.rawName}`);
-    const t = /[฀-๿]/.test(str) ? str.replace(/ำ/g, 'ํา') : str;
+    const t = /[฀-๿]/.test(str) ? str.replace(/([\u0E48-\u0E4B]?)\u0E33/g, '\u0E4D$1\u0E32') : str;
     const g = [...t].filter((ch) => { try { return uf.fk.glyphForCodePoint(ch.codePointAt(0)).id; } catch (_) { return false; } }).length;
     if (g < [...t].length) return false; // that file lacks some of these letters too
     const tr = opts.tracking || 0; // letter spacing in points (lines matched to a slide picture)
