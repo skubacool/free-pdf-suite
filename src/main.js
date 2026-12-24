@@ -1,4 +1,5 @@
 import './fastsave.js'; // first: faster pdf-lib saving for every tool
+import { installThaiMarks } from './thaitext.js';
 import './shelf.js'; // the shared file shelf (window.upmypdfShelf) for every page
 import { initTextSize } from './textsize.js';
 import { initSearch } from './search.js';
@@ -37,6 +38,7 @@ import * as officeExport from './tools/officeexport.js';
 window.appOffice = officeExport;
 import * as embeddedFont from './tools/embeddedfont.js';
 window.appEmb = embeddedFont;
+installThaiMarks(window.PDFLib); // Thai marks sit where the font wants them, in every tool
 
 // Each tool module is isolated: one broken panel must not stop the rest.
 const safe = (fn) => { try { fn(); } catch (e) { console.warn('[upmypdf] module skipped:', e && e.message); } };
