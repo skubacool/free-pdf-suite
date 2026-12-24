@@ -4,7 +4,7 @@ import io, json, os, re, sys, zipfile
 import fitz, openpyxl
 from PIL import Image
 import helpers
-from helpers import BASE, OUT, finish, browser, NetLog, js_errors, wait_for
+from helpers import BASE, OUT, finish, browser, NetLog, js_errors, wait_for, settle
 PART = sys.argv[1] if len(sys.argv) > 1 else ''
 D = os.path.join(OUT, 'home' + PART); os.makedirs(D, exist_ok=True); f = lambda n: os.path.join(D, n)
 check = lambda ok, msg: helpers.check(ok, str(msg))
@@ -16,7 +16,7 @@ def files():
 def ready(page): return wait_for(page, "document.querySelectorAll('.hm-star').length>100")
 def act(page, names, slug, th=''):
     """Choose files on the home page, press an action, and arrive at the tool."""
-    page.goto(BASE + th); ready(page); page.set_input_files('#hm-drop input', [f(n) for n in names]); page.locator(f'[data-act="{slug}"]').click(); page.wait_for_url(f'**/{slug}/**', timeout=20000)
+    settle(page); page.goto(BASE + th); ready(page); page.set_input_files('#hm-drop input', [f(n) for n in names]); page.locator(f'[data-act="{slug}"]').click(); page.wait_for_url(f'**/{slug}/**', timeout=20000)
 if PART in ('', 'file'):
     files()
     with browser() as ctx:
@@ -27,8 +27,8 @@ if PART in ('', 'file'):
         act(page, ['t.xlsx'], 'excel-tools'); check(text('t.xlsx'), 'an Excel file arrives'); act(page, ['z.zip'], 'zip-files'); check(text('hello.txt') or text('z.zip'), 'a ZIP arrives')
         cat = json.load(open(os.path.join(ROOT, 'assets', 'tools-en.json'), encoding='utf8')); js = open(os.path.join(ROOT, 'src', 'home.js'), encoding='utf8').read(); sent = set(re.findall(r"'([a-z0-9-]+)'", re.search(r'SENT = new Set\(\[(.*?)\]', js)[1])); acts = set(re.findall(r"\['([a-z0-9-]+)', '", js[js.index('const ACT'):js.index('const SENT')])); by = {t['s']: t for t in cat}
         check(all(a in sent or by[a].get('k') for a in acts), f"every action passes the file on: {[a for a in acts if a not in sent and not by[a].get('k')]}")
-        page.goto(BASE); ready(page); page.locator('[data-handoff=pdfeditor] input').set_input_files(f('a.pdf')); page.wait_for_url('**/pdf-editor/'); check(text('a.pdf'), 'the PDF Editor card opens the file')
-        page.goto(BASE); ready(page); page.evaluate("(()=>{const d=new DataTransfer();d.items.add(new File(['x'],'note.docx'));document.body.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:d}))})()"); check('note.docx' in page.inner_text('#hm-acts') and page.locator('.hm-act').count() == 1, 'dropping anywhere works')
+        settle(page); page.goto(BASE); ready(page); page.locator('[data-handoff=pdfeditor] input').set_input_files(f('a.pdf')); page.wait_for_url('**/pdf-editor/'); check(text('a.pdf'), 'the PDF Editor card opens the file')
+        settle(page); page.goto(BASE); ready(page); page.evaluate("(()=>{const d=new DataTransfer();d.items.add(new File(['x'],'note.docx'));document.body.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:d}))})()"); check('note.docx' in page.inner_text('#hm-acts') and page.locator('.hm-act').count() == 1, 'dropping anywhere works')
         check(not net.uploads(), 'nothing uploaded'); check(not net.bad_hosts(), f'no unknown hosts {net.bad_hosts()}'); check(not errs, f'no script errors {errs[:3]}')
 if PART in ('', 'mine'):
     with browser() as ctx:
