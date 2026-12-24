@@ -4,11 +4,11 @@
  *    deploy is picked up immediately; fall back to cache only when offline.
  *  - jsdelivr libraries (version-pinned, immutable): cache-first for speed/offline.
  * This avoids the classic PWA trap where cache-first serves stale app.js forever. */
-const CACHE = 'upmypdf-v9';
+const CACHE = 'upmypdf-v10';
 const CORE = [
   '/',
   '/offline.html',
-  '/app.js?v=51',
+  '/app.js?v=52',
   '/tailwind.css?v=12',
   '/assets/home.css?v=1',
   '/assets/icons.svg?v=1',

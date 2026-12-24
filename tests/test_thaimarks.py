@@ -27,7 +27,7 @@ with browser() as ctx:
     # this file holds ธ, ิ and only the LOW ์ (from น์), as a Word file does
     open(src, 'wb').write(base64.b64decode(page.evaluate(MAKE, ['/fonts/THSarabunNew.ttf', 'จันทน์ ธ มิ'])))
     set_files(page, '#pe-file', src); wait_for(page, 'document.querySelectorAll(".pe-line").length>0', 30000)
-    page.locator('.pe-line').first.click(); page.wait_for_selector('.pe-edit'); page.locator('.pe-edit').fill('ธิ์'); page.click('#pe-fmt-done'); page.wait_for_timeout(2500)
+    page.locator('.pe-line').first.dblclick(); page.wait_for_selector('.pe-edit'); page.locator('.pe-edit').fill('ธิ์'); page.click('#pe-fmt-done'); page.wait_for_timeout(2500)
     page.screenshot(path=os.path.join(OUT, 'thai_editor.png'))
     with page.expect_download(timeout=25000) as dl: page.keyboard.press('Control+Shift+S')
     out = os.path.join(OUT, 'thai_edited.pdf'); dl.value.save_as(out)
@@ -35,7 +35,7 @@ with browser() as ctx:
     check('ธิ์' in fitz.open(out)[0].get_text(), 'and it still copies as ธิ์')
     # the repaired line can be opened and edited again, leaving nothing behind
     page.goto(BASE + 'pdf-editor/'); set_files(page, '#pe-file', out); wait_for(page, 'document.querySelectorAll(".pe-line").length>0', 30000); check(page.locator('.pe-line').count() == 1, 'the edited line is still one line')
-    page.locator('.pe-line').first.click(); page.wait_for_selector('.pe-edit'); page.locator('.pe-edit').fill('มิ'); page.click('#pe-fmt-done'); page.wait_for_timeout(2500)
+    page.locator('.pe-line').first.dblclick(); page.wait_for_selector('.pe-edit'); page.locator('.pe-edit').fill('มิ'); page.click('#pe-fmt-done'); page.wait_for_timeout(2500)
     with page.expect_download(timeout=25000) as dl: page.keyboard.press('Control+Shift+S')
     again = os.path.join(OUT, 'thai_again.pdf'); dl.value.save_as(again); t = fitz.open(again)[0].get_text().strip(); b = gaps(again); check(t == 'มิ' and len(b) == 2, f'edited a second time cleanly {t} {b}')
     for f in ('THSarabunNew.ttf', 'THSarabunPSK.ttf', 'g/Sarabun_400Regular.ttf', 'g/NotoSansThai_400Regular.ttf'):

@@ -49,13 +49,13 @@ with browser() as ctx:
     fitz.open(p)[0].get_pixmap(dpi=150).save(os.path.join(OUT, 'box_2.png'))
     # open the saved file again: still one box; edit it, and move it by the handle while typing
     set_files(page, '#pe-file', p); page.wait_for_timeout(4000); c = box(page, 'ทดลอง'); check(bool(c) and c['t'] == f'{ROW1}\n{ROW2}', f'still one box after saving and opening again {c}')
-    page.mouse.click(c['r'][0] + 20, c['r'][1] + 10); page.wait_for_selector('.pe-edit'); page.keyboard.press('Control+End'); page.keyboard.press('Enter'); page.keyboard.type('แถวสาม')
+    page.mouse.dblclick(c['r'][0] + 20, c['r'][1] + 10); page.wait_for_selector('.pe-edit'); page.keyboard.press('Control+End'); page.keyboard.press('Enter'); page.keyboard.type('แถวสาม')
     g = page.locator('.pe-grip').bounding_box(); page.mouse.move(g['x'] + 10, g['y'] + 10); page.mouse.down(); page.mouse.move(g['x'] + 40, g['y'] + 30, steps=5); page.mouse.up(); page.screenshot(path=os.path.join(OUT, 'box_grip.png'))
     check(page.locator('.pe-edit').count() == 1 and page.evaluate('document.activeElement.className').startswith('pe-edit'), 'the handle moves the box and typing goes on')
     page.click('#pe-fmt-done'); page.wait_for_timeout(2500); d = box(page, 'ทดลอง')
     check(bool(d) and d['t'].endswith('แถวสาม') and abs(d['r'][0] - c['r'][0] - 30) < 4 and abs(d['r'][1] - c['r'][1] - 20) < 4, f'third row added and box moved {c} {d}')
     # remove a row, then the whole box
-    page.mouse.click(d['r'][0] + 20, d['r'][1] + 10); page.wait_for_selector('.pe-edit'); page.keyboard.press('Control+a'); page.keyboard.type('เหลือแถวเดียว'); page.keyboard.press('Control+Enter'); page.wait_for_timeout(2500)
+    page.mouse.dblclick(d['r'][0] + 20, d['r'][1] + 10); page.wait_for_selector('.pe-edit'); page.keyboard.press('Control+a'); page.keyboard.type('เหลือแถวเดียว'); page.keyboard.press('Control+Enter'); page.wait_for_timeout(2500)
     t = fitz.open(save(page, 'box_3.pdf'))[0].get_text(); check('เหลือแถวเดียว' in t and 'ทดลอง' not in t and 'แถวสาม' not in t and t.count('.') == dots, 'rows taken out are gone')
     check(not errs, f'no script errors {errs[:3]}')
     # files saved before boxes were tagged: the pieces, written side by side, are joined again

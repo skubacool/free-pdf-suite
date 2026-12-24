@@ -4,7 +4,8 @@
 import { BOX_TAG, showKey } from './vectoredit.js';
 
 const ALIGN = { l: 'left', c: 'center', r: 'right' };
-export const newBoxId = () => Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+let seq = 0; // several boxes can be written in the same moment
+export const newBoxId = () => Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36) + (seq++).toString(36);
 export const boxTag = (id, row, align) => `${BOX_TAG}${id}_${row}_${(align || 'left')[0]}`;
 const readTag = (t) => { const m = /^UPMbox_([a-z0-9]+)_(\d+)_([lcr])$/.exec(t || ''); return m ? { box: m[1], row: +m[2], align: ALIGN[m[3]] } : null; };
 

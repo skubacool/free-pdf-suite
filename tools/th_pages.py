@@ -43,7 +43,7 @@ P = {
   [('ต้องลงแอปไหม', 'ไม่ต้อง ใช้ในเบราว์เซอร์ของมือถือได้เลย'), ('เอกสารถูกอัปโหลดไหม', 'ไม่ ภาพจากกล้องและรูปถูกประมวลผลในเครื่องของคุณ บัตรประชาชนและสัญญาจึงไม่ออกจากมือถือ'), ('สแกนหลายหน้าเป็นไฟล์เดียวได้ไหม', 'ได้ เพิ่มได้หลายหน้า เรียงลำดับ แล้วบันทึกเป็น PDF ไฟล์เดียว'), ('ตัดขอบผิดทำอย่างไร', 'ลากมุมเอง หรือปิดการตัดขอบอัตโนมัติ แล้วถ่ายใหม่บนพื้นที่สีต่างจากกระดาษ')]),
 }
 KEY = {'sign-pdf': 'sign', 'pdf-to-excel': 'pdf2excel', 'compress-pdf-to-size': 'targetsize', 'scan-to-pdf': 'scan'}
-UI = '<script src="/assets/js/thaiui.js?v=1"></script>'
+UI = '<script src="/assets/js/thaiui.js?v=2"></script>'
 def graph(slug, title, desc, name, faq):
     u = f'https://upmypdf.com/th/{slug}/'; g = [B.ORG, {'@type': 'WebApplication', 'name': name, 'url': u, 'inLanguage': 'th', 'description': desc, 'applicationCategory': 'BusinessApplication', 'operatingSystem': 'Any', 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'THB'}},
       {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'หน้าแรก', 'item': 'https://upmypdf.com/th/'}, {'@type': 'ListItem', 'position': 2, 'name': name, 'item': u}]}]

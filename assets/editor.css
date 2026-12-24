@@ -1,0 +1,70 @@
+/* PDF Editor: selecting text, the two floating bars, the side menu and the phone layout. Shared by the English and Thai pages. */
+.pe-pages { width:max-content; min-width:100%; } /* a page wider than the window can be scrolled to its left edge */
+.pe-line { cursor:pointer; touch-action:manipulation; }
+.pe-line.sel { outline:2px solid var(--pe-brand); background:rgba(37,99,235,.08); cursor:move; touch-action:none; }
+.pe-marq { position:absolute; z-index:7002; border:1.5px solid var(--pe-brand); background:rgba(37,99,235,.08); pointer-events:none; }
+body.pe-dragging { user-select:none; -webkit-user-select:none; }
+
+/* bars */
+.pe-float .ic { width:17px; height:17px; flex:none; }
+.pe-float .pe-count { font-size:13px; font-weight:600; color:#334155; padding:0 8px; white-space:nowrap; }
+#pe-fmt { max-width:min(760px, 96vw); }
+#pe-fmt .pe-fmt-pick { width:150px; }
+#pe-fmt-morebox { display:none; flex-basis:100%; align-items:center; gap:4px; flex-wrap:wrap; border-top:1px solid var(--pe-line); padding-top:5px; margin-top:2px; }
+#pe-fmt.more #pe-fmt-morebox { display:flex; }
+#pe-fmt-me, #pe-fmt-sug { font-size:13px; font-weight:600; color:#184C99; white-space:nowrap; }
+#pe-fmt-sug { background:#E8F0FB; max-width:180px; } #pe-fmt-sug span { overflow:hidden; text-overflow:ellipsis; }
+.pe-float [hidden] { display:none !important; }
+.pe-mecard { display:flex; flex-direction:column; gap:10px; max-height:92vh; overflow:auto; }
+.pe-mecard label { display:grid; grid-template-columns:140px 1fr; align-items:center; gap:10px; font-size:14px; color:#334155; }
+.pe-mecard input, .pe-mecard textarea { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:8px 12px; font:inherit; font-size:16px; background:#fff; color:#0f172a; }
+
+/* side menu: one icon style, groups that fold */
+.pe-toolitem { font-size:15px; padding:9px 12px; }
+.pe-lni { display:inline-flex; align-items:center; justify-content:center; background:#E8F0FB; color:#1F5FBF; }
+.pe-lni svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.pe-lni.t-slate { background:#f1f5f9; color:#475569; } .pe-lni.t-green { background:#dcfce7; color:#15803d; } .pe-lni.t-amber { background:#fef3c7; color:#b45309; } .pe-lni.t-rose { background:#ffe4e6; color:#be123c; } .pe-lni.t-violet { background:#ede9fe; color:#6d28d9; }
+#pe-moretools { border-top:1px solid var(--pe-line); margin-top:8px; padding-top:6px; }
+button.pe-moregrp { width:100%; display:flex; align-items:center; justify-content:space-between; border:0; background:none; border-radius:10px; padding:11px 12px; font-size:14px; font-weight:600; color:#334155; text-transform:none; letter-spacing:0; cursor:pointer; text-align:left; }
+button.pe-moregrp:hover { background:#f1f5f9; }
+button.pe-moregrp::after { content:""; width:8px; height:8px; border:solid #64748b; border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .15s; margin:0 4px 4px 0; flex:none; }
+button.pe-moregrp[aria-expanded=true]::after { transform:rotate(-135deg); margin:4px 4px 0 0; }
+.pe-moreitems[hidden] { display:none; }
+.pe-sheetico .pe-lni { width:34px; height:34px; }
+
+/* phones and small tablets: what does not fit is behind the three dots, Save always shows */
+#pe-topmore { display:none; }
+@media (max-width: 900px) {
+  .pe-top { gap:4px; padding:0 8px; }
+  .pe-topright { gap:2px; }
+  .pe-topright > *:not(#pe-undo, #pe-redo, #pe-topmore, #pe-save) { display:none !important; }
+  .pe-topright > #pe-undo, .pe-topright > #pe-redo, .pe-topright > #pe-topmore, .pe-topright > #pe-save { display:inline-flex; }
+  .pe-top .pe-iconbtn { width:44px; height:44px; }
+  #pe-save { height:44px; padding:0 14px; } #pe-save span { display:inline; } #pe-save svg { display:none; }
+  .pe-top > a, .pe-topleft a { min-width:40px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+  .pe-docname { flex:1 1 0; min-width:0; max-width:none; font-size:14px; }
+  .pe-topright { flex:none; }
+  .pe-strip { justify-content:flex-start; } .pe-strip button { flex:1 0 44px; width:44px; height:44px; }
+  .pe-dt, .pe-dtadd { min-height:44px; }
+  .pe-ctx button { min-height:44px; font-size:15px; }
+  .pe-toolitem, button.pe-moregrp { min-height:48px; }
+}
+@media (max-width: 640px) {
+  .pe-float.dock { left:0 !important; right:0; top:auto !important; max-width:none; border-radius:14px 14px 0 0; border-width:1px 0 0; padding:6px 8px; justify-content:center; box-shadow:0 -6px 24px rgba(15,23,42,.16); }
+  .pe-float.dock button { height:44px; min-width:40px; }
+  #pe-fmt.dock { gap:2px; max-width:none; }
+  #pe-fmt.dock > #pe-fmt-minus, #pe-fmt.dock > #pe-fmt-plus, #pe-fmt.dock > #pe-fmt-cancel, #pe-fmt.dock #pe-fmt-me span { display:none; }
+  #pe-fmt.dock .pe-fmt-pick { flex:1 1 60px; width:auto; min-width:0; max-width:none; height:40px; font-size:16px; }
+  #pe-fmt.dock #pe-fmt-size { height:40px; width:50px; font-size:16px; padding:0; }
+  #pe-fmt.dock #pe-fmt-color { width:36px; height:36px; }
+  #pe-fmt.dock #pe-fmt-sug { order:-1; flex:1 0 100%; max-width:none; }
+  #pe-app.docked .pe-view { padding-bottom:50vh; }
+  #pe-app.docked .pe-hint { display:none; }
+  .pe-grip { width:36px; height:36px; line-height:36px; }
+  .pe-mecard label { grid-template-columns:1fr; gap:3px; }
+}
+
+/* dark look: the top bar is dark, so what is on it is light */
+html.dark .pe-top .pe-iconbtn, html.dark .pe-top .pe-docname, html.dark .pe-top a { color:#e2e8f0; }
+html.dark .pe-top .pe-iconbtn:hover { background:#1e293b; }
+html.dark .pe-mecard h3, html.dark .pe-mecard h2 { color:#0f172a; }

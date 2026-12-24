@@ -59,6 +59,7 @@ function nameCell(name, thumb) {
 }
 
 const LS_LABELS = {
+  'upmypdf-details': ['My details for filling in forms', 'ข้อมูลของฉันสำหรับกรอกแบบฟอร์ม'], 'upmypdf-menu-open': ['PDF Editor menu', 'เมนูของโปรแกรมแก้ไข PDF'],
   upmypdf_presets: ['Tool presets', 'ค่าที่บันทึกของเครื่องมือ'], 'upmypdf-pipelines': ['Batch pipelines', 'ชุดขั้นตอนทำทีละหลายไฟล์'],
   upmypdf_recent: ['Recently used tools', 'เครื่องมือที่ใช้ล่าสุด'], upmypdf_theme: ['Light or dark look', 'ธีมสว่าง/มืด'],
   'upmypdf-stamp': ['Stamp settings', 'การตั้งค่าตราประทับ'], 'upmypdf-measure': ['Measuring scale', 'มาตราส่วนการวัด'],

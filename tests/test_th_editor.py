@@ -12,7 +12,7 @@ im = Image.new('RGB', (1200, 1600), '#555'); g = ImageDraw.Draw(im); g.rectangle
 if PART in ('', 'editor'):
     with browser() as ctx:
         page = ctx.new_page(); errs = js_errors(page); net = NetLog(page); page.goto(BASE + 'th/pdf-editor/'); page.set_input_files('#pe-file', f('d.pdf')); check(wait_for(page, "document.querySelectorAll('.pe-line').length>=5", 30000), 'the PDF opens'); page.wait_for_timeout(800)
-        line = page.locator('.pe-line').nth(1); line.click(); ed = page.locator('.pe-edit'); ed.wait_for(); check(ed.inner_text().strip() == 'Open', f'words of the document stay as they are: {ed.inner_text()}'); page.keyboard.press('Control+a'); page.keyboard.type('Cancel ก่อน'); page.keyboard.press('Control+Enter'); page.wait_for_timeout(2500)
+        line = page.locator('.pe-line').nth(1); line.dblclick(); ed = page.locator('.pe-edit'); ed.wait_for(); check(ed.inner_text().strip() == 'Open', f'words of the document stay as they are: {ed.inner_text()}'); page.keyboard.press('Control+a'); page.keyboard.type('Cancel ก่อน'); page.keyboard.press('Control+Enter'); page.wait_for_timeout(2500)
         body = page.inner_text('body'); check('ยังไม่ได้บันทึก' in body or 'ย้อนกลับ' in page.get_attribute('#pe-undo', 'title'), 'state shown in Thai')
         with page.expect_download() as dl: page.click('#pe-download')
         dl.value.save_as(f('out.pdf')); t = fitz.open(f('out.pdf'))[0].get_text(); check('Cancel ก่อน' in t and all(w in t for w in ('Name', 'Delete', 'Page 2', 'Comments')), f'saved text {t!r}'); page.wait_for_timeout(400)
