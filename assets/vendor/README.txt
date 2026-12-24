@@ -12,4 +12,11 @@ squoosh/             jSquash builds of the Squoosh image encoders, Apache-2.0 (s
                      jpeg 1.6.0 (MozJPEG, BSD-3-Clause and IJG), webp 1.5.0 (libwebp, BSD-3-Clause),
                      avif 2.1.1 (libavif and libaom, BSD-2-Clause), oxipng 2.3.0 (OxiPNG, MIT)
 
+zxing/               zxing-wasm 3.1.9 (reader)       MIT          https://github.com/Sec-ant/zxing-wasm
+                     contains zxing-cpp, Apache-2.0
+xlsx/                SheetJS Community Edition       Apache-2.0   https://sheetjs.com (xlsx/LICENSE.txt)
+
+Built into our own scripts: JsBarcode 3.12.3 (MIT), qrcode-generator 2.0.4 (MIT).
+Icons in /assets/icons.svg: Lucide 1.96.0 (ISC, https://lucide.dev).
+
 Source code for each version is on npm (https://www.npmjs.com) under the package names above.

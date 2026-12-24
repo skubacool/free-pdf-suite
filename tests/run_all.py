@@ -1,6 +1,6 @@
 """Runs every tests/test_*.py against a local copy of the site.
 Usage (from the repo root):  python tests/run_all.py [name-filter]
-Starts `python -m http.server 8766` from the repo root if nothing is listening there."""
+Starts tests/serve.py (port 8766) from the repo root if nothing is listening there."""
 import os, sys, glob, socket, subprocess, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +17,7 @@ def listening(port):
 
 server = None
 if not os.environ.get('UPMYPDF_BASE') and not listening(PORT):
-    server = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    server = subprocess.Popen([sys.executable, os.path.join(ROOT, 'tests', 'serve.py'), str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):
         if listening(PORT): break
         time.sleep(0.1)

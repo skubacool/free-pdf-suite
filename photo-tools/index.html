@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DYVHYVYNEK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-DYVHYVYNEK');
+  </script>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8101871352496283"
+       crossorigin="anonymous"></script>
+  <title>Free Photo Tools - Compress, Crop, Remove Background</title>
+  <meta name="description" content="Make photos smaller, crop, resize, remove the background, make passport photos and convert HEIC to JPG. Free, in your browser, nothing uploaded." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://upmypdf.com/photo-tools/" />
+  <link rel="alternate" hreflang="en" href="https://upmypdf.com/photo-tools/" />
+  <link rel="alternate" hreflang="th" href="https://upmypdf.com/th/photo-tools/" />
+  <link rel="alternate" hreflang="x-default" href="https://upmypdf.com/photo-tools/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Photo Tools - Compress, Crop, Remove Background" />
+  <meta property="og:description" content="Make photos smaller, crop, resize, remove the background, make passport photos and convert HEIC to JPG. Free, in your browser, nothing uploaded." />
+  <meta property="og:url" content="https://upmypdf.com/photo-tools/" />
+  <meta property="og:site_name" content="upmypdf" />
+  <meta property="og:image" content="https://upmypdf.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://upmypdf.com/og-image.png" />
+
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1F5FBF" />
+
+
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/studio.css?v=2" />
+  <link rel="stylesheet" href="/assets/apps.css?v=4" />
+  <link rel="stylesheet" href="/tailwind.css?v=12" />
+  <link rel="stylesheet" href="/assets/home.css?v=1" />
+  <style>
+    ::selection { background:#1F5FBF; color:#fff; }
+    .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
+    .ad-box::before { content:'Advertisement'; position:absolute; top:.5rem; left:50%; transform:translateX(-50%);
+      font-size:.6rem; letter-spacing:.15em; text-transform:uppercase; color:#94A3B8; }
+    .ad-frame-top    { min-height:90px;  width:100%; }
+    .ad-box:not(.has-ha){display:none!important;} /* show only slots that hold a house ad */
+    .ad-frame-side   { width:300px;      min-height:600px; }
+    .ad-frame-inline { min-height:250px; width:100%; }
+    .lang-switch summary { list-style:none; }
+    .lang-switch summary::-webkit-details-marker { display:none; }
+    .lang-switch .chev { transition: transform .2s ease; }
+    .lang-switch[open] .chev { transform: rotate(180deg); }
+    body[data-ads="off"] .ad-box { display:none; }
+    body[data-ads="off"] aside:has(.ad-box) { display:none; }
+    @media (min-width:1024px) {
+      body[data-ads="off"] .ad-layout { grid-template-columns: minmax(0,1fr); }
+    }
+    .dropzone { transition: background .25s ease, border-color .25s ease; }
+    .dropzone:hover { border-color:#A9C5EE; background:#E8F0FB; }
+    .dropzone.dragover { border-color:#1F5FBF; background:#D3E2F7; }
+    #tool-view canvas.preview-canvas { max-width:100%; height:auto; display:block; cursor:crosshair; }
+    .btn { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
+    .btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(15,23,42,.15); }
+    .btn:not(:disabled):active { transform: translateY(0); }
+    details.faq summary::-webkit-details-marker { display:none; }
+    details.faq summary::after { content:'+'; font-size:1.4rem; font-weight:300; color:#1F5FBF; transition: transform .25s ease; line-height:1; }
+    details.faq[open] summary::after { transform: rotate(45deg); }
+    @media (prefers-reduced-motion: reduce) { .btn:hover { transform:none; } }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script type="module" src="../assets/js/pdfjs4.js"></script>
+  <script defer src="../app.js?v=48"></script>
+  <script type="module" src="../nhost.js"></script>
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://upmypdf.com/#org",
+   "name": "upmypdf",
+   "url": "https://upmypdf.com/",
+   "logo": "https://upmypdf.com/icon-192.png"
+  },
+  {
+   "@type": "CollectionPage",
+   "name": "Free photo tools",
+   "url": "https://upmypdf.com/photo-tools/",
+   "inLanguage": "en",
+   "description": "Make photos smaller, crop, resize, remove the background, make passport photos and convert HEIC to JPG. Free, in your browser, nothing uploaded.",
+   "isPartOf": {
+    "@id": "https://upmypdf.com/#site"
+   },
+   "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": 19,
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Compress Image",
+      "url": "https://upmypdf.com/compress-image/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Resize Image",
+      "url": "https://upmypdf.com/resize-image/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Remove Background",
+      "url": "https://upmypdf.com/remove-image-background/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Passport & Visa Photo",
+      "url": "https://upmypdf.com/passport-photo/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 5,
+      "name": "Crop Image",
+      "url": "https://upmypdf.com/crop-image/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 6,
+      "name": "Convert Image",
+      "url": "https://upmypdf.com/convert-image/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 7,
+      "name": "HEIC to JPG",
+      "url": "https://upmypdf.com/heic-to-jpg/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 8,
+      "name": "Image Workspace",
+      "url": "https://upmypdf.com/image-workspace/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 9,
+      "name": "Compress to Size",
+      "url": "https://upmypdf.com/compress-image-to-size/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 10,
+      "name": "Image to Text (OCR)",
+      "url": "https://upmypdf.com/image-to-text/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 11,
+      "name": "Merge Images",
+      "url": "https://upmypdf.com/merge-images/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 12,
+      "name": "Image Collage PDF",
+      "url": "https://upmypdf.com/image-collage/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 13,
+      "name": "Rotate & Flip Image",
+      "url": "https://upmypdf.com/rotate-image/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 14,
+      "name": "Watermark Image",
+      "url": "https://upmypdf.com/watermark-image/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 15,
+      "name": "Circle Crop / Avatar",
+      "url": "https://upmypdf.com/circle-crop-image/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 16,
+      "name": "Photo Developer",
+      "url": "https://upmypdf.com/photo-developer/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 17,
+      "name": "Picture to Vector",
+      "url": "https://upmypdf.com/image-to-vector/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 18,
+      "name": "Image Colour Palette",
+      "url": "https://upmypdf.com/image-color-palette/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 19,
+      "name": "Favicon Generator",
+      "url": "https://upmypdf.com/favicon-generator/"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://upmypdf.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Free photo tools",
+     "item": "https://upmypdf.com/photo-tools/"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "How do I make a photo smaller without losing quality?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Use Compress Images. It picks the smallest file that still looks the same, and shows before and after so you can check."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I open iPhone HEIC photos on Windows?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Use HEIC to JPG. It turns them into normal JPG photos that open anywhere."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I make a passport or ID photo?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Passport Photo has common sizes and prints several copies on one sheet. Check the rules of the office that asks for it."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased" data-ads="on">
+
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center gap-4">
+      <a href="../" class="flex items-center gap-2.5 font-extrabold text-lg">
+        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-brand-600 text-white text-xl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        upmypdf
+      </a>
+      <nav class="tb-nav" aria-label="Groups of tools"><a href="/pdf-tools/">PDF</a><a href="/photo-tools/" aria-current=page>Photos</a><a href="/money-tools/">Money</a><a href="/office-tools/">Office</a><a href="/everyday-tools/">Daily life</a><a href="/video-design-tools/">Video and design</a></nav>
+      <div class="ml-auto flex items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3.5 py-1.5">
+          &#x1F512; Files never leave your device
+        </div>
+        <details class="lang-switch relative">
+          <summary class="flex items-center gap-1.5 cursor-pointer text-sm font-medium text-slate-700 border border-slate-200 rounded-full px-3.5 py-1.5 hover:bg-slate-100 hover:border-slate-300">
+            <span>&#x1F310;</span><span>English</span>
+            <svg class="chev w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+          </summary>
+          <div class="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 flex flex-col">
+          <a href="../" lang="en" hreflang="en" class="flex items-center gap-2 px-4 py-2 text-sm bg-brand-50 text-brand-700 font-semibold">English<span class="ml-auto text-brand-600">&#x2713;</span></a>
+          <a href="../th/photo-tools/" lang="th" hreflang="th" style="font-family:'IBM Plex Sans Thai',sans-serif" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">&#xE44;&#xE17;&#xE22;</a>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-5 pb-3">
+      <div class="ad-box ad-frame-top rounded-xl" aria-label="Advertisement"></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5">
+    <div class="hm-hub">
+      <nav class="text-sm text-slate-500 mb-4" aria-label="Breadcrumb"><a href="/" class="hover:text-slate-900">Home</a> <span class="mx-1">&rsaquo;</span> <span class="text-slate-900 font-medium">Free photo tools</span></nav>
+      <h1>Free photo tools</h1>
+      <p class="hm-lead">Make a photo smaller, crop it, take out the background or change its format. Your photos stay on your device.</p>
+      <ul class="hm-grid"><li class="tc" data-slug="compress-image"><a class="toolcard" href="/compress-image/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#shrink"/></svg></span><span class="tc-t"><b>Compress Image</b><small>Up to 80% smaller and still looks the same. Website sizes too.</small></span></a></li>
+<li class="tc" data-slug="resize-image"><a class="toolcard" href="/resize-image/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#scaling"/></svg></span><span class="tc-t"><b>Resize Image</b><small>Change dimensions by pixels or percentage.</small></span></a></li>
+<li class="tc" data-slug="remove-image-background"><a class="toolcard" href="/remove-image-background/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#wand-sparkles"/></svg></span><span class="tc-t"><b>Remove Background</b><small>Auto-erase the background to a transparent PNG.</small></span></a></li>
+<li class="tc" data-slug="passport-photo"><a class="toolcard" href="/passport-photo/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#id-card"/></svg></span><span class="tc-t"><b>Passport &amp; Visa Photo</b><small>Exact passport/visa sizes, background &amp; KB limit.</small></span></a></li>
+<li class="tc" data-slug="crop-image"><a class="toolcard" href="/crop-image/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#crop"/></svg></span><span class="tc-t"><b>Crop Image</b><small>Drag to crop, with optional fixed aspect ratios.</small></span></a></li>
+<li class="tc" data-slug="convert-image"><a class="toolcard" href="/convert-image/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#refresh-cw"/></svg></span><span class="tc-t"><b>Convert Image</b><small>PNG ↔ JPG, or convert anything to WebP.</small></span></a></li>
+<li class="tc" data-slug="heic-to-jpg"><a class="toolcard" href="/heic-to-jpg/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#smartphone"/></svg></span><span class="tc-t"><b>HEIC to JPG</b><small>Convert iPhone HEIC photos to standard JPG.</small></span></a></li>
+<li class="tc" data-slug="image-workspace"><a class="toolcard" href="/image-workspace/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#image"/></svg></span><span class="tc-t"><b>Image Workspace</b><small>Open a photo once and use any image tool on it, in any order — like a desktop editor.</small></span></a></li>
+<li class="tc" data-slug="compress-image-to-size"><a class="toolcard" href="/compress-image-to-size/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#gauge"/></svg></span><span class="tc-t"><b>Compress to Size</b><small>Hit an exact KB limit for visa &amp; portal uploads.</small></span></a></li>
+<li class="tc" data-slug="image-to-text"><a class="toolcard" href="/image-to-text/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#scan-text"/></svg></span><span class="tc-t"><b>Image to Text (OCR)</b><small>Extract and copy the text inside an image.</small></span></a></li>
+<li class="tc" data-slug="merge-images"><a class="toolcard" href="/merge-images/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#columns-2"/></svg></span><span class="tc-t"><b>Merge Images</b><small>Combine JPG/PNG into one — stacked, side by side or grid.</small></span></a></li>
+<li class="tc" data-slug="image-collage"><a class="toolcard" href="/image-collage/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#layout-dashboard"/></svg></span><span class="tc-t"><b>Image Collage PDF</b><small>Combine multiple images into a grid on a PDF page.</small></span></a></li>
+<li class="tc" data-slug="rotate-image"><a class="toolcard" href="/rotate-image/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#rotate-cw"/></svg></span><span class="tc-t"><b>Rotate &amp; Flip Image</b><small>Rotate 90/180/270° or mirror horizontally/vertically.</small></span></a></li>
+<li class="tc" data-slug="watermark-image"><a class="toolcard" href="/watermark-image/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#droplets"/></svg></span><span class="tc-t"><b>Watermark Image</b><small>Overlay text — diagonal, tiled or corner.</small></span></a></li>
+<li class="tc" data-slug="circle-crop-image"><a class="toolcard" href="/circle-crop-image/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#circle-user-round"/></svg></span><span class="tc-t"><b>Circle Crop / Avatar</b><small>Crop to a circle with transparent corners.</small></span></a></li>
+<li class="tc" data-slug="photo-developer"><a class="toolcard" href="/photo-developer/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#sliders-horizontal"/></svg></span><span class="tc-t"><b>Photo Developer</b><small>One look for a whole folder of site photos, plus a photo report in PDF.</small></span></a></li>
+<li class="tc" data-slug="image-to-vector"><a class="toolcard" href="/image-to-vector/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#pen-tool"/></svg></span><span class="tc-t"><b>Picture to Vector</b><small>Turn a logo, stamp or drawing into a sharp SVG or PDF.</small></span></a></li>
+<li class="tc" data-slug="image-color-palette"><a class="toolcard" href="/image-color-palette/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#palette"/></svg></span><span class="tc-t"><b>Image Colour Palette</b><small>Extract dominant colours &amp; copy hex codes.</small></span></a></li>
+<li class="tc" data-slug="favicon-generator"><a class="toolcard" href="/favicon-generator/"><span class="tb-ic g-photo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#app-window"/></svg></span><span class="tc-t"><b>Favicon Generator</b><small>All icon sizes from one image, as a ZIP.</small></span></a></li></ul>
+      <div class="ad-box ad-frame-inline rounded-xl mt-5" aria-label="Advertisement"></div>
+      <section class="hm-faq in"><h2>Questions people ask</h2><details class="hm-q" open><summary>How do I make a photo smaller without losing quality?</summary><p>Use Compress Images. It picks the smallest file that still looks the same, and shows before and after so you can check.</p></details><details class="hm-q"><summary>How do I open iPhone HEIC photos on Windows?</summary><p>Use HEIC to JPG. It turns them into normal JPG photos that open anywhere.</p></details><details class="hm-q"><summary>Can I make a passport or ID photo?</summary><p>Yes. Passport Photo has common sizes and prints several copies on one sheet. Check the rules of the office that asks for it.</p></details></section>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col gap-5 text-sm text-slate-500">
+      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="../split-bill/" class="hover:text-slate-900">Split the Bill</a>
+        <a href="../random-picker/" class="hover:text-slate-900">Random Picker</a>
+        <a href="../online-timer/" class="hover:text-slate-900">Online Timer</a>
+        <a href="../meeting-time-planner/" class="hover:text-slate-900">Meeting Time Planner</a>
+        <a href="../fuel-cost-calculator/" class="hover:text-slate-900">Fuel Cost</a>
+        <a href="../gpa-calculator/" class="hover:text-slate-900">GPA Calculator</a>
+        <a href="../pdf-editor/" class="hover:text-slate-900">PDF Editor</a>
+        <a href="../" class="hover:text-slate-900">All Tools</a>
+        <span class="text-slate-300">|</span>
+        <a href="../about/" class="hover:text-slate-900">About</a>
+        <a href="../contact/" class="hover:text-slate-900">Contact</a>
+        <a href="../batch/" class="hover:text-slate-900">Batch</a>
+        <a href="../my-data/" class="hover:text-slate-900">Your data on this device</a>
+        <a href="../privacy-policy/" class="hover:text-slate-900">Privacy Policy</a>
+        <a href="../terms/" class="hover:text-slate-900">Terms</a>
+      </nav>
+      <div class="flex flex-col md:flex-row items-center gap-4 justify-between">
+        <div>&copy; <span id="year"></span> upmypdf &mdash; Free, private, in-browser tools.</div>
+        <div class="flex items-center gap-2 font-semibold text-emerald-700">&#x1F6E1;&#xFE0F; Files Never Leave Your Device</div>
+      </div>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

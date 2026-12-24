@@ -1,0 +1,710 @@
+All tools|เครื่องมือทั้งหมด
+Show or hide all tools|แสดงหรือซ่อนเครื่องมือ
+upmypdf home|หน้าแรก upmypdf
+PDF Editor|แก้ไข PDF
+Find & replace (Ctrl+F)|ค้นหาและแทนที่ (Ctrl+F)
+Find and replace|ค้นหาและแทนที่
+Undo (Ctrl+Z)|ย้อนกลับ (Ctrl+Z)
+Undo|ย้อนกลับ
+Redo (Ctrl+Y)|ทำซ้ำ (Ctrl+Y)
+Redo|ทำซ้ำ
+Print (Ctrl+P)|พิมพ์ (Ctrl+P)
+Print|พิมพ์
+Print…|พิมพ์…
+Send to Photo Studio, Batch or the shelf|ส่งไป Photo Studio งานหลายไฟล์ หรือชั้นเก็บไฟล์
+Send to another studio|ส่งไปเครื่องมืออื่น
+Keyboard shortcuts (?)|ปุ่มลัด (?)
+Keyboard shortcuts|ปุ่มลัด
+Open a PDF (Ctrl+O)|เปิด PDF (Ctrl+O)
+Open|เปิด
+Download a copy (Ctrl+Shift+S)|ดาวน์โหลดสำเนา (Ctrl+Shift+S)
+Download|ดาวน์โหลด
+Save (Ctrl+S)|บันทึก (Ctrl+S)
+Save|บันทึก
+Open documents|เอกสารที่เปิดอยู่
+Open another PDF (Ctrl+O)|เปิด PDF อีกไฟล์ (Ctrl+O)
+Open another PDF|เปิด PDF อีกไฟล์
+Tools and pages|เครื่องมือและหน้า
+Tools|เครื่องมือ
+Pages|หน้า
+Comments|ความคิดเห็น
+Bookmarks|บุ๊กมาร์ก
+Digital signatures|ลายเซ็นดิจิทัล
+Signed|ลายเซ็น
+Close|ปิด
+Close panel|ปิดแผง
+Recent files|ไฟล์ล่าสุด
+Edit a PDF|แก้ไข PDF
+Add text|เพิ่มข้อความ
+Comment & highlight|ความคิดเห็นและไฮไลต์
+Fill & Sign|กรอกและเซ็น
+Organize pages|จัดหน้า
+White-out|ปิดทับสีขาว
+Find & replace|ค้นหาและแทนที่
+PDPA check|ตรวจ PDPA
+hide ID, phone, bank, e-mail|ซ่อนเลขบัตร โทรศัพท์ บัญชี อีเมล
+Security check|ตรวจความปลอดภัย
+scripts, hidden files, links, metadata|สคริปต์ ไฟล์ซ่อน ลิงก์ ข้อมูลแฝง
+Edit, sign and convert PDFs for free. Files never leave your device.|แก้ไข เซ็น และแปลง PDF ฟรี ไฟล์ไม่ออกจากเครื่องของคุณ
+Advertisement|โฆษณา
++ Blank page|+ หน้าว่าง
++ Insert PDF / picture|+ แทรก PDF / รูป
+Drag pages to reorder. Use ⟳ ⧉ ✕ on a page to rotate, duplicate or delete it.|ลากหน้าเพื่อเรียงใหม่ ใช้ ⟳ ⧉ ✕ บนหน้าเพื่อหมุน ทำสำเนา หรือลบ
+Your name|ชื่อของคุณ
+Shown on your comments|แสดงบนความคิดเห็นของคุณ
+Show|แสดง
+All comments|ความคิดเห็นทั้งหมด
+Done (accepted, completed …)|เสร็จแล้ว (ยอมรับ เสร็จสิ้น …)
+Search|ค้นหา
+Search comments|ค้นหาความคิดเห็น
+No comments yet. Use|ยังไม่มีความคิดเห็น ใช้
+Note|โน้ต
+Highlight|ไฮไลต์
+Draw|วาด
+or|หรือ
+Box|กรอบ
+on the tool strip: they are saved as real PDF comments that other PDF readers show and can reply to.|ในแถบเครื่องมือ บันทึกเป็นความคิดเห็นจริงใน PDF ที่โปรแกรมอื่นเปิดดูและตอบได้
+This PDF has no bookmarks.|PDF นี้ไม่มีบุ๊กมาร์ก
+Add or edit bookmarks|เพิ่มหรือแก้บุ๊กมาร์ก
+This PDF has no digital signatures.|PDF นี้ไม่มีลายเซ็นดิจิทัล
+The check is done on this device: it shows whether each signature matches the file and whether the file was changed after signing. It does not check the signer against a list of trusted certificate authorities — compare the signer and issuer names with who you expect.|การตรวจทำในเครื่องนี้ แสดงว่าลายเซ็นตรงกับไฟล์หรือไม่ และไฟล์ถูกแก้หลังเซ็นหรือไม่ แต่ไม่ได้ตรวจผู้เซ็นกับรายชื่อผู้ออกใบรับรองที่เชื่อถือได้ กรุณาเทียบชื่อผู้เซ็นและผู้ออกใบรับรองเอง
+Sign with a certificate…|เซ็นด้วยใบรับรอง…
+← All tools|← เครื่องมือทั้งหมด
+What this PDF can do or hide besides showing pages: scripts, automatic actions, programs it can start, attached files, links, forms that send data, hidden layers and hidden information. Checked on this device.|สิ่งที่ PDF นี้ทำหรือซ่อนไว้นอกจากแสดงหน้า เช่น สคริปต์ คำสั่งอัตโนมัติ การเปิดโปรแกรม ไฟล์แนบ ลิงก์ ฟอร์มที่ส่งข้อมูล เลเยอร์และข้อมูลที่ซ่อน ตรวจในเครื่องนี้
+Remove scripts and automatic actions|ลบสคริปต์และคำสั่งอัตโนมัติ
+Remove attached files|ลบไฟล์แนบ
+Remove hidden information (author, software, XMP)|ลบข้อมูลแฝง (ผู้เขียน โปรแกรม XMP)
+Download report|ดาวน์โหลดรายงาน
+Remove|ลบออก
+Finds personal data in the text of this PDF and removes it for good: the characters are taken out of the file and a black box is put in their place, so nobody can copy, search or uncover them.|ค้นหาข้อมูลส่วนบุคคลในข้อความของ PDF แล้วลบออกถาวร ตัวอักษรถูกนำออกจากไฟล์และแทนด้วยแถบดำ จึงคัดลอก ค้นหา หรือเปิดดูไม่ได้อีก
+Thai ID numbers|เลขบัตรประชาชน
+เลขบัตรประชาชน (13 digits, checked)|13 หลัก ตรวจความถูกต้องแล้ว
+Bank account numbers|เลขบัญชีธนาคาร
+Phone numbers|เบอร์โทรศัพท์
+E-mail addresses|อีเมล
+Check this PDF|ตรวจ PDF นี้
+Only text is checked. A scanned page is a picture: run|ตรวจเฉพาะข้อความ หน้าที่สแกนเป็นรูปภาพ ให้ใช้
+on it first, or cover the data with|ก่อน หรือปิดข้อมูลด้วย
+Redact areas|ปิดทับพื้นที่
+. Everything stays on this device.|ทุกอย่างอยู่ในเครื่องนี้
+Editing tools|เครื่องมือแก้ไข
+Edit text & pictures: click text to change it|แก้ข้อความและรูป: คลิกข้อความเพื่อแก้
+Edit text and pictures|แก้ข้อความและรูป
+Edit text & pictures|แก้ข้อความและรูป
+Draw a box|วาดกรอบ
+More markup: underline, strike-out, oval, arrow, link|เครื่องหมายอื่น: ขีดเส้นใต้ ขีดฆ่า วงรี ลูกศร ลิงก์
+More markup|เครื่องหมายอื่น
+Underline|ขีดเส้นใต้
+Strike-out|ขีดฆ่า
+Oval|วงรี
+Arrow|ลูกศร
+Link|ลิงก์
+Sticky note comment (N)|โน้ตความคิดเห็น (N)
+Sticky note|โน้ต
+Stamp: received, approved, paid… with the date (K)|ตราประทับ: รับแล้ว อนุมัติ จ่ายแล้ว… พร้อมวันที่ (K)
+Stamp|ตราประทับ
+Measure distance, area and perimeter (M)|วัดระยะ พื้นที่ และเส้นรอบรูป (M)
+Measure|วัด
+White-out: cover anything with white|ปิดทับด้วยสีขาว
+Sign|เซ็น
+Add a picture|เพิ่มรูป
+Pen options|ตัวเลือกปากกา
+Colour|สี
+Thickness|ความหนา
+Open a PDF to edit text in place, change pictures, add text, highlight, draw, sign and reorder pages — and use every other tool (watermark, redact, compress, OCR, password, export to Word or Excel) on the same file. Free, private, nothing is uploaded.|เปิด PDF เพื่อแก้ข้อความ เปลี่ยนรูป เพิ่มข้อความ ไฮไลต์ วาด เซ็น และเรียงหน้า แล้วใช้เครื่องมืออื่นกับไฟล์เดียวกันได้ ทั้งลายน้ำ ปิดทับข้อมูล ลดขนาด OCR รหัสผ่าน และแปลงเป็น Word หรือ Excel ฟรี เป็นส่วนตัว ไม่มีการอัปโหลด
+Open a PDF|เปิด PDF
+or drop it anywhere here|หรือลากไฟล์มาวางที่นี่
+Clear list|ล้างรายการ
+Remember recent files on this device|จำไฟล์ล่าสุดในเครื่องนี้
+Page and zoom|หน้าและการซูม
+Page thumbnails|ภาพย่อของหน้า
+Page number|เลขหน้า
+Previous page|หน้าก่อน
+Next page|หน้าถัดไป
+Rotate this page|หมุนหน้านี้
+Rotate page|หมุนหน้า
+Fit width|พอดีความกว้าง
+Zoom in|ขยาย
+Zoom out|ย่อ
+No recent files yet. Files you open here are listed on this device only.|ยังไม่มีไฟล์ล่าสุด ไฟล์ที่เปิดจะแสดงในเครื่องนี้เท่านั้น
+Open a PDF…|เปิด PDF…
+Click on the page to place it. Esc when done.|คลิกบนหน้าเพื่อวาง กด Esc เมื่อเสร็จ
+…or type your own words|…หรือพิมพ์คำของคุณเอง
+Words|คำ
+Date|วันที่
+Date style|รูปแบบวันที่
+Name|ชื่อ
+Burn into the page (it cannot be moved or removed later)|ฝังลงในหน้า (ย้ายหรือลบภายหลังไม่ได้)
+Distance|ระยะ
+Area|พื้นที่
+Perimeter|เส้นรอบรูป
+Scale|มาตราส่วน
+set from a line|ตั้งจากเส้น
+Units|หน่วย
+mm|มม.
+cm|ซม.
+in|นิ้ว
+ft|ฟุต
+Draw a line over something whose real length you know|ลากเส้นบนสิ่งที่รู้ความยาวจริง
+Set scale from a line…|ตั้งมาตราส่วนจากเส้น…
+New comment|ความคิดเห็นใหม่
+Type your comment|พิมพ์ความคิดเห็น
+Cancel|ยกเลิก
+Post|บันทึก
+File|ไฟล์
+Open (several files open as tabs)|เปิด (หลายไฟล์เปิดเป็นแท็บ)
+Download a copy|ดาวน์โหลดสำเนา
+Next / previous open file|ไฟล์ถัดไป / ก่อนหน้า
+Middle-click a file tab to close it|คลิกปุ่มกลางที่แท็บเพื่อปิด
+Edit|แก้ไข
+Finish typing (paragraph:|พิมพ์เสร็จ (ย่อหน้า:
+Cancel / back to Edit|ยกเลิก / กลับไปแก้ไข
+Delete the selected item|ลบสิ่งที่เลือก
+Nudge a picture (Shift: 10×)|ขยับรูป (Shift: 10 เท่า)
+Drag a line or picture to move it ·|ลากข้อความหรือรูปเพื่อย้าย ·
+straight ·|แนวตรง ·
+no snapping|ไม่ดูดเข้าแนว
+Right-click for more|คลิกขวาเพื่อดูเพิ่ม
+View|มุมมอง
+Zoom|ซูม
+Previous / next page|หน้าก่อน / ถัดไป
+First / last page|หน้าแรก / สุดท้าย
+Measure (Enter finishes an area, Backspace removes a corner)|วัด (Enter จบพื้นที่ Backspace ลบมุม)
+Underline ·|ขีดเส้นใต้ ·
+Oval ·|วงรี ·
+Arrow ·|ลูกศร ·
+This list|รายการนี้
+Find|ค้นหา
+Replace with|แทนที่ด้วย
+Replace all|แทนที่ทั้งหมด
+Match case|ตรงตัวพิมพ์เล็กใหญ่
+Text format|รูปแบบข้อความ
+Font|แบบอักษร
+Use one of the fonts hosted on this site: the same on every device|ใช้แบบอักษรของเว็บไซต์นี้ เหมือนกันทุกเครื่อง
+Choose a font|เลือกแบบอักษร
+Same font|แบบอักษรเดิม
+Smaller|เล็กลง
+Font size|ขนาดตัวอักษร
+Bigger|ใหญ่ขึ้น
+Bold|ตัวหนา
+Text colour|สีข้อความ
+Align left|ชิดซ้าย
+Centre|กึ่งกลาง
+Align right|ชิดขวา
+¶ Paragraph|¶ ย่อหน้า
+Cancel (Esc)|ยกเลิก (Esc)
+Done (Enter)|เสร็จ (Enter)
+Done|เสร็จ
+Use the fonts installed on this computer (Angsana, Cordia, Tahoma, Calibri ...) for letters the PDF's copy of the font does not have|ใช้แบบอักษรในคอมพิวเตอร์นี้ (Angsana, Cordia, Tahoma, Calibri ...) สำหรับตัวอักษรที่ใน PDF ไม่มี
+Use my PC's fonts|ใช้แบบอักษรในเครื่อง
+Picture|รูป
+Replace|แทนที่
+Flip left-right|กลับซ้ายขวา
+↔ Flip|↔ กลับด้าน
+Flip up-down|กลับบนล่าง
+↕ Flip|↕ กลับด้าน
+Rotate 90°|หมุน 90°
+⟳ Rotate|⟳ หมุน
+Delete (Del)|ลบ (Del)
+Delete|ลบ
+Create signature|สร้างลายเซ็น
+Your signature|ลายเซ็นของคุณ
+Draw with your mouse or finger, or type your name.|วาดด้วยเมาส์หรือนิ้ว หรือพิมพ์ชื่อ
+…or type your name|…หรือพิมพ์ชื่อ
+Ink colour|สีหมึก
+Clear|ล้าง
+Place signature|วางลายเซ็น
+Working…|กำลังทำงาน…
+Close tool|ปิดเครื่องมือ
+Crop PDF|ครอบตัด PDF
+Trim the margins of every page — set how much to cut from each edge.|ตัดขอบทุกหน้า กำหนดได้ว่าจะตัดแต่ละด้านเท่าไร
+Drop a PDF here or click to browse|วางไฟล์ PDF ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Trim from each edge (%)|ตัดจากแต่ละด้าน (%)
+Top|บน
+Right|ขวา
+Bottom|ล่าง
+Left|ซ้าย
+⬇️ Download File|⬇️ ดาวน์โหลดไฟล์
+Remove Blank Pages|ลบหน้าว่าง
+Automatically identify and discard blank pages. Uncheck pages you wish to keep.|หาและลบหน้าว่างอัตโนมัติ เอาเครื่องหมายออกจากหน้าที่ต้องการเก็บ
+Select pages to retain:|เลือกหน้าที่ต้องการเก็บ:
+Remove Selected Pages|ลบหน้าที่เลือก
+Watermark PDF|ใส่ลายน้ำ PDF
+Stamp CONFIDENTIAL, DRAFT or any text diagonally across every page.|ใส่คำว่า ลับ ฉบับร่าง หรือข้อความใดก็ได้ในแนวทแยงทุกหน้า
+Watermark text|ข้อความลายน้ำ
+e.g. CONFIDENTIAL|เช่น ลับ
+Position|ตำแหน่ง
+Diagonal (center)|แนวทแยง (กลางหน้า)
+Center|กลางหน้า
+Tiled (repeat)|ซ้ำทั่วหน้า
+Visibility|ความเข้ม
+Add Watermark|ใส่ลายน้ำ
+Add Page Numbers|ใส่เลขหน้า
+Stamp page numbers on every page — handy for reports, theses and contracts.|ใส่เลขหน้าทุกหน้า เหมาะกับรายงาน วิทยานิพนธ์ และสัญญา
+Bottom center|ล่างกลาง
+Bottom right|ล่างขวา
+Bottom left|ล่างซ้าย
+Top right|บนขวา
+Format|รูปแบบ
+Page 1 of N|Page 1 of N
+Add Header & Footer|ใส่หัวกระดาษและท้ายกระดาษ
+Add page numbers, dates, and custom text to the margins of every page.|ใส่เลขหน้า วันที่ และข้อความที่ขอบทุกหน้า
+Header Text (Top)|ข้อความหัวกระดาษ (บน)
+e.g. Confidential Document|เช่น เอกสารลับ
+Footer Text (Bottom)|ข้อความท้ายกระดาษ (ล่าง)
+e.g. Page {n} of {total}|เช่น หน้า {n} จาก {total}
+Redact PDF|ปิดทับข้อมูลใน PDF
+Black out sensitive areas and permanently flatten them away.|ปิดทับข้อมูลสำคัญด้วยแถบดำและลบออกถาวร
+Drag on the page to mark areas to hide|ลากบนหน้าเพื่อทำเครื่องหมายส่วนที่จะปิด
+Page:|หน้า:
+Apply Redactions|ปิดทับข้อมูล
+⬇️ Download Redacted PDF|⬇️ ดาวน์โหลด PDF ที่ปิดทับแล้ว
+Find & Redact|ค้นหาและปิดทับ
+Search for ID numbers, phone numbers, e-mails or any words and black them all out.|ค้นหาเลขบัตร เบอร์โทร อีเมล หรือคำใดก็ได้ แล้วปิดทับทั้งหมด
+What to find|สิ่งที่ต้องการค้นหา
+Thai ID number|เลขบัตรประชาชน
+Phone number|เบอร์โทรศัพท์
+E-mail address|อีเมล
+Card / account number|เลขบัตร / เลขบัญชี
+Or type words to find, one per line, e.g. a person's name or a company|หรือพิมพ์คำที่ต้องการค้นหา บรรทัดละคำ เช่น ชื่อคนหรือชื่อบริษัท
+Treat my lines as patterns (regular expressions)|ใช้บรรทัดเป็นรูปแบบ (regular expression)
+🔍 Find matches|🔍 ค้นหา
+Review the matches|ตรวจสิ่งที่พบ
+Dark boxes will be blacked out; click a box to keep that one instead. This reads the PDF's real text, so a scan (a picture of text) needs OCR first.|กรอบสีเข้มจะถูกปิดทับ คลิกกรอบเพื่อเก็บไว้ เครื่องมืออ่านข้อความจริงใน PDF เอกสารสแกนต้องทำ OCR ก่อน
+Redact Matches|ปิดทับที่พบ
+Remove Watermark|ลบลายน้ำ
+Finds the watermark on your PDF and takes it out, keeping the page text and pictures as they were.|หาลายน้ำใน PDF แล้วลบออก โดยข้อความและรูปอื่นยังเหมือนเดิม
+Check the page|ตรวจหน้า
+Coloured boxes mark what will be removed; click a box (or tick the list) to keep it. Only use this on documents that are yours or that you have permission to edit.|กรอบสีคือส่วนที่จะถูกลบ คลิกกรอบ (หรือเลือกในรายการ) เพื่อเก็บไว้ ใช้กับเอกสารของคุณหรือที่ได้รับอนุญาตเท่านั้น
+⬇️ Download PDF|⬇️ ดาวน์โหลด PDF
+Smart Erase|ลบและเติมพื้นหลัง
+Remove a logo, stamp or footer and let the background fill in — no black box left behind.|ลบโลโก้ ตราประทับ หรือท้ายกระดาษ แล้วเติมพื้นหลังให้ ไม่เหลือแถบดำ
+Drag on the page to mark what to erase|ลากบนหน้าเพื่อเลือกส่วนที่จะลบ
+Fill the erased area with|เติมส่วนที่ลบด้วย
+✨ Blend with background|✨ กลืนกับพื้นหลัง
+White|สีขาว
+Pick a colour|เลือกสี
+Blend rebuilds the area from the colours around it — ideal for a logo or footer on a plain or softly shaded page.|กลืนกับพื้นหลังโดยใช้สีรอบ ๆ เหมาะกับโลโก้หรือท้ายกระดาษบนพื้นเรียบหรือไล่สีอ่อน
+Erase Marked Areas|ลบส่วนที่เลือก
+⬇️ Download Erased PDF|⬇️ ดาวน์โหลด PDF ที่ลบแล้ว
+Flatten PDF|รวมฟอร์มเข้ากับหน้า
+Flatten form fields so the PDF can't be edited further.|รวมช่องฟอร์มเข้ากับหน้าเพื่อไม่ให้แก้ไขต่อ
+Compress PDF|บีบอัด PDF
+Shrink large PDFs for email and uploads. Ideal for scans.|ลดขนาด PDF สำหรับส่งอีเมลและอัปโหลด เหมาะกับเอกสารสแกน
+Compression level|ระดับการบีบอัด
+Extreme — smallest file, lower quality|มากที่สุด — ไฟล์เล็กสุด คุณภาพลดลง
+Balanced — recommended|สมดุล — แนะนำ
+Light — best quality, larger file|น้อย — คุณภาพดีสุด ไฟล์ใหญ่กว่า
+Note: compressed output is image-based — text will no longer be selectable.|หมายเหตุ: ไฟล์ที่ได้เป็นรูปภาพ จึงเลือกข้อความไม่ได้
+⬇️ Download Compressed PDF|⬇️ ดาวน์โหลด PDF ที่บีบอัดแล้ว
+OCR PDF|OCR PDF อ่านข้อความจากสแกน
+Turn a scanned PDF — a picture of text — into a searchable PDF or plain text.|เปลี่ยน PDF สแกนให้ค้นหาข้อความได้ หรือเป็นข้อความล้วน
+Drop a scanned PDF here or click to browse|วางไฟล์ PDF สแกนที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Output|ผลลัพธ์
+Searchable PDF — looks the same, text becomes selectable|PDF ค้นหาได้ — หน้าตาเหมือนเดิม เลือกข้อความได้
+Plain text only (.txt)|ข้อความล้วน (.txt)
+Document language|ภาษาในเอกสาร
+ไทย (Thai)|ไทย
+Accuracy|ความละเอียด
+Standard (2× DPI) — faster|มาตรฐาน (2× DPI) — เร็วกว่า
+High (3× DPI) — slower, better on small text|สูง (3× DPI) — ช้ากว่า ดีกับตัวหนังสือเล็ก
+Runs in your browser. The first run downloads language data (~10–20 MB); recognition takes a few seconds per page.|ทำงานในเบราว์เซอร์ ครั้งแรกจะดาวน์โหลดข้อมูลภาษา (~10–20 MB) ใช้เวลาไม่กี่วินาทีต่อหน้า
+Run OCR|เริ่ม OCR
+Extracted text appears here…|ข้อความที่อ่านได้จะแสดงที่นี่…
+⬇️ Download Text|⬇️ ดาวน์โหลดข้อความ
+📋 Copy to Clipboard|📋 คัดลอก
+Grayscale PDF|PDF ขาวดำ
+Convert a colour PDF to black & white to save colour ink.|แปลง PDF สีเป็นขาวดำเพื่อประหยัดหมึกสี
+Convert to Grayscale|แปลงเป็นขาวดำ
+⬇️ Download Grayscale PDF|⬇️ ดาวน์โหลด PDF ขาวดำ
+PDF to PDF/A (Archive)|PDF เป็น PDF/A (เก็บถาวร)
+Make an archival PDF/A-2b copy that opens the same way for decades.|ทำสำเนา PDF/A-2b สำหรับเก็บระยะยาว
+Image quality|คุณภาพรูป
+Standard (150 dpi) — smaller file|มาตรฐาน (150 dpi) — ไฟล์เล็กกว่า
+High (200 dpi) — sharper, larger file|สูง (200 dpi) — คมกว่า ไฟล์ใหญ่กว่า
+Each page is rebuilt as an image with an invisible, embedded text layer, so the archive is searchable and copyable. Conversion runs in your browser.|แต่ละหน้าถูกสร้างใหม่เป็นรูปพร้อมชั้นข้อความที่มองไม่เห็น จึงยังค้นหาและคัดลอกได้ แปลงในเบราว์เซอร์ของคุณ
+Convert to PDF/A|แปลงเป็น PDF/A
+⬇️ Download PDF/A|⬇️ ดาวน์โหลด PDF/A
+Create Fillable Form|สร้างแบบฟอร์มกรอกได้
+Turn any PDF into a form people can fill in — or start from a blank page.|เปลี่ยน PDF เป็นแบบฟอร์มที่กรอกได้ หรือเริ่มจากหน้าว่าง
+No PDF yet?|ยังไม่มี PDF?
+Start with a blank A4 page|เริ่มจากหน้า A4 ว่าง
+✨ Auto-detect blanks on this PDF|✨ หาช่องว่างใน PDF นี้อัตโนมัติ
+Finds underlines, empty boxes, check boxes and dotted lines, and names them from the labels beside them.|หาเส้นใต้ กรอบว่าง ช่องทำเครื่องหมาย และเส้นประ แล้วตั้งชื่อจากป้ายข้าง ๆ
+Drag on the page to place a field|ลากบนหน้าเพื่อวางช่อง
+Fields|ช่องกรอก
+Give each field a unique name. Radio buttons that share a name form one group. Fields use a standard font, so they suit Latin text best.|ตั้งชื่อแต่ละช่องไม่ให้ซ้ำ ปุ่มตัวเลือกที่ชื่อเดียวกันเป็นกลุ่มเดียวกัน ช่องกรอกใช้แบบอักษรมาตรฐาน จึงเหมาะกับตัวอักษรละติน
+Create Form|สร้างแบบฟอร์ม
+⬇️ Download Fillable PDF|⬇️ ดาวน์โหลด PDF ที่กรอกได้
+Protect PDF|ใส่รหัสผ่าน PDF
+Add a password so only people you trust can open the document. Encrypted locally in your browser.|ใส่รหัสผ่านเพื่อให้เปิดได้เฉพาะคนที่คุณไว้ใจ เข้ารหัสในเบราว์เซอร์ของคุณ
+Password|รหัสผ่าน
+Choose a password (min. 4 characters)|ตั้งรหัสผ่าน (อย่างน้อย 4 ตัว)
+⚠️ Remember this password — there is no way to recover the file without it.|⚠️ จำรหัสผ่านนี้ไว้ ไม่มีวิธีเปิดไฟล์โดยไม่มีรหัส
+🛡️ Restrict what people can do (optional)|🛡️ จำกัดสิ่งที่ทำได้ (ไม่บังคับ)
+Untick what you want to block. PDF programs that respect permissions (Preview, Chrome, Edge and most PDF readers) will switch those actions off. To restrict without a password to open, leave the password above empty.|เอาเครื่องหมายออกจากสิ่งที่ไม่อนุญาต โปรแกรม PDF ที่เคารพสิทธิ์จะปิดการทำงานเหล่านั้น หากไม่ต้องการรหัสผ่านตอนเปิด ให้เว้นช่องรหัสผ่านด้านบนว่าง
+Allow printing|อนุญาตให้พิมพ์
+Allow copying text|อนุญาตให้คัดลอกข้อความ
+Allow editing|อนุญาตให้แก้ไข
+Allow comments|อนุญาตให้แสดงความคิดเห็น
+Allow filling forms|อนุญาตให้กรอกฟอร์ม
+Allow page changes|อนุญาตให้เปลี่ยนหน้า
+Owner password|รหัสผ่านเจ้าของ
+(needed to change the restrictions later)|(ใช้เปลี่ยนข้อจำกัดภายหลัง)
+Leave blank and one is generated for you|เว้นว่างไว้ ระบบจะสร้างให้
+Permissions are honoured by mainstream PDF programs but are not unbreakable. For real secrecy, use a password to open the file.|โปรแกรม PDF ทั่วไปเคารพสิทธิ์เหล่านี้ แต่ไม่ใช่ว่าฝ่าไม่ได้ หากต้องการความลับจริง ให้ใช้รหัสผ่านสำหรับเปิดไฟล์
+Digital Signature (Certificate)|ลายเซ็นดิจิทัล (ใบรับรอง)
+Sign with a real certificate: tamper-evident, not just a picture. Do this as the last step; any change afterwards breaks the signature.|เซ็นด้วยใบรับรองจริง ตรวจได้ว่าไฟล์ถูกแก้หรือไม่ ทำเป็นขั้นตอนสุดท้าย เพราะการแก้ภายหลังทำให้ลายเซ็นใช้ไม่ได้
+Drop the PDF to sign here or click to browse|วาง PDF ที่จะเซ็นที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Your certificate|ใบรับรองของคุณ
+I have a certificate file (.p12 / .pfx)|มีไฟล์ใบรับรอง (.p12 / .pfx)
+Create a self-signed one for me|สร้างใบรับรองที่เซ็นเองให้
+Certificate password|รหัสผ่านใบรับรอง
+Your name (shown as the signer)|ชื่อของคุณ (แสดงเป็นผู้เซ็น)
+Organisation (optional)|องค์กร (ไม่บังคับ)
+Email (optional)|อีเมล (ไม่บังคับ)
+Valid for|ใช้ได้
+years|ปี
+Password to protect the certificate file|รหัสผ่านสำหรับไฟล์ใบรับรอง
+A self-signed certificate proves the file has not changed since you signed it, but PDF readers show the signer as unverified until the recipient chooses to trust it. For legal or regulated use, bring a certificate from a recognised authority.|ใบรับรองที่เซ็นเองพิสูจน์ว่าไฟล์ไม่ถูกแก้หลังเซ็น แต่โปรแกรมอ่าน PDF จะแสดงว่ายังไม่ยืนยันผู้เซ็นจนกว่าผู้รับจะเลือกเชื่อถือ งานทางกฎหมายควรใช้ใบรับรองจากผู้ให้บริการที่ได้รับการยอมรับ
+Reason (optional), e.g. I approve this document|เหตุผล (ไม่บังคับ) เช่น อนุมัติเอกสารนี้
+Location (optional)|สถานที่ (ไม่บังคับ)
+Show a visible signature on the page|แสดงลายเซ็นบนหน้า
+Drag on the page below to choose where the signature appears.|ลากบนหน้าด้านล่างเพื่อเลือกตำแหน่งลายเซ็น
+Preview|ตัวอย่าง
+Sign PDF|เซ็น PDF
+⬇️ Download Signed PDF|⬇️ ดาวน์โหลด PDF ที่เซ็นแล้ว
+🔑 Save my certificate (.p12)|🔑 บันทึกใบรับรอง (.p12)
+PDF to Word|PDF เป็น Word
+Extract the full text of a PDF into an editable Word document (.docx).|ดึงข้อความจาก PDF เป็นไฟล์ Word (.docx) ที่แก้ไขได้
+Convert to Word|แปลงเป็น Word
+PDF to Excel|PDF เป็น Excel
+Pull tables and text from a PDF into an Excel spreadsheet.|ดึงตารางและข้อความจาก PDF เป็นไฟล์ Excel
+Best for PDFs with a real text layer — one sheet per page. Scanned PDFs need OCR first.|เหมาะกับ PDF ที่มีข้อความจริง หนึ่งชีตต่อหนึ่งหน้า เอกสารสแกนต้องทำ OCR ก่อน
+Convert to Excel|แปลงเป็น Excel
+⬇️ Download XLSX|⬇️ ดาวน์โหลด XLSX
+PDF to PowerPoint|PDF เป็น PowerPoint
+Turn each PDF page into a PowerPoint (.pptx) slide.|เปลี่ยนแต่ละหน้าเป็นสไลด์ PowerPoint (.pptx)
+Each page becomes a full-slide image — pixel-perfect and ready to present.|แต่ละหน้าเป็นรูปเต็มสไลด์ พร้อมนำเสนอ
+Convert to PowerPoint|แปลงเป็น PowerPoint
+⬇️ Download PPTX|⬇️ ดาวน์โหลด PPTX
+PDF to JPG|PDF เป็น JPG
+Save every page as a high-quality image. Multiple pages download as one ZIP file.|บันทึกทุกหน้าเป็นรูปคุณภาพสูง หลายหน้ารวมเป็นไฟล์ ZIP เดียว
+High — sharp, larger images|สูง — คมชัด ไฟล์ใหญ่กว่า
+Medium — smaller files|กลาง — ไฟล์เล็กกว่า
+Convert to JPG|แปลงเป็น JPG
+Add Bookmarks & Table of Contents|ใส่บุ๊กมาร์กและสารบัญ
+Type your chapters once - get clickable sidebar bookmarks and a linked contents page.|พิมพ์ชื่อบทครั้งเดียว ได้ทั้งบุ๊กมาร์กด้านข้างและหน้าสารบัญที่คลิกได้
+One PDF at a time|ครั้งละหนึ่งไฟล์
+Entries - one per line, as|รายการ บรรทัดละหนึ่งรายการ ในรูปแบบ
+page: title|หน้า: ชื่อ
+Page numbers refer to your original PDF.|เลขหน้าอ้างอิงจาก PDF เดิม
+Add sidebar bookmarks (replaces any existing ones)|ใส่บุ๊กมาร์กด้านข้าง (แทนที่ของเดิม)
+Insert a clickable Table of Contents page at the front|แทรกหน้าสารบัญที่คลิกได้ไว้ด้านหน้า
+Add Bookmarks|ใส่บุ๊กมาร์ก
+Split PDF|แยก PDF
+Extract the pages you need into a new PDF, or remove pages you don't want.|ดึงหน้าที่ต้องการเป็นไฟล์ใหม่ หรือลบหน้าที่ไม่ต้องการ
+Keep only these pages|เก็บเฉพาะหน้าเหล่านี้
+Remove these pages|ลบหน้าเหล่านี้
+⬇️ Download Split PDF|⬇️ ดาวน์โหลด PDF ที่แยกแล้ว
+A free, full-page PDF editor|โปรแกรมแก้ไข PDF เต็มหน้าจอ ใช้ฟรี
+Open a PDF and edit it directly on the page. Click any line of text and type: your words replace the old ones in the same font, size and colour, and the page stays a real PDF with selectable text. Click a picture to move it, resize it, flip it, rotate it, replace it or delete it. Use the tool strip beside the page to add text, highlight, draw, add a box, cover something with white-out, insert a picture or sign.|เปิด PDF แล้วแก้บนหน้าได้เลย คลิกบรรทัดข้อความแล้วพิมพ์ คำใหม่แทนคำเดิมด้วยแบบอักษร ขนาด และสีเดียวกัน ไฟล์ยังเป็น PDF จริงที่เลือกข้อความได้ คลิกรูปเพื่อย้าย ปรับขนาด กลับด้าน หมุน เปลี่ยน หรือลบ ใช้แถบเครื่องมือข้างหน้าเพื่อเพิ่มข้อความ ไฮไลต์ วาด ใส่กรอบ ปิดทับ แทรกรูป หรือเซ็น
+Pages, undo and download|หน้า การย้อนกลับ และการดาวน์โหลด
+Open the Pages panel to reorder pages by dragging, rotate, duplicate or delete a page, add a blank page, or insert pages from another PDF or a picture. Every change is applied to the real file immediately, so what you see is exactly what you download, and Undo and Redo step back and forth through your changes.|เปิดแผงหน้าเพื่อลากเรียงหน้า หมุน ทำสำเนา ลบ เพิ่มหน้าว่าง หรือแทรกหน้าจาก PDF อื่นหรือรูป ทุกการแก้ไขทำกับไฟล์จริงทันที สิ่งที่เห็นจึงเป็นสิ่งที่ดาวน์โหลด และย้อนกลับหรือทำซ้ำได้
+Private by design|ออกแบบให้เป็นส่วนตัว
+Everything happens in your browser. Your PDF is never uploaded. Thai and English text are both supported, including the PDF’s own Thai fonts. Every other tool works on the same open document from the All tools panel: watermark, page numbers, header and footer, crop, redaction, remove watermark, compress, OCR, PDF/A, forms, password protection, digital signatures, and export to Word, Excel, PowerPoint or JPG.|ทุกอย่างเกิดในเบราว์เซอร์ PDF ของคุณไม่ถูกอัปโหลด รองรับทั้งภาษาไทยและอังกฤษ รวมถึงแบบอักษรไทยใน PDF เครื่องมืออื่นใช้กับเอกสารที่เปิดอยู่ได้จากแผงเครื่องมือ ทั้งลายน้ำ เลขหน้า หัวกระดาษ ครอบตัด ปิดทับข้อมูล ลดขนาด OCR PDF/A แบบฟอร์ม รหัสผ่าน ลายเซ็นดิจิทัล และแปลงเป็น Word, Excel, PowerPoint หรือ JPG
+upmypdf — Free, private, in-browser PDF tools.|upmypdf — เครื่องมือ PDF ฟรี เป็นส่วนตัว ในเบราว์เซอร์
+Merge PDF|รวม PDF
+Image Workspace|โปรแกรมแต่งรูป
+All Tools|เครื่องมือทั้งหมด
+About|เกี่ยวกับ
+Contact|ติดต่อ
+Batch|งานหลายไฟล์
+Your data on this device|ข้อมูลของคุณในเครื่องนี้
+Privacy Policy|นโยบายความเป็นส่วนตัว
+Terms|ข้อกำหนด
+🛡️ Files Never Leave Your Device|🛡️ ไฟล์ไม่ออกจากเครื่องของคุณ
+Page design|ออกแบบหน้า
+Watermark|ลายน้ำ
+Page numbers|เลขหน้า
+Header & footer|หัวและท้ายกระดาษ
+Crop pages|ครอบตัดหน้า
+Remove blank pages|ลบหน้าว่าง
+Bookmarks & contents|บุ๊กมาร์กและสารบัญ
+Redact & clean up|ปิดทับและลบ
+Find & redact|ค้นหาและปิดทับ
+Remove watermark|ลบลายน้ำ
+Smart erase|ลบและเติมพื้นหลัง
+Flatten|รวมฟอร์มเข้ากับหน้า
+Optimize|ปรับไฟล์
+Compress (smaller copy)|บีบอัด (สำเนาที่เล็กลง)
+Make searchable (OCR)|ทำให้ค้นหาได้ (OCR)
+Grayscale copy|สำเนาขาวดำ
+Create a form|สร้างแบบฟอร์ม
+Protect|ป้องกัน
+Add a password|ใส่รหัสผ่าน
+Digital signature|ลายเซ็นดิจิทัล
+Convert & split|แปลงและแยก
+Export to Word|แปลงเป็น Word
+Export to Excel|แปลงเป็น Excel
+Export to PowerPoint|แปลงเป็น PowerPoint
+Export to JPG|แปลงเป็น JPG
+Could not load the decryption library — check your connection.|โหลดส่วนถอดรหัสไม่ได้ กรุณาตรวจอินเทอร์เน็ต
+Opened with your password. The edited copy is saved without a password.|เปิดด้วยรหัสผ่านแล้ว ไฟล์ที่แก้ไขจะบันทึกโดยไม่มีรหัสผ่าน
+This PDF had editing restrictions. The edited copy is saved without them.|PDF นี้มีข้อจำกัดการแก้ไข ไฟล์ที่แก้ไขจะบันทึกโดยไม่มีข้อจำกัด
+That password did not work. Try again:|รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง:
+This PDF needs a password to open. Enter it (it stays on this device):|PDF นี้ต้องใช้รหัสผ่าน กรุณาใส่ (อยู่ในเครื่องนี้เท่านั้น):
+Not opened: a password is needed.|ยังไม่ได้เปิด: ต้องใช้รหัสผ่าน
+Not opened: the password did not work.|ยังไม่ได้เปิด: รหัสผ่านไม่ถูกต้อง
+This PDF is password-protected — unlock it first.|PDF นี้มีรหัสผ่าน กรุณาปลดล็อกก่อน
+Opening…|กำลังเปิด…
+Not changed: the signature was kept.|ไม่ได้แก้ไข: เก็บลายเซ็นไว้
+Unsaved changes|ยังไม่ได้บันทึก
+Not saved yet|ยังไม่ได้บันทึก
+Saved|บันทึกแล้ว
+Undoing…|กำลังย้อนกลับ…
+Redoing…|กำลังทำซ้ำ…
+Link to a page of this document|ลิงก์ไปหน้าในเอกสารนี้
+Adding text…|กำลังเพิ่มข้อความ…
+Changing text…|กำลังแก้ข้อความ…
+This page could not be edited as text, so it was re-drawn as a sharp image with searchable text.|หน้านี้แก้เป็นข้อความไม่ได้ จึงวาดใหม่เป็นรูปคมชัดที่ยังค้นหาข้อความได้
+Access to installed fonts was not allowed.|ไม่ได้รับอนุญาตให้ใช้แบบอักษรในเครื่อง
+Updating picture…|กำลังปรับรูป…
+That file is not a picture this browser can read.|เบราว์เซอร์นี้อ่านไฟล์รูปนี้ไม่ได้
+Adding link…|กำลังเพิ่มลิงก์…
+Adding comment…|กำลังเพิ่มความคิดเห็น…
+Drawing…|กำลังวาด…
+Only web, e-mail and phone links can be added.|เพิ่มได้เฉพาะลิงก์เว็บ อีเมล และโทรศัพท์
+That address does not look right.|ที่อยู่นี้ดูไม่ถูกต้อง
+Placing…|กำลังวาง…
+Placed. Click it to move or resize it.|วางแล้ว คลิกเพื่อย้ายหรือปรับขนาด
+Draw or type your signature first.|วาดหรือพิมพ์ลายเซ็นก่อน
+Click on the page where the signature should go.|คลิกบนหน้าตรงที่ต้องการวางลายเซ็น
+Click on the page to place the stamp.|คลิกบนหน้าเพื่อวางตราประทับ
+Distance: drag a line. Area / perimeter: click the corners, double-click to finish.|ระยะ: ลากเส้น พื้นที่/เส้นรอบรูป: คลิกที่มุม ดับเบิลคลิกเมื่อเสร็จ
+Click where the comment should go.|คลิกตรงที่ต้องการวางความคิดเห็น
+Click text to edit it in place, a picture to move it, or a comment to open it.|คลิกข้อความเพื่อแก้ คลิกรูปเพื่อย้าย หรือคลิกความคิดเห็นเพื่อเปิด
+Click anywhere on the page to add text.|คลิกที่ใดก็ได้บนหน้าเพื่อเพิ่มข้อความ
+Drag over the text to highlight it.|ลากบนข้อความเพื่อไฮไลต์
+Draw on the page.|วาดบนหน้า
+Drag to draw a box.|ลากเพื่อวาดกรอบ
+Drag to draw an oval.|ลากเพื่อวาดวงรี
+Drag from the start to the point of the arrow.|ลากจากต้นไปถึงปลายลูกศร
+Drag over the text to underline it.|ลากบนข้อความเพื่อขีดเส้นใต้
+Drag over the text to strike it out.|ลากบนข้อความเพื่อขีดฆ่า
+Drag a box over the text or area that should be clickable.|ลากกรอบบนส่วนที่ต้องการให้คลิกได้
+Drag over anything to cover it with white.|ลากบนส่วนที่ต้องการปิดทับด้วยสีขาว
+Click on the page to place it.|คลิกบนหน้าเพื่อวาง
+Click on the page where the picture should go.|คลิกบนหน้าตรงที่ต้องการวางรูป
+Duplicate page|ทำสำเนาหน้า
+Delete page|ลบหน้า
+Moving page…|กำลังย้ายหน้า…
+Adding a page…|กำลังเพิ่มหน้า…
+Inserting pages…|กำลังแทรกหน้า…
+Changing paragraph…|กำลังแก้ย่อหน้า…
+Some characters in this paragraph are not named in the PDF; edit those lines one by one first.|บางตัวอักษรในย่อหน้านี้ไม่มีชื่อใน PDF ให้แก้ทีละบรรทัดก่อน
+The paragraph is longer now and runs into the text below it. Drag the lines below down, or make the text smaller.|ย่อหน้ายาวขึ้นจนทับข้อความด้านล่าง ลากบรรทัดด้านล่างลง หรือลดขนาดตัวอักษร
+This line has characters the PDF does not name. Click it and retype them before moving it.|บรรทัดนี้มีตัวอักษรที่ PDF ไม่ได้ระบุ คลิกแล้วพิมพ์ใหม่ก่อนย้าย
+Moving text…|กำลังย้ายข้อความ…
+Deleting text…|กำลังลบข้อความ…
+A PDF needs at least one page.|PDF ต้องมีอย่างน้อยหนึ่งหน้า
+Rotating…|กำลังหมุน…
+Duplicating…|กำลังทำสำเนา…
+Deleting…|กำลังลบ…
+Rotate page clockwise|หมุนหน้าตามเข็มนาฬิกา
+Rotate page anticlockwise|หมุนหน้าทวนเข็มนาฬิกา
+Insert a blank page after|แทรกหน้าว่างถัดไป
+Save this page as a PDF|บันทึกหน้านี้เป็น PDF
+Guest|ผู้ใช้
+Open in Comments|เปิดในความคิดเห็น
+Reply…|ตอบกลับ…
+Reply|ตอบกลับ
+Post reply|ส่งคำตอบ
+Accepted|ยอมรับ
+Completed|เสร็จสิ้น
+Rejected|ไม่ยอมรับ
+Cancelled|ยกเลิกแล้ว
+None|ไม่มี
+Clear status|ล้างสถานะ
+Status|สถานะ
+No status|ไม่มีสถานะ
+Delete comment|ลบความคิดเห็น
+Edit text|แก้ข้อความ
+Edit as paragraph (re-wraps)|แก้เป็นย่อหน้า (ตัดบรรทัดใหม่)
+Copy text|คัดลอกข้อความ
+Copied.|คัดลอกแล้ว
+Copy was not allowed.|คัดลอกไม่ได้
+Find & replace this text…|ค้นหาและแทนที่ข้อความนี้…
+Highlight this line|ไฮไลต์บรรทัดนี้
+Add a comment on this line…|เพิ่มความคิดเห็นที่บรรทัดนี้…
+Delete this line|ลบบรรทัดนี้
+Replace picture…|เปลี่ยนรูป…
+Flip horizontally|กลับซ้ายขวา
+Flip vertically|กลับบนล่าง
+Save picture as PNG|บันทึกรูปเป็น PNG
+Delete picture|ลบรูป
+Add text here|เพิ่มข้อความที่นี่
+Paste text here|วางข้อความที่นี่
+Paste was not allowed. Use Add text here, then Ctrl+V.|วางไม่ได้ ใช้ "เพิ่มข้อความที่นี่" แล้วกด Ctrl+V
+Add a comment here…|เพิ่มความคิดเห็นที่นี่…
+Squiggly|เส้นหยัก
+Circle|วงกลม
+Drawing|ภาพวาด
+Text box|กล่องข้อความ
+Line|เส้น
+Shape|รูปทรง
+Lines|เส้นหลายจุด
+Insert|แทรก
+Attachment|ไฟล์แนบ
+Unknown|ไม่ทราบ
+Edit the comment|แก้ความคิดเห็น
+Delete the comment and its replies|ลบความคิดเห็นและคำตอบ
+Delete this reply|ลบคำตอบนี้
+No comments match.|ไม่พบความคิดเห็น
+Posting reply…|กำลังส่งคำตอบ…
+Setting status…|กำลังตั้งสถานะ…
+Delete this comment and its replies?|ลบความคิดเห็นนี้และคำตอบทั้งหมด?
+Deleting comment…|กำลังลบความคิดเห็น…
+Saving comment…|กำลังบันทึกความคิดเห็น…
+Show or hide|แสดงหรือซ่อน
+That bookmark points nowhere in this file.|บุ๊กมาร์กนี้ไม่ได้ชี้ไปที่ใดในไฟล์
+Empty signature field|ช่องลายเซ็นว่าง
+Could not check this signature|ตรวจลายเซ็นนี้ไม่ได้
+Signature is NOT valid — the signed content does not match|ลายเซ็นใช้ไม่ได้ — เนื้อหาที่เซ็นไม่ตรงกัน
+Valid, but the file was changed after signing (your edits)|ใช้ได้ แต่ไฟล์ถูกแก้หลังเซ็น (โดยคุณ)
+Valid, but the file was changed after signing|ใช้ได้ แต่ไฟล์ถูกแก้หลังเซ็น
+Valid — not changed since signing|ใช้ได้ — ไม่ถูกแก้หลังเซ็น
+Signed by|เซ็นโดย
+Email|อีเมล
+Issued by|ออกโดย
+Signed on|เซ็นเมื่อ
+Certificate|ใบรับรอง
+Reason|เหตุผล
+Location|สถานที่
+Field|ช่อง
+Stamping…|กำลังประทับ…
+Measuring…|กำลังวัด…
+Drag a line over something whose real length you know.|ลากเส้นบนสิ่งที่รู้ความยาวจริง
+How long is this line in real life? For example: 5 m, 2500 mm, 12 ft|เส้นนี้ยาวจริงเท่าไร เช่น 5 m, 2500 mm, 12 ft
+Type a number and a unit, like 5 m or 2500 mm.|พิมพ์ตัวเลขและหน่วย เช่น 5 m หรือ 2500 mm
+Open a PDF first.|เปิด PDF ก่อน
+Checking…|กำลังตรวจ…
+Nothing risky found.|ไม่พบสิ่งที่เสี่ยง
+Tick what should be removed.|เลือกสิ่งที่ต้องการลบ
+Removing…|กำลังลบ…
+Removed. Save or download the file to keep the clean copy.|ลบแล้ว บันทึกหรือดาวน์โหลดเพื่อเก็บไฟล์ที่สะอาด
+Nothing needed removing.|ไม่มีสิ่งที่ต้องลบ
+This PDF has no text to check (it looks like a scan). Run OCR first, or cover the data with Redact areas.|PDF นี้ไม่มีข้อความให้ตรวจ (น่าจะเป็นเอกสารสแกน) ทำ OCR ก่อน หรือใช้ปิดทับพื้นที่
+No personal data found in the text of this PDF.|ไม่พบข้อมูลส่วนบุคคลในข้อความของ PDF นี้
+Shown partly hidden|แสดงแบบปิดบางส่วน
+Removing personal data…|กำลังลบข้อมูลส่วนบุคคล…
+Making sure it is gone…|กำลังตรวจว่าลบหมดแล้ว…
+Works on the open document. The result appears on your pages (Undo takes it back).|ทำกับเอกสารที่เปิดอยู่ ผลจะแสดงบนหน้า (ย้อนกลับได้)
+Searching…|กำลังค้นหา…
+No matches. Scanned pages need OCR first.|ไม่พบ หน้าสแกนต้องทำ OCR ก่อน
+Opened the PDF in a new tab: print it from there.|เปิด PDF ในแท็บใหม่แล้ว สั่งพิมพ์จากแท็บนั้น
+Preparing to print…|กำลังเตรียมพิมพ์…
+Process in Batch (with other files)|ทำพร้อมไฟล์อื่น
+Keep a copy on this device’s shelf|เก็บสำเนาไว้ในชั้นของเครื่องนี้
+Kept on the shelf. See everything stored on this device at My data.|เก็บแล้ว ดูทุกอย่างที่เก็บในเครื่องได้ที่ "ข้อมูลของฉัน"
+This file is too big to keep in the browser.|ไฟล์ใหญ่เกินกว่าจะเก็บในเบราว์เซอร์
+See what is stored on this device|ดูสิ่งที่เก็บในเครื่องนี้
+That file is no longer in the list.|ไฟล์นี้ไม่อยู่ในรายการแล้ว
+Permission to open that file was not given.|ไม่ได้รับอนุญาตให้เปิดไฟล์นั้น
+Reopened with your last changes. Save or Download to keep them as a file.|เปิดพร้อมการแก้ไขล่าสุด กดบันทึกหรือดาวน์โหลดเพื่อเก็บเป็นไฟล์
+Remove from the list|ลบออกจากรายการ
+Remove every file from the recent list on this device?|ลบไฟล์ทั้งหมดออกจากรายการล่าสุดในเครื่องนี้?
+Recent files are off. The list was cleared.|ปิดรายการไฟล์ล่าสุดและล้างรายการแล้ว
+Draw, type, or upload your signature, then click on the page preview to place it.|วาด พิมพ์ หรืออัปโหลดลายเซ็น แล้วคลิกบนตัวอย่างหน้าเพื่อวาง
+1 — Create your signature|1 — สร้างลายเซ็น
+✏️ Draw|✏️ วาด
+⌨️ Type|⌨️ พิมพ์
+🖼️ Upload|🖼️ อัปโหลดรูป
+Type your name|พิมพ์ชื่อของคุณ
+Choose a signature image (PNG or JPG)|เลือกรูปลายเซ็น (PNG หรือ JPG)
+Size:|ขนาด:
+of page width|ของความกว้างหน้า
+2 — Click the page to place it|2 — คลิกบนหน้าเพื่อวาง
+Apply Signature & Generate PDF|ใส่ลายเซ็นและสร้าง PDF
+Please choose a PNG or JPG signature image.|กรุณาเลือกรูปลายเซ็นเป็น PNG หรือ JPG
+Loading preview…|กำลังโหลดตัวอย่าง…
+Create your signature and click the page preview to place it.|สร้างลายเซ็น แล้วคลิกบนตัวอย่างหน้าเพื่อวาง
+Applying signature…|กำลังใส่ลายเซ็น…
+Compress PDF to Size|ลดขนาด PDF ให้ไม่เกินกำหนด
+Shrink a PDF to under a target file size — perfect for upload limits.|ลดขนาด PDF ให้เล็กกว่าที่กำหนด เหมาะกับเว็บที่จำกัดขนาดไฟล์
+Target maximum size|ขนาดสูงสุดที่ต้องการ
+Runs up to 3 compression passes. Output is image-based, so text is no longer selectable.|บีบอัดสูงสุด 3 รอบ ไฟล์ที่ได้เป็นรูปภาพ จึงเลือกข้อความไม่ได้
+Compress to Target|ลดขนาด
+Loading spreadsheet engine…|กำลังโหลดส่วนสร้างตาราง…
+Reading PDF…|กำลังอ่าน PDF…
+✅ Done! Your file is ready below.|✅ เสร็จแล้ว ไฟล์พร้อมดาวน์โหลดด้านล่าง
+Process another file|ทำไฟล์อื่น
+↺ Process another file|↺ ทำไฟล์อื่น
+Keep going|ทำต่อ
+Keep going:|ทำต่อ:
+Presets:|ค่าที่บันทึกไว้:
+Report a problem|แจ้งปัญหา
+Install app|ติดตั้งแอป
+📲 Install app|📲 ติดตั้งแอป
+📷 Use camera|📷 ใช้กล้อง
+Stop camera|ปิดกล้อง
+📸 Capture page|📸 ถ่ายหน้า
+Or drop photos here / tap to choose|หรือวางรูปที่นี่ / แตะเพื่อเลือก
+JPG, PNG or HEIC - one photo per page|JPG, PNG หรือ HEIC หนึ่งรูปต่อหนึ่งหน้า
+Auto-crop & straighten the page|ตัดขอบและปรับหน้าให้ตรงอัตโนมัติ
+Clean-up|การปรับภาพ
+Black & white - crispest, smallest file|ขาวดำ - คมสุด ไฟล์เล็กสุด
+Greyscale|โทนเทา
+Keep original colour|เก็บสีเดิม
+Page size|ขนาดหน้า
+Fit to photo|พอดีกับรูป
+Create PDF|สร้าง PDF
+Capture with the camera or add photos, then export a clean PDF.|ถ่ายด้วยกล้องหรือเพิ่มรูป แล้วบันทึกเป็น PDF ที่สะอาดตา
+Scan to PDF|สแกนเป็น PDF
+re:^Close (.+)$|ปิด $1
+re:^Page (\d+)$|หน้า $1
+re:^Page (\d+) of (\d+)$|หน้า $1 จาก $2
+re:^Page (\d+) saved as its own PDF\.?$|บันทึกหน้า $1 เป็น PDF แยกแล้ว
+re:^Edit page (\d+) in Photo Studio$|แก้หน้า $1 ใน Photo Studio
+re:^Go to page (\d+)$|ไปหน้า $1
+re:^Mark as Accepted$|ตั้งเป็นยอมรับ
+re:^Mark as Completed$|ตั้งเป็นเสร็จสิ้น
+re:^Mark as Rejected$|ตั้งเป็นไม่ยอมรับ
+re:^Reading page (\d+) of (\d+)…$|กำลังอ่านหน้า $1 จาก $2…
+re:^Processing page (\d+) of (\d+)…$|กำลังทำหน้า $1 จาก $2…
+re:^Checking page (\d+) of (\d+)…$|กำลังตรวจหน้า $1 จาก $2…
+re:^There is no page (\d+)\.?(.*)$|ไม่มีหน้า $1$2
+re:^Downloaded a copy \((.+)\)\.?$|ดาวน์โหลดสำเนาแล้ว ($1)
+re:^Downloaded “(.+)”(.*)$|ดาวน์โหลด “$1” แล้ว
+re:^Saved “(.+)”(.*)$|บันทึก “$1” แล้ว
+re:^Replaced (\d+) match.*$|แทนที่แล้ว $1 แห่ง
+re:^Replacing (.+)$|กำลังแทนที่ $1
+re:^Remove (\d+) items?$|ลบ $1 รายการ
+re:^Removed (\d+) items?.*$|ลบแล้ว $1 รายการ
+re:^Found (\d+) .*$|พบ $1 รายการ
+re:^Remove (.+) from the list$|ลบ $1 ออกจากรายการ
+re:^Could not open this file: (.+)$|เปิดไฟล์นี้ไม่ได้: $1
+re:^Could not open the file: (.+)$|เปิดไฟล์ไม่ได้: $1
+re:^Selected: (.+)$|เลือกแล้ว: $1
+re:^✅ Opened (.+) — nothing was uploaded\.$|✅ เปิด $1 แล้ว ไม่มีการอัปโหลด
+re:^❌ Error: (.+)$|❌ ผิดพลาด: $1
+(none saved)|(ยังไม่มี)
+Save current|บันทึกค่านี้
+re:^✅ Loaded preset (.+)$|✅ ใช้ค่า $1 แล้ว
+re:^✅ Saved preset (.+)$|✅ บันทึกค่า $1 แล้ว
+PDF/A archive|PDF/A เก็บถาวร
+↻ Process another file|↻ ทำไฟล์อื่น
+Compress →|บีบอัด →
+OCR text →|อ่านข้อความ (OCR) →
+Watermark →|ใส่ลายน้ำ →
+Sign →|เซ็น →
+Open in PDF Studio →|เปิดในโปรแกรมแก้ไข PDF →
+Batch →|งานหลายไฟล์ →
+Merge →|รวม →
+Protect →|ใส่รหัสผ่าน →
+re:^(\d+) sheets? · (.+)$|$1 ชีต · $2
+re:^(.+) → (.+) ✓ under your (.+) target\.$|$1 → $2 ✓ เล็กกว่า $3 ที่กำหนด
+re:^(.+) → (.+) — could(.*)$|$1 → $2 ยังใหญ่กว่าที่กำหนด ลองแยกไฟล์ก่อน
+👁️ Preview — check this looks right before downloading|👁️ ตัวอย่าง — ตรวจให้เรียบร้อยก่อนดาวน์โหลด
+‹ Prev|‹ ก่อนหน้า
+Next ›|ถัดไป ›

@@ -28,7 +28,7 @@ const mono16 = async (pr) => {
 async function run() {
   if (!st.m) return; const pr = progress(T('Turning speech into text…', 'กำลังแปลงเสียงเป็นข้อความ…'));
   try {
-    const audio = await mono16(pr); worker = worker || new Worker('/assets/js/speech-worker.js', { type: 'module' });
+    const audio = await mono16(pr); worker = worker || new Worker('/assets/js/speech-worker.js?v=2', { type: 'module' });
     const segs = await new Promise((res, rej) => {
       pr.signal.addEventListener('abort', () => { worker.terminate(); worker = null; rej(new DOMException(T('Stopped', 'หยุดแล้ว'), 'AbortError')); });
       worker.onerror = (e) => { worker = null; rej(new Error(T('The speech model could not be started. Check the internet connection and try again.', 'เริ่มโมเดลเสียงไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่') + (e.message ? ` (${e.message})` : ''))); };

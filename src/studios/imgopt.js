@@ -12,7 +12,7 @@ const pool = [], waiting = []; let ids = 0;
 const POOL = IOS || matchMedia('(max-width:820px)').matches ? 1 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
 function pump() {
   while (waiting.length) {
-    let w = pool.find((x) => !x.job); if (!w) { if (pool.length >= POOL) return; w = { el: new Worker('/assets/js/imgopt-worker.js?v=1', { type: 'module' }) }; pool.push(w); }
+    let w = pool.find((x) => !x.job); if (!w) { if (pool.length >= POOL) return; w = { el: new Worker('/assets/js/imgopt-worker.js?v=2', { type: 'module' }) }; pool.push(w); }
     const job = waiting.shift(); if (job.dead()) { job.rej(Object.assign(new Error('stopped'), { name: 'AbortError' })); continue; }
     w.job = job; const free = () => { w.job = null; pump(); };
     w.el.onmessage = ({ data: m }) => { if (m.ask) { draw(m).then((r) => w.el.postMessage({ reply: m.ask, ...r }, r.px ? [r.px] : []), () => w.el.postMessage({ reply: m.ask, error: 'read' })); return; } if (m.id !== job.msg.id || m.step) return; free(); if (m.ok) job.res(m); else job.rej(new Error(m.error)); };
@@ -162,4 +162,4 @@ const loaded = (async () => {
 // the input's name is the one app.js uses to hand over a file from another tool ("Keep going: Compress")
 app.append(dropArea(T('Drop pictures here, or click to choose', 'ลากรูปมาวางที่นี่ หรือคลิกเพื่อเลือก'), T(`JPG, PNG, WebP, AVIF, HEIC. Up to ${MAX} at a time.`, `JPG, PNG, WebP, AVIF, HEIC ครั้งละไม่เกิน ${MAX} รูป`), 'image/*,.heic,.heif,.avif', true, add, 'file-imgcompress'), h('div', { class: 'st-card o-card' }, optBox), foot, list);
 pageDrop(add); sum(); window.__opt = { st, items, html };
-loaded.then(() => receive('compress-image', ({ file }) => add([file]))).catch(() => {}).then(() => { app.dataset.ready = '1'; });
+loaded.then(() => receive('compress-image', ({ file, more }) => add([file, ...more]))).catch(() => {}).then(() => { app.dataset.ready = '1'; });

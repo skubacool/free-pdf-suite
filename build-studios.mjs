@@ -21,6 +21,9 @@ const ENTRIES = {
   'photodev': 'src/studios/photodev.js',
   'brandkit': 'src/studios/brandkit.js',
   'hub': 'src/studios/hub.js',
+  'thaiui': 'src/studios/thaiui.js',
+  'everyday': 'src/studios/everyday.js',
+  'everyday-files': 'src/studios/everyday-files.js',
   'imgopt': 'src/studios/imgopt.js',
   'imgopt-worker': 'src/studios/imgopt-worker.js',
 };

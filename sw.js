@@ -4,11 +4,16 @@
  *    deploy is picked up immediately; fall back to cache only when offline.
  *  - jsdelivr libraries (version-pinned, immutable): cache-first for speed/offline.
  * This avoids the classic PWA trap where cache-first serves stale app.js forever. */
-const CACHE = 'upmypdf-v5';
+const CACHE = 'upmypdf-v6';
 const CORE = [
   '/',
-  '/app.js',
-  '/tailwind.css',
+  '/offline.html',
+  '/app.js?v=48',
+  '/tailwind.css?v=12',
+  '/assets/home.css?v=1',
+  '/assets/icons.svg?v=1',
+  '/fonts/ui/IBMPlexSansThai-400.woff2',
+  '/fonts/ui/IBMPlexSansThai-700.woff2',
   '/manifest.webmanifest',
   '/favicon.png',
   '/icon-192.png',
@@ -20,14 +25,20 @@ const CORE = [
   'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
   'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',
 ];
+// Tools that need no connection at all: kept on the device after the first visit (see src/topbar.js).
+const LIGHT = ['baht-text', 'tax-calculator', 'date-calculator', 'land-area-converter', 'thai-keyboard-fixer', 'text-tools', 'loan-calculator', 'percentage-calculator', 'unit-converter', 'password-generator', 'income-tax-calculator', 'overtime-severance-calculator', 'electricity-cost-calculator', 'fuel-cost-calculator', 'random-picker', 'online-timer', 'meeting-time-planner', 'savings-calculator', 'gpa-calculator', 'bmi-calculator'];
+const keep = (u) => fetch(new Request(u, { mode: u.startsWith('http') ? 'cors' : 'same-origin' })).then((r) => ((r && (r.ok || r.type === 'opaque')) ? caches.open(CACHE).then((c) => c.put(u, r)) : null)).catch(() => null);
+
+self.addEventListener('message', (e) => {
+  const l = e.data && e.data.keep; if (l !== 'en' && l !== 'th') return;
+  const p = l === 'th' ? '/th/' : '/';
+  e.waitUntil((async () => { for (const u of [p, `/assets/tools-${l}.json?v=1`, '/assets/studio.css?v=2', '/assets/apps.css?v=4', '/assets/js/everyday.js?v=1', '/assets/js/pdfjs4.js', ...LIGHT.map((x) => `${p}${x}/`)]) if (!(await caches.match(u))) await keep(u); })());
+});
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => Promise.all(CORE.map((u) =>
-        fetch(new Request(u, { mode: u.startsWith('http') ? 'cors' : 'same-origin' }))
-          .then((r) => (r && (r.ok || r.type === 'opaque')) ? c.put(u, r) : null)
-          .catch(() => null))))
+      .then(() => Promise.all(CORE.map(keep)))
       .then(() => self.skipWaiting())
   );
 });
@@ -71,12 +82,12 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Same-origin (pages, app.js, tailwind.css, icons): network-first so deploys
-  // are live instantly; fall back to cache (then home page) when offline.
+  // are live instantly; fall back to cache (then a page that says so) when offline.
   if (url.origin === location.origin) {
     e.respondWith(
       fetch(req)
         .then((r) => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); } return r; })
-        .catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('/') : undefined)))
+        .catch(() => caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then((r) => r || (req.mode === 'navigate' ? caches.match('/offline.html') : undefined)))
     );
   }
 });

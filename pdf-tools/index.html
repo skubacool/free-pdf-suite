@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DYVHYVYNEK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-DYVHYVYNEK');
+  </script>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8101871352496283"
+       crossorigin="anonymous"></script>
+  <title>Free PDF Tools - Edit, Merge, Compress, Convert, Sign</title>
+  <meta name="description" content="Every PDF tool in one place: edit, merge, split, compress, convert to Word or Excel, sign and protect. Free, no sign-up, no watermark, nothing uploaded." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://upmypdf.com/pdf-tools/" />
+  <link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-tools/" />
+  <link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-tools/" />
+  <link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-tools/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free PDF Tools - Edit, Merge, Compress, Convert, Sign" />
+  <meta property="og:description" content="Every PDF tool in one place: edit, merge, split, compress, convert to Word or Excel, sign and protect. Free, no sign-up, no watermark, nothing uploaded." />
+  <meta property="og:url" content="https://upmypdf.com/pdf-tools/" />
+  <meta property="og:site_name" content="upmypdf" />
+  <meta property="og:image" content="https://upmypdf.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://upmypdf.com/og-image.png" />
+
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1F5FBF" />
+
+
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/ui/IBMPlexSansThai-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/studio.css?v=2" />
+  <link rel="stylesheet" href="/assets/apps.css?v=4" />
+  <link rel="stylesheet" href="/tailwind.css?v=12" />
+  <link rel="stylesheet" href="/assets/home.css?v=1" />
+  <style>
+    ::selection { background:#1F5FBF; color:#fff; }
+    .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
+    .ad-box::before { content:'Advertisement'; position:absolute; top:.5rem; left:50%; transform:translateX(-50%);
+      font-size:.6rem; letter-spacing:.15em; text-transform:uppercase; color:#94A3B8; }
+    .ad-frame-top    { min-height:90px;  width:100%; }
+    .ad-box:not(.has-ha){display:none!important;} /* show only slots that hold a house ad */
+    .ad-frame-side   { width:300px;      min-height:600px; }
+    .ad-frame-inline { min-height:250px; width:100%; }
+    .lang-switch summary { list-style:none; }
+    .lang-switch summary::-webkit-details-marker { display:none; }
+    .lang-switch .chev { transition: transform .2s ease; }
+    .lang-switch[open] .chev { transform: rotate(180deg); }
+    body[data-ads="off"] .ad-box { display:none; }
+    body[data-ads="off"] aside:has(.ad-box) { display:none; }
+    @media (min-width:1024px) {
+      body[data-ads="off"] .ad-layout { grid-template-columns: minmax(0,1fr); }
+    }
+    .dropzone { transition: background .25s ease, border-color .25s ease; }
+    .dropzone:hover { border-color:#A9C5EE; background:#E8F0FB; }
+    .dropzone.dragover { border-color:#1F5FBF; background:#D3E2F7; }
+    #tool-view canvas.preview-canvas { max-width:100%; height:auto; display:block; cursor:crosshair; }
+    .btn { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
+    .btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(15,23,42,.15); }
+    .btn:not(:disabled):active { transform: translateY(0); }
+    details.faq summary::-webkit-details-marker { display:none; }
+    details.faq summary::after { content:'+'; font-size:1.4rem; font-weight:300; color:#1F5FBF; transition: transform .25s ease; line-height:1; }
+    details.faq[open] summary::after { transform: rotate(45deg); }
+    @media (prefers-reduced-motion: reduce) { .btn:hover { transform:none; } }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script type="module" src="../assets/js/pdfjs4.js"></script>
+  <script defer src="../app.js?v=48"></script>
+  <script type="module" src="../nhost.js"></script>
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://upmypdf.com/#org",
+   "name": "upmypdf",
+   "url": "https://upmypdf.com/",
+   "logo": "https://upmypdf.com/icon-192.png"
+  },
+  {
+   "@type": "CollectionPage",
+   "name": "Free PDF tools",
+   "url": "https://upmypdf.com/pdf-tools/",
+   "inLanguage": "en",
+   "description": "Every PDF tool in one place: edit, merge, split, compress, convert to Word or Excel, sign and protect. Free, no sign-up, no watermark, nothing uploaded.",
+   "isPartOf": {
+    "@id": "https://upmypdf.com/#site"
+   },
+   "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": 94,
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Merge PDF",
+      "url": "https://upmypdf.com/merge-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Split PDF",
+      "url": "https://upmypdf.com/split-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Organize PDF",
+      "url": "https://upmypdf.com/organize-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Delete Pages",
+      "url": "https://upmypdf.com/delete-pages-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 5,
+      "name": "Rotate PDF",
+      "url": "https://upmypdf.com/rotate-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 6,
+      "name": "Add Pages",
+      "url": "https://upmypdf.com/add-pages-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 7,
+      "name": "Crop PDF",
+      "url": "https://upmypdf.com/crop-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 8,
+      "name": "Remove Blank Pages",
+      "url": "https://upmypdf.com/remove-blank-pages/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 9,
+      "name": "Resize PDF",
+      "url": "https://upmypdf.com/resize-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 10,
+      "name": "N-up PDF",
+      "url": "https://upmypdf.com/n-up-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 11,
+      "name": "Create Booklet",
+      "url": "https://upmypdf.com/create-booklet-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 12,
+      "name": "Reverse PDF Pages",
+      "url": "https://upmypdf.com/reverse-pdf-pages/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 13,
+      "name": "Duplicate PDF Pages",
+      "url": "https://upmypdf.com/duplicate-pdf-pages/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 14,
+      "name": "Interleave PDF",
+      "url": "https://upmypdf.com/interleave-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 15,
+      "name": "Split Horizontally",
+      "url": "https://upmypdf.com/split-pdf-horizontally/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 16,
+      "name": "Divide Pages",
+      "url": "https://upmypdf.com/divide-pdf-pages/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 17,
+      "name": "Single Long Page",
+      "url": "https://upmypdf.com/single-long-page/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 18,
+      "name": "Add Cover Page",
+      "url": "https://upmypdf.com/add-cover-page/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 19,
+      "name": "PDF Bookmark Editor",
+      "url": "https://upmypdf.com/pdf-bookmark-editor/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 20,
+      "name": "PDF Contact Sheet",
+      "url": "https://upmypdf.com/pdf-contact-sheet/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 21,
+      "name": "Batch Rename PDFs",
+      "url": "https://upmypdf.com/batch-rename-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 22,
+      "name": "ZIP PDF Files",
+      "url": "https://upmypdf.com/zip-pdf-files/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 23,
+      "name": "Many Files at Once",
+      "url": "https://upmypdf.com/batch/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 24,
+      "name": "PDF to Word",
+      "url": "https://upmypdf.com/pdf-to-word/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 25,
+      "name": "JPG to PDF",
+      "url": "https://upmypdf.com/jpg-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 26,
+      "name": "Word to PDF",
+      "url": "https://upmypdf.com/word-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 27,
+      "name": "PDF to JPG",
+      "url": "https://upmypdf.com/pdf-to-jpg/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 28,
+      "name": "PDF to Excel",
+      "url": "https://upmypdf.com/pdf-to-excel/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 29,
+      "name": "Scan to PDF",
+      "url": "https://upmypdf.com/scan-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 30,
+      "name": "OCR PDF",
+      "url": "https://upmypdf.com/ocr-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 31,
+      "name": "Excel to PDF",
+      "url": "https://upmypdf.com/excel-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 32,
+      "name": "PDF to PowerPoint",
+      "url": "https://upmypdf.com/pdf-to-powerpoint/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 33,
+      "name": "PDF to PNG",
+      "url": "https://upmypdf.com/pdf-to-png/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 34,
+      "name": "PDF to Text",
+      "url": "https://upmypdf.com/pdf-to-text/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 35,
+      "name": "PDF Table Extractor",
+      "url": "https://upmypdf.com/pdf-table-extractor/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 36,
+      "name": "Text to PDF",
+      "url": "https://upmypdf.com/text-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 37,
+      "name": "HTML to PDF",
+      "url": "https://upmypdf.com/html-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 38,
+      "name": "PNG to PDF",
+      "url": "https://upmypdf.com/png-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 39,
+      "name": "WebP to PDF",
+      "url": "https://upmypdf.com/webp-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 40,
+      "name": "TIFF to PDF",
+      "url": "https://upmypdf.com/tiff-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 41,
+      "name": "GIF to PDF",
+      "url": "https://upmypdf.com/gif-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 42,
+      "name": "BMP to PDF",
+      "url": "https://upmypdf.com/bmp-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 43,
+      "name": "SVG to PDF",
+      "url": "https://upmypdf.com/svg-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 44,
+      "name": "Markdown to PDF",
+      "url": "https://upmypdf.com/markdown-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 45,
+      "name": "XML to PDF",
+      "url": "https://upmypdf.com/xml-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 46,
+      "name": "PDF to WebP",
+      "url": "https://upmypdf.com/pdf-to-webp/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 47,
+      "name": "PDF to HTML",
+      "url": "https://upmypdf.com/pdf-to-html/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 48,
+      "name": "PDF to Markdown",
+      "url": "https://upmypdf.com/pdf-to-markdown/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 49,
+      "name": "Extract Images",
+      "url": "https://upmypdf.com/extract-images-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 50,
+      "name": "PDF to PDF/A",
+      "url": "https://upmypdf.com/pdf-to-pdfa/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 51,
+      "name": "PDF Editor",
+      "url": "https://upmypdf.com/pdf-editor/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 52,
+      "name": "Sign PDF",
+      "url": "https://upmypdf.com/sign-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 53,
+      "name": "Type on PDF",
+      "url": "https://upmypdf.com/type-on-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 54,
+      "name": "Edit PDF Text",
+      "url": "https://upmypdf.com/edit-pdf-text/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 55,
+      "name": "PDF Form Filler",
+      "url": "https://upmypdf.com/pdf-form-filler/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 56,
+      "name": "Company Seal",
+      "url": "https://upmypdf.com/seal-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 57,
+      "name": "Add Page Numbers",
+      "url": "https://upmypdf.com/add-page-numbers/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 58,
+      "name": "Watermark PDF",
+      "url": "https://upmypdf.com/watermark-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 59,
+      "name": "Annotate PDF",
+      "url": "https://upmypdf.com/annotate-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 60,
+      "name": "PDF Highlighter",
+      "url": "https://upmypdf.com/pdf-highlighter/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 61,
+      "name": "Add Image",
+      "url": "https://upmypdf.com/add-image-to-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 62,
+      "name": "Edit PDF Images",
+      "url": "https://upmypdf.com/edit-pdf-images/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 63,
+      "name": "Header & Footer",
+      "url": "https://upmypdf.com/add-header-footer/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 64,
+      "name": "Create Fillable Form",
+      "url": "https://upmypdf.com/create-pdf-form/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 65,
+      "name": "Digital Signature",
+      "url": "https://upmypdf.com/digital-signature-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 66,
+      "name": "Bates Numbering",
+      "url": "https://upmypdf.com/bates-numbering/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 67,
+      "name": "Smart Erase",
+      "url": "https://upmypdf.com/erase-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 68,
+      "name": "Remove Watermark",
+      "url": "https://upmypdf.com/remove-watermark-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 69,
+      "name": "PDF Letterhead",
+      "url": "https://upmypdf.com/pdf-letterhead-overlay/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 70,
+      "name": "Change Background",
+      "url": "https://upmypdf.com/change-pdf-bg-color/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 71,
+      "name": "Invert PDF Colors",
+      "url": "https://upmypdf.com/invert-pdf-colors/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 72,
+      "name": "Flip / Mirror Pages",
+      "url": "https://upmypdf.com/flip-mirror-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 73,
+      "name": "PDF to Scanned Look",
+      "url": "https://upmypdf.com/pdf-to-scanned-look/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 74,
+      "name": "Remove Annotations",
+      "url": "https://upmypdf.com/remove-pdf-annotations/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 75,
+      "name": "Embed Files",
+      "url": "https://upmypdf.com/embed-files-in-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 76,
+      "name": "Extract Attachments",
+      "url": "https://upmypdf.com/extract-pdf-attachments/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 77,
+      "name": "Compress PDF",
+      "url": "https://upmypdf.com/compress-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 78,
+      "name": "Compress to Size",
+      "url": "https://upmypdf.com/compress-pdf-to-size/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 79,
+      "name": "Protect PDF",
+      "url": "https://upmypdf.com/protect-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 80,
+      "name": "Unlock PDF",
+      "url": "https://upmypdf.com/unlock-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 81,
+      "name": "Redact PDF",
+      "url": "https://upmypdf.com/redact-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 82,
+      "name": "Find & Redact",
+      "url": "https://upmypdf.com/find-and-redact-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 83,
+      "name": "Compare PDFs",
+      "url": "https://upmypdf.com/compare-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 84,
+      "name": "PDF Text Diff",
+      "url": "https://upmypdf.com/pdf-text-diff/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 85,
+      "name": "Grayscale PDF",
+      "url": "https://upmypdf.com/grayscale-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 86,
+      "name": "Flatten PDF",
+      "url": "https://upmypdf.com/flatten-pdf/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 87,
+      "name": "Remove PDF Metadata",
+      "url": "https://upmypdf.com/remove-pdf-metadata/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 88,
+      "name": "Edit PDF Metadata",
+      "url": "https://upmypdf.com/edit-pdf-metadata/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 89,
+      "name": "View PDF Metadata",
+      "url": "https://upmypdf.com/pdf-metadata-viewer/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 90,
+      "name": "PDF Inspector",
+      "url": "https://upmypdf.com/pdf-inspector/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 91,
+      "name": "Link Inspector",
+      "url": "https://upmypdf.com/pdf-link-inspector/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 92,
+      "name": "Page Dimensions",
+      "url": "https://upmypdf.com/pdf-dimensions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 93,
+      "name": "PDF Word Counter",
+      "url": "https://upmypdf.com/pdf-word-count/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 94,
+      "name": "PDF Accessibility Checker",
+      "url": "https://upmypdf.com/pdf-accessibility-checker/"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://upmypdf.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Free PDF tools",
+     "item": "https://upmypdf.com/pdf-tools/"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Which tool makes a PDF small enough to e-mail?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Use Compress PDF for one click, or Compress to Size to give a limit such as 2 MB. Both work in your browser."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I change words in a PDF?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Open the file in the PDF Editor and click the words. You can type over them in the same font, then save a new PDF."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I combine several PDFs into one?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Open Merge PDF, choose the files, drag them into order and press Merge. You get one PDF to download."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Are PDF files uploaded to a server?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. The work is done by your own browser, so the file stays on your phone or computer."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased" data-ads="on">
+
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center gap-4">
+      <a href="../" class="flex items-center gap-2.5 font-extrabold text-lg">
+        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-brand-600 text-white text-xl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        upmypdf
+      </a>
+      <nav class="tb-nav" aria-label="Groups of tools"><a href="/pdf-tools/" aria-current=page>PDF</a><a href="/photo-tools/">Photos</a><a href="/money-tools/">Money</a><a href="/office-tools/">Office</a><a href="/everyday-tools/">Daily life</a><a href="/video-design-tools/">Video and design</a></nav>
+      <div class="ml-auto flex items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3.5 py-1.5">
+          &#x1F512; Files never leave your device
+        </div>
+        <details class="lang-switch relative">
+          <summary class="flex items-center gap-1.5 cursor-pointer text-sm font-medium text-slate-700 border border-slate-200 rounded-full px-3.5 py-1.5 hover:bg-slate-100 hover:border-slate-300">
+            <span>&#x1F310;</span><span>English</span>
+            <svg class="chev w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+          </summary>
+          <div class="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 flex flex-col">
+          <a href="../" lang="en" hreflang="en" class="flex items-center gap-2 px-4 py-2 text-sm bg-brand-50 text-brand-700 font-semibold">English<span class="ml-auto text-brand-600">&#x2713;</span></a>
+          <a href="../th/pdf-tools/" lang="th" hreflang="th" style="font-family:'IBM Plex Sans Thai',sans-serif" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">&#xE44;&#xE17;&#xE22;</a>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-5 pb-3">
+      <div class="ad-box ad-frame-top rounded-xl" aria-label="Advertisement"></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5">
+    <div class="hm-hub">
+      <nav class="text-sm text-slate-500 mb-4" aria-label="Breadcrumb"><a href="/" class="hover:text-slate-900">Home</a> <span class="mx-1">&rsaquo;</span> <span class="text-slate-900 font-medium">Free PDF tools</span></nav>
+      <h1>Free PDF tools</h1>
+      <p class="hm-lead">Edit, join, shrink, convert, sign and protect PDF files. They work in your browser, so your files stay on your device. There is no sign-up and no watermark.</p>
+      <section class="hm-group" data-area="pdf" aria-labelledby="g-arrange"><div class="hm-gh"><h2 id="g-arrange">Join, split and arrange PDFs</h2><p>Put pages together, take them apart, change their order.</p></div><ul class="hm-grid"><li class="tc" data-slug="merge-pdf"><a class="toolcard" href="/merge-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#combine"/></svg></span><span class="tc-t"><b>Merge PDF</b><small>Combine several PDFs into one document.</small></span></a></li>
+<li class="tc" data-slug="split-pdf"><a class="toolcard" href="/split-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#split"/></svg></span><span class="tc-t"><b>Split PDF</b><small>Extract the pages you need, or remove the ones you don&#x27;t.</small></span></a></li>
+<li class="tc" data-slug="organize-pdf"><a class="toolcard" href="/organize-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#layout-grid"/></svg></span><span class="tc-t"><b>Organize PDF</b><small>Drag to reorder pages and remove the ones you don&#x27;t need.</small></span></a></li>
+<li class="tc" data-slug="delete-pages-pdf"><a class="toolcard" href="/delete-pages-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-x"/></svg></span><span class="tc-t"><b>Delete Pages</b><small>Remove unwanted pages and keep the rest.</small></span></a></li>
+<li class="tc" data-slug="rotate-pdf"><a class="toolcard" href="/rotate-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#rotate-cw"/></svg></span><span class="tc-t"><b>Rotate PDF</b><small>Fix sideways or upside-down pages and scans.</small></span></a></li>
+<li class="tc" data-slug="add-pages-pdf"><a class="toolcard" href="/add-pages-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-plus"/></svg></span><span class="tc-t"><b>Add Pages</b><small>Insert blank pages anywhere in your PDF.</small></span></a></li>
+<li class="tc" data-slug="crop-pdf"><a class="toolcard" href="/crop-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#crop"/></svg></span><span class="tc-t"><b>Crop PDF</b><small>Trim the margins of every page.</small></span></a></li>
+<li class="tc" data-slug="remove-blank-pages"><a class="toolcard" href="/remove-blank-pages/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-minus"/></svg></span><span class="tc-t"><b>Remove Blank Pages</b><small>Detect and remove empty pages from your document.</small></span></a></li>
+<li class="tc" data-slug="resize-pdf"><a class="toolcard" href="/resize-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#scaling"/></svg></span><span class="tc-t"><b>Resize PDF</b><small>Change a PDF&#x27;s page size to A4, Letter, Legal, A3 or A5.</small></span></a></li>
+<li class="tc" data-slug="n-up-pdf"><a class="toolcard" href="/n-up-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#grid-2x2"/></svg></span><span class="tc-t"><b>N-up PDF</b><small>Put 2 or 4 pages on each sheet to save paper.</small></span></a></li>
+<li class="tc" data-slug="create-booklet-pdf"><a class="toolcard" href="/create-booklet-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#book-open"/></svg></span><span class="tc-t"><b>Create Booklet</b><small>Reorder and layout pages for standard booklet printing.</small></span></a></li>
+<li class="tc" data-slug="reverse-pdf-pages"><a class="toolcard" href="/reverse-pdf-pages/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#arrow-down-up"/></svg></span><span class="tc-t"><b>Reverse PDF Pages</b><small>Flip a PDF&#x27;s page order back to front.</small></span></a></li>
+<li class="tc" data-slug="duplicate-pdf-pages"><a class="toolcard" href="/duplicate-pdf-pages/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#copy"/></svg></span><span class="tc-t"><b>Duplicate PDF Pages</b><small>Repeat every page of a PDF a chosen number of times.</small></span></a></li>
+<li class="tc" data-slug="interleave-pdf"><a class="toolcard" href="/interleave-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#shuffle"/></svg></span><span class="tc-t"><b>Interleave PDF</b><small>Merge two PDFs by alternating their pages.</small></span></a></li>
+<li class="tc" data-slug="split-pdf-horizontally"><a class="toolcard" href="/split-pdf-horizontally/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#square-split-horizontal"/></svg></span><span class="tc-t"><b>Split Horizontally</b><small>Split PDF pages in half horizontally or vertically.</small></span></a></li>
+<li class="tc" data-slug="divide-pdf-pages"><a class="toolcard" href="/divide-pdf-pages/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#square-split-vertical"/></svg></span><span class="tc-t"><b>Divide Pages</b><small>Split PDF into multiple documents by ranges or parts.</small></span></a></li>
+<li class="tc" data-slug="single-long-page"><a class="toolcard" href="/single-long-page/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#gallery-vertical"/></svg></span><span class="tc-t"><b>Single Long Page</b><small>Join all pages into one long page.</small></span></a></li>
+<li class="tc" data-slug="add-cover-page"><a class="toolcard" href="/add-cover-page/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#book-image"/></svg></span><span class="tc-t"><b>Add Cover Page</b><small>Design and prepend a custom cover page to your PDF.</small></span></a></li>
+<li class="tc" data-slug="pdf-bookmark-editor"><a class="toolcard" href="/pdf-bookmark-editor/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#bookmark"/></svg></span><span class="tc-t"><b>PDF Bookmark Editor</b><small>Add a clickable Table of Contents to your PDF.</small></span></a></li>
+<li class="tc" data-slug="pdf-contact-sheet"><a class="toolcard" href="/pdf-contact-sheet/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#images"/></svg></span><span class="tc-t"><b>PDF Contact Sheet</b><small>Thumbnail grid of all pages — for storyboards, reviews and proofs.</small></span></a></li>
+<li class="tc" data-slug="batch-rename-pdf"><a class="toolcard" href="/batch-rename-pdf/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-pen-line"/></svg></span><span class="tc-t"><b>Batch Rename PDFs</b><small>Rename many PDFs at once from data inside each file.</small></span></a></li>
+<li class="tc" data-slug="zip-pdf-files"><a class="toolcard" href="/zip-pdf-files/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-archive"/></svg></span><span class="tc-t"><b>ZIP PDF Files</b><small>Bundle several PDFs into a single ZIP archive.</small></span></a></li>
+<li class="tc" data-slug="batch"><a class="toolcard" href="/batch/"><span class="tb-ic g-arrange"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#layers"/></svg></span><span class="tc-t"><b>Many Files at Once</b><small>Run the same steps on a whole folder of files.</small></span></a></li></ul></section>
+<section class="hm-group" data-area="pdf" aria-labelledby="g-convert"><div class="hm-gh"><h2 id="g-convert">Convert to and from PDF</h2><p>Word, Excel, pictures, scans and more.</p></div><ul class="hm-grid"><li class="tc" data-slug="pdf-to-word"><a class="toolcard" href="/pdf-to-word/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-text"/></svg></span><span class="tc-t"><b>PDF to Word</b><small>Extract PDF text into an editable Word file.</small></span></a></li>
+<li class="tc" data-slug="jpg-to-pdf"><a class="toolcard" href="/jpg-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#image-up"/></svg></span><span class="tc-t"><b>JPG to PDF</b><small>Combine photos and scans into a single PDF.</small></span></a></li>
+<li class="tc" data-slug="word-to-pdf"><a class="toolcard" href="/word-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-type"/></svg></span><span class="tc-t"><b>Word to PDF</b><small>Turn a .docx document into a shareable PDF.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-jpg"><a class="toolcard" href="/pdf-to-jpg/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#image-down"/></svg></span><span class="tc-t"><b>PDF to JPG</b><small>Save every page as a high-quality image.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-excel"><a class="toolcard" href="/pdf-to-excel/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#table"/></svg></span><span class="tc-t"><b>PDF to Excel</b><small>Pull tables and text into an Excel spreadsheet.</small></span></a></li>
+<li class="tc" data-slug="scan-to-pdf"><a class="toolcard" href="/scan-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#scan-line"/></svg></span><span class="tc-t"><b>Scan to PDF</b><small>Phone camera → auto-cropped, cleaned multi-page PDF.</small></span></a></li>
+<li class="tc" data-slug="ocr-pdf"><a class="toolcard" href="/ocr-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#scan-text"/></svg></span><span class="tc-t"><b>OCR PDF</b><small>Extract text from scanned PDFs (English &amp; Thai).</small></span></a></li>
+<li class="tc" data-slug="excel-to-pdf"><a class="toolcard" href="/excel-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#sheet"/></svg></span><span class="tc-t"><b>Excel to PDF</b><small>Convert spreadsheets to clean, shareable PDFs.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-powerpoint"><a class="toolcard" href="/pdf-to-powerpoint/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#presentation"/></svg></span><span class="tc-t"><b>PDF to PowerPoint</b><small>Turn each PDF page into a PowerPoint slide.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-png"><a class="toolcard" href="/pdf-to-png/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-image"/></svg></span><span class="tc-t"><b>PDF to PNG</b><small>Save each page as a crisp, lossless PNG image.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-text"><a class="toolcard" href="/pdf-to-text/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#letter-text"/></svg></span><span class="tc-t"><b>PDF to Text</b><small>Extract all the text from a PDF into a plain .txt file.</small></span></a></li>
+<li class="tc" data-slug="pdf-table-extractor"><a class="toolcard" href="/pdf-table-extractor/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#table-2"/></svg></span><span class="tc-t"><b>PDF Table Extractor</b><small>Extract tables and structured data from PDFs to CSV.</small></span></a></li>
+<li class="tc" data-slug="text-to-pdf"><a class="toolcard" href="/text-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#type"/></svg></span><span class="tc-t"><b>Text to PDF</b><small>Turn plain text or a .txt file into a clean, paginated PDF.</small></span></a></li>
+<li class="tc" data-slug="html-to-pdf"><a class="toolcard" href="/html-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#code"/></svg></span><span class="tc-t"><b>HTML to PDF</b><small>Convert HTML pages, web layouts, or code to PDF.</small></span></a></li>
+<li class="tc" data-slug="png-to-pdf"><a class="toolcard" href="/png-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-image"/></svg></span><span class="tc-t"><b>PNG to PDF</b><small>Convert PNG files to a clean PDF document.</small></span></a></li>
+<li class="tc" data-slug="webp-to-pdf"><a class="toolcard" href="/webp-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-image"/></svg></span><span class="tc-t"><b>WebP to PDF</b><small>Convert WebP images to a PDF file in-browser.</small></span></a></li>
+<li class="tc" data-slug="tiff-to-pdf"><a class="toolcard" href="/tiff-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-image"/></svg></span><span class="tc-t"><b>TIFF to PDF</b><small>Convert high-quality TIFF photos to PDF pages.</small></span></a></li>
+<li class="tc" data-slug="gif-to-pdf"><a class="toolcard" href="/gif-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-image"/></svg></span><span class="tc-t"><b>GIF to PDF</b><small>Convert animated or static GIFs to a PDF document.</small></span></a></li>
+<li class="tc" data-slug="bmp-to-pdf"><a class="toolcard" href="/bmp-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-image"/></svg></span><span class="tc-t"><b>BMP to PDF</b><small>Convert BMP bitmaps into a standard PDF.</small></span></a></li>
+<li class="tc" data-slug="svg-to-pdf"><a class="toolcard" href="/svg-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#spline"/></svg></span><span class="tc-t"><b>SVG to PDF</b><small>Convert vector SVG images into clean PDF documents.</small></span></a></li>
+<li class="tc" data-slug="markdown-to-pdf"><a class="toolcard" href="/markdown-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#hash"/></svg></span><span class="tc-t"><b>Markdown to PDF</b><small>Convert Markdown text or files into a formatted PDF.</small></span></a></li>
+<li class="tc" data-slug="xml-to-pdf"><a class="toolcard" href="/xml-to-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#code-xml"/></svg></span><span class="tc-t"><b>XML to PDF</b><small>Generate a styled PDF report from XML data or structure.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-webp"><a class="toolcard" href="/pdf-to-webp/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#image"/></svg></span><span class="tc-t"><b>PDF to WebP</b><small>Save each page as an optimized WebP image.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-html"><a class="toolcard" href="/pdf-to-html/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#globe"/></svg></span><span class="tc-t"><b>PDF to HTML</b><small>Convert a PDF&#x27;s text into a clean, styled HTML page.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-markdown"><a class="toolcard" href="/pdf-to-markdown/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-code"/></svg></span><span class="tc-t"><b>PDF to Markdown</b><small>Convert a PDF&#x27;s text into a clean Markdown (.md) file.</small></span></a></li>
+<li class="tc" data-slug="extract-images-pdf"><a class="toolcard" href="/extract-images-pdf/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#images"/></svg></span><span class="tc-t"><b>Extract Images</b><small>Pull embedded photos and images out of a PDF.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-pdfa"><a class="toolcard" href="/pdf-to-pdfa/"><span class="tb-ic g-convert"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#archive"/></svg></span><span class="tc-t"><b>PDF to PDF/A</b><small>Make an archive-ready PDF/A-2b copy for records and audits.</small></span></a></li></ul></section>
+<section class="hm-group" data-area="pdf" aria-labelledby="g-edit"><div class="hm-gh"><h2 id="g-edit">Edit, fill and sign</h2><p>Change text, fill in forms, add a signature or stamp.</p></div><ul class="hm-grid"><li class="tc" data-slug="pdf-editor"><a class="toolcard" href="/pdf-editor/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#square-pen"/></svg></span><span class="tc-t"><b>PDF Editor</b><small>Edit text and pictures right on the page, sign, highlight, reorder pages. Free.</small></span></a></li>
+<li class="tc" data-slug="sign-pdf"><a class="toolcard" href="/sign-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#signature"/></svg></span><span class="tc-t"><b>Sign PDF</b><small>Draw, type, or upload your signature and place it on any page.</small></span></a></li>
+<li class="tc" data-slug="type-on-pdf"><a class="toolcard" href="/type-on-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#text-cursor-input"/></svg></span><span class="tc-t"><b>Type on PDF</b><small>Fill forms and add text, dates or notes anywhere.</small></span></a></li>
+<li class="tc" data-slug="edit-pdf-text"><a class="toolcard" href="/edit-pdf-text/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#pencil-line"/></svg></span><span class="tc-t"><b>Edit PDF Text</b><small>Change or add text in the same font and size. Page stays as it was.</small></span></a></li>
+<li class="tc" data-slug="pdf-form-filler"><a class="toolcard" href="/pdf-form-filler/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#clipboard-pen"/></svg></span><span class="tc-t"><b>PDF Form Filler</b><small>Fill out PDF form fields in an interactive HTML form.</small></span></a></li>
+<li class="tc" data-slug="seal-pdf"><a class="toolcard" href="/seal-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#stamp"/></svg></span><span class="tc-t"><b>Company Seal</b><small>Stamp a corporate seal or logo onto any page where you choose.</small></span></a></li>
+<li class="tc" data-slug="add-page-numbers"><a class="toolcard" href="/add-page-numbers/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#list-ordered"/></svg></span><span class="tc-t"><b>Add Page Numbers</b><small>Stamp page numbers on every page, where you want them.</small></span></a></li>
+<li class="tc" data-slug="watermark-pdf"><a class="toolcard" href="/watermark-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#droplets"/></svg></span><span class="tc-t"><b>Watermark PDF</b><small>Stamp CONFIDENTIAL, DRAFT or your own text across pages.</small></span></a></li>
+<li class="tc" data-slug="annotate-pdf"><a class="toolcard" href="/annotate-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#message-square-text"/></svg></span><span class="tc-t"><b>Annotate PDF</b><small>Highlight, draw, add arrows and sticky notes.</small></span></a></li>
+<li class="tc" data-slug="pdf-highlighter"><a class="toolcard" href="/pdf-highlighter/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#highlighter"/></svg></span><span class="tc-t"><b>PDF Highlighter</b><small>Highlight text in your PDF securely in your browser.</small></span></a></li>
+<li class="tc" data-slug="add-image-to-pdf"><a class="toolcard" href="/add-image-to-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#image-plus"/></svg></span><span class="tc-t"><b>Add Image</b><small>Overlay image files on PDF pages at custom positions.</small></span></a></li>
+<li class="tc" data-slug="edit-pdf-images"><a class="toolcard" href="/edit-pdf-images/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#replace"/></svg></span><span class="tc-t"><b>Edit PDF Images</b><small>Move, resize, replace, flip or delete pictures and logos.</small></span></a></li>
+<li class="tc" data-slug="add-header-footer"><a class="toolcard" href="/add-header-footer/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#panel-top"/></svg></span><span class="tc-t"><b>Header &amp; Footer</b><small>Add page numbers, dates or text to every page.</small></span></a></li>
+<li class="tc" data-slug="create-pdf-form"><a class="toolcard" href="/create-pdf-form/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#text-select"/></svg></span><span class="tc-t"><b>Create Fillable Form</b><small>Add text boxes, check boxes and drop-downs to any PDF.</small></span></a></li>
+<li class="tc" data-slug="digital-signature-pdf"><a class="toolcard" href="/digital-signature-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#badge-check"/></svg></span><span class="tc-t"><b>Digital Signature</b><small>Sign with a real certificate. Tamper-evident.</small></span></a></li>
+<li class="tc" data-slug="bates-numbering"><a class="toolcard" href="/bates-numbering/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#binary"/></svg></span><span class="tc-t"><b>Bates Numbering</b><small>Stamp sequential document numbers for legal work.</small></span></a></li>
+<li class="tc" data-slug="erase-pdf"><a class="toolcard" href="/erase-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#eraser"/></svg></span><span class="tc-t"><b>Smart Erase</b><small>Erase a logo, stamp or footer and blend the background in.</small></span></a></li>
+<li class="tc" data-slug="remove-watermark-pdf"><a class="toolcard" href="/remove-watermark-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#droplet-off"/></svg></span><span class="tc-t"><b>Remove Watermark</b><small>Find and take out a watermark, keeping the page intact.</small></span></a></li>
+<li class="tc" data-slug="pdf-letterhead-overlay"><a class="toolcard" href="/pdf-letterhead-overlay/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#file-badge"/></svg></span><span class="tc-t"><b>PDF Letterhead</b><small>Overlay a letterhead, logo or border template on every page.</small></span></a></li>
+<li class="tc" data-slug="change-pdf-bg-color"><a class="toolcard" href="/change-pdf-bg-color/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#paint-bucket"/></svg></span><span class="tc-t"><b>Change Background</b><small>Modify the background canvas color of PDF pages.</small></span></a></li>
+<li class="tc" data-slug="invert-pdf-colors"><a class="toolcard" href="/invert-pdf-colors/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#sun-moon"/></svg></span><span class="tc-t"><b>Invert PDF Colors</b><small>Invert a PDF&#x27;s colours for a dark-mode, eye-friendly read.</small></span></a></li>
+<li class="tc" data-slug="flip-mirror-pdf"><a class="toolcard" href="/flip-mirror-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#flip-horizontal-2"/></svg></span><span class="tc-t"><b>Flip / Mirror Pages</b><small>Flip page contents horizontally or vertically.</small></span></a></li>
+<li class="tc" data-slug="pdf-to-scanned-look"><a class="toolcard" href="/pdf-to-scanned-look/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#printer"/></svg></span><span class="tc-t"><b>PDF to Scanned Look</b><small>Make your clean digital PDF look like a physical photocopy.</small></span></a></li>
+<li class="tc" data-slug="remove-pdf-annotations"><a class="toolcard" href="/remove-pdf-annotations/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#message-square-off"/></svg></span><span class="tc-t"><b>Remove Annotations</b><small>Strip comments, highlights and other annotations from a PDF.</small></span></a></li>
+<li class="tc" data-slug="embed-files-in-pdf"><a class="toolcard" href="/embed-files-in-pdf/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#paperclip"/></svg></span><span class="tc-t"><b>Embed Files</b><small>Attach/embed files as attachments directly inside PDF.</small></span></a></li>
+<li class="tc" data-slug="extract-pdf-attachments"><a class="toolcard" href="/extract-pdf-attachments/"><span class="tb-ic g-edit"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#download"/></svg></span><span class="tc-t"><b>Extract Attachments</b><small>View and extract embedded files attached to a PDF.</small></span></a></li></ul></section>
+<section class="hm-group" data-area="pdf" aria-labelledby="g-safe"><div class="hm-gh"><h2 id="g-safe">Make smaller, protect and check</h2><p>Get under a size limit, add a password, hide private details.</p></div><ul class="hm-grid"><li class="tc" data-slug="compress-pdf"><a class="toolcard" href="/compress-pdf/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#minimize-2"/></svg></span><span class="tc-t"><b>Compress PDF</b><small>Shrink large files for email and uploads.</small></span></a></li>
+<li class="tc" data-slug="compress-pdf-to-size"><a class="toolcard" href="/compress-pdf-to-size/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#gauge"/></svg></span><span class="tc-t"><b>Compress to Size</b><small>Shrink a PDF to under a target MB (e.g. 2MB).</small></span></a></li>
+<li class="tc" data-slug="protect-pdf"><a class="toolcard" href="/protect-pdf/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#lock"/></svg></span><span class="tc-t"><b>Protect PDF</b><small>Add a password to keep a document private.</small></span></a></li>
+<li class="tc" data-slug="unlock-pdf"><a class="toolcard" href="/unlock-pdf/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#lock-open"/></svg></span><span class="tc-t"><b>Unlock PDF</b><small>Remove the password from a PDF you own.</small></span></a></li>
+<li class="tc" data-slug="redact-pdf"><a class="toolcard" href="/redact-pdf/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#eye-off"/></svg></span><span class="tc-t"><b>Redact PDF</b><small>Black out and permanently remove sensitive text.</small></span></a></li>
+<li class="tc" data-slug="find-and-redact-pdf"><a class="toolcard" href="/find-and-redact-pdf/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#text-search"/></svg></span><span class="tc-t"><b>Find &amp; Redact</b><small>Find ID numbers, phones and e-mails and black them all out.</small></span></a></li>
+<li class="tc" data-slug="compare-pdf"><a class="toolcard" href="/compare-pdf/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#git-compare"/></svg></span><span class="tc-t"><b>Compare PDFs</b><small>Diff two PDFs side-by-side with visual change highlights.</small></span></a></li>
+<li class="tc" data-slug="pdf-text-diff"><a class="toolcard" href="/pdf-text-diff/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#diff"/></svg></span><span class="tc-t"><b>PDF Text Diff</b><small>Compare the text of two documents and see what changed.</small></span></a></li>
+<li class="tc" data-slug="grayscale-pdf"><a class="toolcard" href="/grayscale-pdf/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#contrast"/></svg></span><span class="tc-t"><b>Grayscale PDF</b><small>Convert a PDF to black &amp; white to save colour ink.</small></span></a></li>
+<li class="tc" data-slug="flatten-pdf"><a class="toolcard" href="/flatten-pdf/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#layers-2"/></svg></span><span class="tc-t"><b>Flatten PDF</b><small>Flatten form fields so the PDF can&#x27;t be edited further.</small></span></a></li>
+<li class="tc" data-slug="remove-pdf-metadata"><a class="toolcard" href="/remove-pdf-metadata/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#user-x"/></svg></span><span class="tc-t"><b>Remove PDF Metadata</b><small>Strip all hidden metadata from a PDF for privacy.</small></span></a></li>
+<li class="tc" data-slug="edit-pdf-metadata"><a class="toolcard" href="/edit-pdf-metadata/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#tag"/></svg></span><span class="tc-t"><b>Edit PDF Metadata</b><small>Set a PDF&#x27;s title, author, subject and keywords.</small></span></a></li>
+<li class="tc" data-slug="pdf-metadata-viewer"><a class="toolcard" href="/pdf-metadata-viewer/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#info"/></svg></span><span class="tc-t"><b>View PDF Metadata</b><small>See a PDF&#x27;s hidden metadata: title, author, dates and more.</small></span></a></li>
+<li class="tc" data-slug="pdf-inspector"><a class="toolcard" href="/pdf-inspector/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#search-check"/></svg></span><span class="tc-t"><b>PDF Inspector</b><small>Inspect PDF structures, fonts, catalog metadata and fields.</small></span></a></li>
+<li class="tc" data-slug="pdf-link-inspector"><a class="toolcard" href="/pdf-link-inspector/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#link"/></svg></span><span class="tc-t"><b>Link Inspector</b><small>View, edit, or remove hyperlinks embedded in your PDF.</small></span></a></li>
+<li class="tc" data-slug="pdf-dimensions"><a class="toolcard" href="/pdf-dimensions/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#ruler"/></svg></span><span class="tc-t"><b>Page Dimensions</b><small>Inspect and resize individual PDF page dimensions.</small></span></a></li>
+<li class="tc" data-slug="pdf-word-count"><a class="toolcard" href="/pdf-word-count/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#whole-word"/></svg></span><span class="tc-t"><b>PDF Word Counter</b><small>Count the words, characters and pages in a PDF.</small></span></a></li>
+<li class="tc" data-slug="pdf-accessibility-checker"><a class="toolcard" href="/pdf-accessibility-checker/"><span class="tb-ic g-safe"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#accessibility"/></svg></span><span class="tc-t"><b>PDF Accessibility Checker</b><small>Check tags, title, language and alt text for screen readers; fix the simple things.</small></span></a></li></ul></section>
+      <div class="ad-box ad-frame-inline rounded-xl mt-5" aria-label="Advertisement"></div>
+      <section class="hm-faq in"><h2>Questions people ask</h2><details class="hm-q" open><summary>Which tool makes a PDF small enough to e-mail?</summary><p>Use Compress PDF for one click, or Compress to Size to give a limit such as 2 MB. Both work in your browser.</p></details><details class="hm-q"><summary>How do I change words in a PDF?</summary><p>Open the file in the PDF Editor and click the words. You can type over them in the same font, then save a new PDF.</p></details><details class="hm-q"><summary>How do I combine several PDFs into one?</summary><p>Open Merge PDF, choose the files, drag them into order and press Merge. You get one PDF to download.</p></details><details class="hm-q"><summary>Are PDF files uploaded to a server?</summary><p>No. The work is done by your own browser, so the file stays on your phone or computer.</p></details></section>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col gap-5 text-sm text-slate-500">
+      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="../split-bill/" class="hover:text-slate-900">Split the Bill</a>
+        <a href="../random-picker/" class="hover:text-slate-900">Random Picker</a>
+        <a href="../online-timer/" class="hover:text-slate-900">Online Timer</a>
+        <a href="../meeting-time-planner/" class="hover:text-slate-900">Meeting Time Planner</a>
+        <a href="../fuel-cost-calculator/" class="hover:text-slate-900">Fuel Cost</a>
+        <a href="../gpa-calculator/" class="hover:text-slate-900">GPA Calculator</a>
+        <a href="../pdf-editor/" class="hover:text-slate-900">PDF Editor</a>
+        <a href="../" class="hover:text-slate-900">All Tools</a>
+        <span class="text-slate-300">|</span>
+        <a href="../about/" class="hover:text-slate-900">About</a>
+        <a href="../contact/" class="hover:text-slate-900">Contact</a>
+        <a href="../batch/" class="hover:text-slate-900">Batch</a>
+        <a href="../my-data/" class="hover:text-slate-900">Your data on this device</a>
+        <a href="../privacy-policy/" class="hover:text-slate-900">Privacy Policy</a>
+        <a href="../terms/" class="hover:text-slate-900">Terms</a>
+      </nav>
+      <div class="flex flex-col md:flex-row items-center gap-4 justify-between">
+        <div>&copy; <span id="year"></span> upmypdf &mdash; Free, private, in-browser tools.</div>
+        <div class="flex items-center gap-2 font-semibold text-emerald-700">&#x1F6E1;&#xFE0F; Files Never Leave Your Device</div>
+      </div>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

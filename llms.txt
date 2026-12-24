@@ -1,0 +1,249 @@
+# upmypdf
+
+> More than 150 free tools for PDFs, photos, tax, QR codes, invoices and everyday work. No sign-up, no watermark, and your files never leave your device.
+
+Every tool runs in the visitor's browser. Files are not uploaded. All tools are free, without sign-up, watermark or daily limit. The site is in English and Thai (add /th/ after the domain).
+
+## Free PDF tools
+
+Edit, join, shrink, convert, sign and protect PDF files. They work in your browser, so your files stay on your device. There is no sign-up and no watermark.
+
+- [Merge PDF](https://upmypdf.com/merge-pdf/): Combine several PDFs into one document.
+- [Split PDF](https://upmypdf.com/split-pdf/): Extract the pages you need, or remove the ones you don't.
+- [Organize PDF](https://upmypdf.com/organize-pdf/): Drag to reorder pages and remove the ones you don't need.
+- [Delete Pages](https://upmypdf.com/delete-pages-pdf/): Remove unwanted pages and keep the rest.
+- [Rotate PDF](https://upmypdf.com/rotate-pdf/): Fix sideways or upside-down pages and scans.
+- [Add Pages](https://upmypdf.com/add-pages-pdf/): Insert blank pages anywhere in your PDF.
+- [Crop PDF](https://upmypdf.com/crop-pdf/): Trim the margins of every page.
+- [Remove Blank Pages](https://upmypdf.com/remove-blank-pages/): Detect and remove empty pages from your document.
+- [Resize PDF](https://upmypdf.com/resize-pdf/): Change a PDF's page size to A4, Letter, Legal, A3 or A5.
+- [N-up PDF](https://upmypdf.com/n-up-pdf/): Put 2 or 4 pages on each sheet to save paper.
+- [Create Booklet](https://upmypdf.com/create-booklet-pdf/): Reorder and layout pages for standard booklet printing.
+- [Reverse PDF Pages](https://upmypdf.com/reverse-pdf-pages/): Flip a PDF's page order back to front.
+- [Duplicate PDF Pages](https://upmypdf.com/duplicate-pdf-pages/): Repeat every page of a PDF a chosen number of times.
+- [Interleave PDF](https://upmypdf.com/interleave-pdf/): Merge two PDFs by alternating their pages.
+- [Split Horizontally](https://upmypdf.com/split-pdf-horizontally/): Split PDF pages in half horizontally or vertically.
+- [Divide Pages](https://upmypdf.com/divide-pdf-pages/): Split PDF into multiple documents by ranges or parts.
+- [Single Long Page](https://upmypdf.com/single-long-page/): Join all pages into one long page.
+- [Add Cover Page](https://upmypdf.com/add-cover-page/): Design and prepend a custom cover page to your PDF.
+- [PDF Bookmark Editor](https://upmypdf.com/pdf-bookmark-editor/): Add a clickable Table of Contents to your PDF.
+- [PDF Contact Sheet](https://upmypdf.com/pdf-contact-sheet/): Thumbnail grid of all pages — for storyboards, reviews and proofs.
+- [Batch Rename PDFs](https://upmypdf.com/batch-rename-pdf/): Rename many PDFs at once from data inside each file.
+- [ZIP PDF Files](https://upmypdf.com/zip-pdf-files/): Bundle several PDFs into a single ZIP archive.
+- [Many Files at Once](https://upmypdf.com/batch/): Run the same steps on a whole folder of files.
+- [PDF to Word](https://upmypdf.com/pdf-to-word/): Extract PDF text into an editable Word file.
+- [JPG to PDF](https://upmypdf.com/jpg-to-pdf/): Combine photos and scans into a single PDF.
+- [Word to PDF](https://upmypdf.com/word-to-pdf/): Turn a .docx document into a shareable PDF.
+- [PDF to JPG](https://upmypdf.com/pdf-to-jpg/): Save every page as a high-quality image.
+- [PDF to Excel](https://upmypdf.com/pdf-to-excel/): Pull tables and text into an Excel spreadsheet.
+- [Scan to PDF](https://upmypdf.com/scan-to-pdf/): Phone camera → auto-cropped, cleaned multi-page PDF.
+- [OCR PDF](https://upmypdf.com/ocr-pdf/): Extract text from scanned PDFs (English & Thai).
+- [Excel to PDF](https://upmypdf.com/excel-to-pdf/): Convert spreadsheets to clean, shareable PDFs.
+- [PDF to PowerPoint](https://upmypdf.com/pdf-to-powerpoint/): Turn each PDF page into a PowerPoint slide.
+- [PDF to PNG](https://upmypdf.com/pdf-to-png/): Save each page as a crisp, lossless PNG image.
+- [PDF to Text](https://upmypdf.com/pdf-to-text/): Extract all the text from a PDF into a plain .txt file.
+- [PDF Table Extractor](https://upmypdf.com/pdf-table-extractor/): Extract tables and structured data from PDFs to CSV.
+- [Text to PDF](https://upmypdf.com/text-to-pdf/): Turn plain text or a .txt file into a clean, paginated PDF.
+- [HTML to PDF](https://upmypdf.com/html-to-pdf/): Convert HTML pages, web layouts, or code to PDF.
+- [PNG to PDF](https://upmypdf.com/png-to-pdf/): Convert PNG files to a clean PDF document.
+- [WebP to PDF](https://upmypdf.com/webp-to-pdf/): Convert WebP images to a PDF file in-browser.
+- [TIFF to PDF](https://upmypdf.com/tiff-to-pdf/): Convert high-quality TIFF photos to PDF pages.
+- [GIF to PDF](https://upmypdf.com/gif-to-pdf/): Convert animated or static GIFs to a PDF document.
+- [BMP to PDF](https://upmypdf.com/bmp-to-pdf/): Convert BMP bitmaps into a standard PDF.
+- [SVG to PDF](https://upmypdf.com/svg-to-pdf/): Convert vector SVG images into clean PDF documents.
+- [Markdown to PDF](https://upmypdf.com/markdown-to-pdf/): Convert Markdown text or files into a formatted PDF.
+- [XML to PDF](https://upmypdf.com/xml-to-pdf/): Generate a styled PDF report from XML data or structure.
+- [PDF to WebP](https://upmypdf.com/pdf-to-webp/): Save each page as an optimized WebP image.
+- [PDF to HTML](https://upmypdf.com/pdf-to-html/): Convert a PDF's text into a clean, styled HTML page.
+- [PDF to Markdown](https://upmypdf.com/pdf-to-markdown/): Convert a PDF's text into a clean Markdown (.md) file.
+- [Extract Images](https://upmypdf.com/extract-images-pdf/): Pull embedded photos and images out of a PDF.
+- [PDF to PDF/A](https://upmypdf.com/pdf-to-pdfa/): Make an archive-ready PDF/A-2b copy for records and audits.
+- [PDF Editor](https://upmypdf.com/pdf-editor/): Edit text and pictures right on the page, sign, highlight, reorder pages. Free.
+- [Sign PDF](https://upmypdf.com/sign-pdf/): Draw, type, or upload your signature and place it on any page.
+- [Type on PDF](https://upmypdf.com/type-on-pdf/): Fill forms and add text, dates or notes anywhere.
+- [Edit PDF Text](https://upmypdf.com/edit-pdf-text/): Change or add text in the same font and size. Page stays as it was.
+- [PDF Form Filler](https://upmypdf.com/pdf-form-filler/): Fill out PDF form fields in an interactive HTML form.
+- [Company Seal](https://upmypdf.com/seal-pdf/): Stamp a corporate seal or logo onto any page where you choose.
+- [Add Page Numbers](https://upmypdf.com/add-page-numbers/): Stamp page numbers on every page, where you want them.
+- [Watermark PDF](https://upmypdf.com/watermark-pdf/): Stamp CONFIDENTIAL, DRAFT or your own text across pages.
+- [Annotate PDF](https://upmypdf.com/annotate-pdf/): Highlight, draw, add arrows and sticky notes.
+- [PDF Highlighter](https://upmypdf.com/pdf-highlighter/): Highlight text in your PDF securely in your browser.
+- [Add Image](https://upmypdf.com/add-image-to-pdf/): Overlay image files on PDF pages at custom positions.
+- [Edit PDF Images](https://upmypdf.com/edit-pdf-images/): Move, resize, replace, flip or delete pictures and logos.
+- [Header & Footer](https://upmypdf.com/add-header-footer/): Add page numbers, dates or text to every page.
+- [Create Fillable Form](https://upmypdf.com/create-pdf-form/): Add text boxes, check boxes and drop-downs to any PDF.
+- [Digital Signature](https://upmypdf.com/digital-signature-pdf/): Sign with a real certificate. Tamper-evident.
+- [Bates Numbering](https://upmypdf.com/bates-numbering/): Stamp sequential document numbers for legal work.
+- [Smart Erase](https://upmypdf.com/erase-pdf/): Erase a logo, stamp or footer and blend the background in.
+- [Remove Watermark](https://upmypdf.com/remove-watermark-pdf/): Find and take out a watermark, keeping the page intact.
+- [PDF Letterhead](https://upmypdf.com/pdf-letterhead-overlay/): Overlay a letterhead, logo or border template on every page.
+- [Change Background](https://upmypdf.com/change-pdf-bg-color/): Modify the background canvas color of PDF pages.
+- [Invert PDF Colors](https://upmypdf.com/invert-pdf-colors/): Invert a PDF's colours for a dark-mode, eye-friendly read.
+- [Flip / Mirror Pages](https://upmypdf.com/flip-mirror-pdf/): Flip page contents horizontally or vertically.
+- [PDF to Scanned Look](https://upmypdf.com/pdf-to-scanned-look/): Make your clean digital PDF look like a physical photocopy.
+- [Remove Annotations](https://upmypdf.com/remove-pdf-annotations/): Strip comments, highlights and other annotations from a PDF.
+- [Embed Files](https://upmypdf.com/embed-files-in-pdf/): Attach/embed files as attachments directly inside PDF.
+- [Extract Attachments](https://upmypdf.com/extract-pdf-attachments/): View and extract embedded files attached to a PDF.
+- [Compress PDF](https://upmypdf.com/compress-pdf/): Shrink large files for email and uploads.
+- [Compress to Size](https://upmypdf.com/compress-pdf-to-size/): Shrink a PDF to under a target MB (e.g. 2MB).
+- [Protect PDF](https://upmypdf.com/protect-pdf/): Add a password to keep a document private.
+- [Unlock PDF](https://upmypdf.com/unlock-pdf/): Remove the password from a PDF you own.
+- [Redact PDF](https://upmypdf.com/redact-pdf/): Black out and permanently remove sensitive text.
+- [Find & Redact](https://upmypdf.com/find-and-redact-pdf/): Find ID numbers, phones and e-mails and black them all out.
+- [Compare PDFs](https://upmypdf.com/compare-pdf/): Diff two PDFs side-by-side with visual change highlights.
+- [PDF Text Diff](https://upmypdf.com/pdf-text-diff/): Compare the text of two documents and see what changed.
+- [Grayscale PDF](https://upmypdf.com/grayscale-pdf/): Convert a PDF to black & white to save colour ink.
+- [Flatten PDF](https://upmypdf.com/flatten-pdf/): Flatten form fields so the PDF can't be edited further.
+- [Remove PDF Metadata](https://upmypdf.com/remove-pdf-metadata/): Strip all hidden metadata from a PDF for privacy.
+- [Edit PDF Metadata](https://upmypdf.com/edit-pdf-metadata/): Set a PDF's title, author, subject and keywords.
+- [View PDF Metadata](https://upmypdf.com/pdf-metadata-viewer/): See a PDF's hidden metadata: title, author, dates and more.
+- [PDF Inspector](https://upmypdf.com/pdf-inspector/): Inspect PDF structures, fonts, catalog metadata and fields.
+- [Link Inspector](https://upmypdf.com/pdf-link-inspector/): View, edit, or remove hyperlinks embedded in your PDF.
+- [Page Dimensions](https://upmypdf.com/pdf-dimensions/): Inspect and resize individual PDF page dimensions.
+- [PDF Word Counter](https://upmypdf.com/pdf-word-count/): Count the words, characters and pages in a PDF.
+- [PDF Accessibility Checker](https://upmypdf.com/pdf-accessibility-checker/): Check tags, title, language and alt text for screen readers; fix the simple things.
+
+## Free photo tools
+
+Make a photo smaller, crop it, take out the background or change its format. Your photos stay on your device.
+
+- [Compress Image](https://upmypdf.com/compress-image/): Up to 80% smaller and still looks the same. Website sizes too.
+- [Resize Image](https://upmypdf.com/resize-image/): Change dimensions by pixels or percentage.
+- [Remove Background](https://upmypdf.com/remove-image-background/): Auto-erase the background to a transparent PNG.
+- [Passport & Visa Photo](https://upmypdf.com/passport-photo/): Exact passport/visa sizes, background & KB limit.
+- [Crop Image](https://upmypdf.com/crop-image/): Drag to crop, with optional fixed aspect ratios.
+- [Convert Image](https://upmypdf.com/convert-image/): PNG ↔ JPG, or convert anything to WebP.
+- [HEIC to JPG](https://upmypdf.com/heic-to-jpg/): Convert iPhone HEIC photos to standard JPG.
+- [Image Workspace](https://upmypdf.com/image-workspace/): Open a photo once and use any image tool on it, in any order — like a desktop editor.
+- [Compress to Size](https://upmypdf.com/compress-image-to-size/): Hit an exact KB limit for visa & portal uploads.
+- [Image to Text (OCR)](https://upmypdf.com/image-to-text/): Extract and copy the text inside an image.
+- [Merge Images](https://upmypdf.com/merge-images/): Combine JPG/PNG into one — stacked, side by side or grid.
+- [Image Collage PDF](https://upmypdf.com/image-collage/): Combine multiple images into a grid on a PDF page.
+- [Rotate & Flip Image](https://upmypdf.com/rotate-image/): Rotate 90/180/270° or mirror horizontally/vertically.
+- [Watermark Image](https://upmypdf.com/watermark-image/): Overlay text — diagonal, tiled or corner.
+- [Circle Crop / Avatar](https://upmypdf.com/circle-crop-image/): Crop to a circle with transparent corners.
+- [Photo Developer](https://upmypdf.com/photo-developer/): One look for a whole folder of site photos, plus a photo report in PDF.
+- [Picture to Vector](https://upmypdf.com/image-to-vector/): Turn a logo, stamp or drawing into a sharp SVG or PDF.
+- [Image Colour Palette](https://upmypdf.com/image-color-palette/): Extract dominant colours & copy hex codes.
+- [Favicon Generator](https://upmypdf.com/favicon-generator/): All icon sizes from one image, as a ZIP.
+
+## Money and tax tools for Thailand
+
+Work out VAT, income tax, loan payments and overtime, or make a PromptPay QR code. The rates follow Thai rules.
+
+- [PromptPay QR](https://upmypdf.com/promptpay-qr/): A payment QR for your shop or invoice, with or without a fixed amount.
+- [VAT and Withholding Tax](https://upmypdf.com/tax-calculator/): VAT 7% and withholding tax, also worked back from the money received.
+- [Income Tax Calculator](https://upmypdf.com/income-tax-calculator/): Tax on a salary for 2026, with allowances and refund.
+- [Loan Calculator](https://upmypdf.com/loan-calculator/): Monthly payment, total interest, flat-rate loans and extra payments.
+- [Baht in Words](https://upmypdf.com/baht-text/): Amounts in Thai and English words for cheques, receipts and contracts.
+- [Split the Bill](https://upmypdf.com/split-bill/): Fair shares with service charge and VAT, plus a QR for each person.
+- [Overtime and Severance](https://upmypdf.com/overtime-severance-calculator/): OT at 1.5 and 3 times, and severance by years worked.
+- [Savings Calculator](https://upmypdf.com/savings-calculator/): What monthly saving becomes, or how to reach a goal.
+- [Percentage Calculator](https://upmypdf.com/percentage-calculator/): Discounts, increases, shares of a total, and profit margin.
+- [Electricity Cost](https://upmypdf.com/electricity-cost-calculator/): What the air conditioner, fridge and others cost each month.
+- [Fuel Cost](https://upmypdf.com/fuel-cost-calculator/): Trip cost by petrol or electric car, shared per person.
+
+## Office and shop tools
+
+Paperwork for small businesses and online sellers: quotations, labels, certificates and Excel lists, ready to print.
+
+- [Quotation and Invoice Maker](https://upmypdf.com/quotation-invoice-maker/): Quotations, invoices, receipts and more in Thai or English, with VAT.
+- [QR Code Generator](https://upmypdf.com/qr-code-generator/): Create a QR code and place it on your PDF.
+- [Excel and CSV Tools](https://upmypdf.com/excel-tools/): Merge files, split by branch, remove repeats, repair Thai in CSV.
+- [Certificates and Letters](https://upmypdf.com/mail-merge-pdf/): One design, a PDF for every name on your Excel list.
+- [Barcode Labels](https://upmypdf.com/barcode-labels/): Sheets of barcode or QR stickers from an Excel list, ready to print.
+- [Parcel Labels](https://upmypdf.com/parcel-label-maker/): Address labels for online sellers, from a list of orders.
+- [Email Signature](https://upmypdf.com/email-signature-maker/): A neat signature for Gmail and Outlook.
+- [ZIP Files](https://upmypdf.com/zip-files/): Pack files or a folder, or open a ZIP with Thai file names.
+- [Text Tools](https://upmypdf.com/text-tools/): Count Thai and English words, tidy, sort, remove repeats, change case.
+- [Calendar Maker](https://upmypdf.com/calendar-maker/): Monthly or yearly calendar with your own holidays, ready to print.
+- [PDF Invoice Generator](https://upmypdf.com/invoice-generator/): Create professional PDF invoices instantly.
+
+## Everyday tools
+
+Small answers you need often: days between dates, units, passwords, timers and lucky draws.
+
+- [QR and Barcode Reader](https://upmypdf.com/qr-code-reader/): Read codes from a picture or camera, and see the link before opening it.
+- [Date Calculator](https://upmypdf.com/date-calculator/): Days between dates, working days, age, and Buddhist or Common Era years.
+- [Unit Converter](https://upmypdf.com/unit-converter/): All common units, plus wa, rai, khit and baht of gold.
+- [Thai Land Converter](https://upmypdf.com/land-area-converter/): Rai, ngan and wa to square metres, acres and hectares, with land price.
+- [Wrong Keyboard Fixer](https://upmypdf.com/thai-keyboard-fixer/): Typed "l;ylfu" by mistake? Get "สวัสดี" without retyping.
+- [Password Maker](https://upmypdf.com/password-generator/): Strong passwords and PIN codes, made on this device.
+- [Meeting Time Planner](https://upmypdf.com/meeting-time-planner/): Compare time zones and find office hours that match.
+- [Online Timer](https://upmypdf.com/online-timer/): Countdown, focus timer and stopwatch, in full screen.
+- [Random Picker](https://upmypdf.com/random-picker/): Lucky draw, random teams and random numbers.
+- [GPA Calculator](https://upmypdf.com/gpa-calculator/): Average for the term and the new overall average.
+- [BMI Calculator](https://upmypdf.com/bmi-calculator/): BMI with Asian ranges, and the healthy weight for your height.
+
+## Video, sound and design tools
+
+Cut a clip, record your screen, clean up a recording or make a poster. Everything runs in your browser.
+
+- [Creative Studio](https://upmypdf.com/studio/): Every design, video and sound tool in one place. Open a file once and use them all.
+- [Design Studio](https://upmypdf.com/design-studio/): Posters, notices, social posts, name cards and certificates with your logo and Thai fonts.
+- [Video Studio](https://upmypdf.com/video-studio/): Trim and join clips, add titles, subtitles, music and a logo, then save an MP4.
+- [Screen Recorder](https://upmypdf.com/screen-recorder/): Record your screen, camera and voice for training and handovers.
+- [Audio Studio](https://upmypdf.com/audio-studio/): Cut recordings, remove background noise, even out the loudness, save MP3.
+- [Subtitles from Speech](https://upmypdf.com/subtitle-maker/): Turn Thai or English speech into subtitles or a transcript, on this device.
+- [Animation Maker](https://upmypdf.com/animation-maker/): Moving banners and welcome screens as MP4 or GIF.
+- [Brand Kit](https://upmypdf.com/brand-kit/): Set your logo, colours and fonts once and share them as one file.
+
+## Questions
+
+**Is upmypdf free?** Yes. Every tool is free, with no sign-up, no watermark and no daily limit. The site is paid for by advertisements.
+
+**Are my files uploaded?** No. The tools run inside your browser, so your files stay on your phone or computer. You can check this in the network tab of your browser.
+
+**What can I do here?** Edit, join, shrink, convert and sign PDFs. Make photos smaller, remove a background or make a passport photo. Work out Thai VAT, income tax and loan payments. Make PromptPay QR codes, quotations, labels and certificates, and edit video and sound.
+
+**How large can a file be?** There is no fixed limit. It depends on the memory of your device. Files up to about 100 MB work well on most computers.
+
+**Does it work on a phone?** Yes. It works in current versions of Chrome, Safari, Edge and Firefox on phones, tablets and computers. Video editing is best on a computer.
+
+**Is it in Thai?** Yes. The site is in English and Thai. Documents keep Thai vowels and tone marks in the right place, and Thai fonts are included.
+
+**How do I find a tool again?** Press the star on a tool to save it. Saved and recently used tools appear at the top of the home page on that device.
+
+**Which tool makes a PDF small enough to e-mail?** Use Compress PDF for one click, or Compress to Size to give a limit such as 2 MB. Both work in your browser.
+
+**How do I change words in a PDF?** Open the file in the PDF Editor and click the words. You can type over them in the same font, then save a new PDF.
+
+**How do I combine several PDFs into one?** Open Merge PDF, choose the files, drag them into order and press Merge. You get one PDF to download.
+
+**Are PDF files uploaded to a server?** No. The work is done by your own browser, so the file stays on your phone or computer.
+
+**How do I make a photo smaller without losing quality?** Use Compress Images. It picks the smallest file that still looks the same, and shows before and after so you can check.
+
+**How do I open iPhone HEIC photos on Windows?** Use HEIC to JPG. It turns them into normal JPG photos that open anywhere.
+
+**Can I make a passport or ID photo?** Yes. Passport Photo has common sizes and prints several copies on one sheet. Check the rules of the office that asks for it.
+
+**How do I make a PromptPay QR code with a fixed amount?** Open PromptPay QR, type your mobile or ID number and the amount, then download the code. Any Thai banking app can scan it.
+
+**What is the VAT rate in Thailand?** 7% until 30 September 2027. The VAT and Withholding Tax tool adds it or takes it out of a price.
+
+**Are the figures I type saved?** No. They stay on the page in your browser and are not sent anywhere.
+
+**Can I make a quotation or invoice for free?** Yes. Fill in the form, choose Thai or English, and download a PDF with VAT, withholding tax and the amount in words.
+
+**How do I print names on many certificates?** Open Certificates and Letters, paste the names from Excel, place the text on your background, and download one PDF for all of them.
+
+**Can I combine several Excel files?** Yes. Excel Tools joins files with the same columns, splits one file by a column, and removes repeated rows.
+
+**How do I turn a Buddhist year into a Common Era year?** Subtract 543. For example, 2569 is 2026. The date tool does it for full dates too.
+
+**I typed Thai with the English keyboard on. Can it be fixed?** Yes. Paste the text into Thai Keyboard Fixer and it turns into the Thai you meant to type.
+
+**How many square metres is one rai?** 1 rai is 1,600 square metres, or 4 ngan, or 400 square wa.
+
+**Can I make Thai subtitles automatically?** Yes. Subtitles from Speech listens to Thai or English on your device and writes subtitles you can correct and save.
+
+**Is there a watermark on the video?** No. The saved video has only what you add to it.
+
+**Which browser works best?** Chrome or Edge on a computer. Large videos need a computer with enough memory.
+
+## About
+
+- [About](https://upmypdf.com/about/)
+- [Privacy policy](https://upmypdf.com/privacy-policy/)
+- [What is kept on your device](https://upmypdf.com/my-data/)

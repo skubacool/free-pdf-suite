@@ -31,7 +31,7 @@ PART = sys.argv[1] if len(sys.argv) > 1 else ''  # 'main' or 'iphone' runs one p
 if not os.path.exists(f('broken.jpg')) or not PART: samples()
 if PART in ('', 'main'):
     with browser() as ctx:
-        page = ctx.new_page(); errs = js_errors(page); net = NetLog(page); page.goto(BASE); page.get_by_role('link', name='Make images smaller').click(); page.wait_for_url('**/compress-image/')
+        page = ctx.new_page(); errs = js_errors(page); net = NetLog(page); page.goto(BASE); page.locator('.toolcard[href="/compress-image/"]').first.click(); page.wait_for_url('**/compress-image/')
         check(wait_for(page, "document.getElementById('app').dataset.ready==='1'"), 'opens from the home page')
         n = ['photo.jpg', 'photo.png', 'logo.png', 'tiny.jpg', 'moving.gif', 'broken.jpg']; set_files(page, '#file-imgcompress', [f(x) for x in n]); check(done(page, 6), 'all pictures handled')
         s = {i['n']: i for i in state(page)}; [print('  ', v) for v in s.values()]

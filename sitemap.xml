@@ -1,918 +1,267 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://upmypdf.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/add-header-footer/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/bates-numbering/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/qr-code-generator/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-text-diff/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/batch-rename-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-highlighter/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-bookmark-editor/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-table-extractor/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/invoice-generator/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/image-collage/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/merge-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/split-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/sign-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/seal-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-png/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/grayscale-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/redact-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/extract-images-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/add-pages-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-powerpoint/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-excel/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/excel-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/rotate-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/unlock-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/protect-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/type-on-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/add-page-numbers/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/watermark-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/word-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-word/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/jpg-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-jpg/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/organize-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/delete-pages-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/crop-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/n-up-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/ocr-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf-to-size/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf/under-2mb/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf/under-1mb/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf/under-5mb/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf/for-email/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/ocr-pdf/extract-text-locally/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/ocr-pdf/scanned-to-text/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/ocr-pdf/thai-ocr/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/merge-pdf/combine-multiple-pdfs/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/merge-pdf/merge-for-printing/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/sign-pdf/sign-contract-online/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf/under-10mb/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf/under-3mb/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-pdf/under-300kb/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/privacy-policy/</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/about/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/contact/</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/terms/</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-image/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/resize-image/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/crop-image/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/convert-image/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/heic-to-jpg/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compress-image-to-size/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/passport-photo/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/remove-image-background/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/image-to-text/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/rotate-image/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/watermark-image/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/circle-crop-image/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/favicon-generator/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/image-color-palette/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/scan-to-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/merge-images/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/grayscale-pdf/print-in-black-and-white/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/redact-pdf/black-out-text/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-excel/bank-statement-to-excel/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-png/high-resolution/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-powerpoint/convert-pdf-to-slides/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/excel-to-pdf/csv-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/split-pdf/extract-pages/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-jpg/high-quality/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/watermark-pdf/add-logo/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/unlock-pdf/remove-password/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/protect-pdf/password-protect-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/jpg-to-pdf/combine-images-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/merge-pdf/merge-two-pdfs/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/rotate-pdf/rotate-and-save/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-word/edit-pdf-in-word/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/sign-pdf/sign-on-phone/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-text/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-markdown/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-html/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/text-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-word-count/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-metadata-viewer/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/edit-pdf-metadata/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/remove-pdf-metadata/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/flatten-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/remove-pdf-annotations/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/reverse-pdf-pages/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/duplicate-pdf-pages/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/interleave-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/zip-pdf-files/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/resize-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/invert-pdf-colors/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/add-cover-page/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/add-image-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/bmp-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/change-pdf-bg-color/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/compare-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/create-booklet-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/divide-pdf-pages/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/embed-files-in-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/extract-pdf-attachments/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/flip-mirror-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/gif-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/html-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/markdown-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-dimensions/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-form-filler/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-inspector/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-link-inspector/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-scanned-look/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-webp/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/png-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/remove-blank-pages/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/single-long-page/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/split-pdf-horizontally/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/svg-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/tiff-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/webp-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/xml-to-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/merge-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/compress-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/pdf-to-word/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/jpg-to-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/ocr-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/passport-photo/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/image-workspace/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/erase-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/edit-pdf-text/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/annotate-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/create-pdf-form/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/digital-signature-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/find-and-redact-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-to-pdfa/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/remove-watermark-pdf/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/edit-pdf-images/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-editor/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/batch/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/batch/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/my-data/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/my-data/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/split-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/rotate-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/unlock-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/protect-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/compare-pdf/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/image-workspace/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/pdf-accessibility-checker/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/pdf-accessibility-checker/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/studio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/studio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/design-studio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/design-studio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/video-studio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/video-studio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/screen-recorder/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/screen-recorder/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/audio-studio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/audio-studio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/subtitle-maker/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/subtitle-maker/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/image-to-vector/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/compress-image/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/image-to-vector/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/photo-developer/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/photo-developer/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/animation-maker/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/animation-maker/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/brand-kit/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://upmypdf.com/th/brand-kit/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://upmypdf.com/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/" /></url>
+  <url><loc>https://upmypdf.com/th/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/" /></url>
+  <url><loc>https://upmypdf.com/about/</loc></url>
+  <url><loc>https://upmypdf.com/add-cover-page/</loc></url>
+  <url><loc>https://upmypdf.com/add-header-footer/</loc></url>
+  <url><loc>https://upmypdf.com/add-image-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/add-page-numbers/</loc></url>
+  <url><loc>https://upmypdf.com/add-pages-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/animation-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/animation-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/animation-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/animation-maker/" /></url>
+  <url><loc>https://upmypdf.com/annotate-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/audio-studio/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/audio-studio/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/audio-studio/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/audio-studio/" /></url>
+  <url><loc>https://upmypdf.com/baht-text/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/baht-text/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/baht-text/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/baht-text/" /></url>
+  <url><loc>https://upmypdf.com/barcode-labels/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/barcode-labels/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/barcode-labels/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/barcode-labels/" /></url>
+  <url><loc>https://upmypdf.com/batch-rename-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/batch/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/batch/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/batch/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/batch/" /></url>
+  <url><loc>https://upmypdf.com/bates-numbering/</loc></url>
+  <url><loc>https://upmypdf.com/bmi-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/bmi-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/bmi-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/bmi-calculator/" /></url>
+  <url><loc>https://upmypdf.com/bmp-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/brand-kit/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/brand-kit/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/brand-kit/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/brand-kit/" /></url>
+  <url><loc>https://upmypdf.com/calendar-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/calendar-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/calendar-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/calendar-maker/" /></url>
+  <url><loc>https://upmypdf.com/change-pdf-bg-color/</loc></url>
+  <url><loc>https://upmypdf.com/circle-crop-image/</loc></url>
+  <url><loc>https://upmypdf.com/compare-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/compare-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/compare-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/compare-pdf/" /></url>
+  <url><loc>https://upmypdf.com/compress-image-to-size/</loc></url>
+  <url><loc>https://upmypdf.com/compress-image/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/compress-image/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/compress-image/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/compress-image/" /></url>
+  <url><loc>https://upmypdf.com/compress-pdf-to-size/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/compress-pdf-to-size/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/compress-pdf-to-size/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/compress-pdf-to-size/" /></url>
+  <url><loc>https://upmypdf.com/compress-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/compress-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/compress-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/compress-pdf/" /></url>
+  <url><loc>https://upmypdf.com/compress-pdf/for-email/</loc></url>
+  <url><loc>https://upmypdf.com/compress-pdf/under-10mb/</loc></url>
+  <url><loc>https://upmypdf.com/compress-pdf/under-1mb/</loc></url>
+  <url><loc>https://upmypdf.com/compress-pdf/under-2mb/</loc></url>
+  <url><loc>https://upmypdf.com/compress-pdf/under-300kb/</loc></url>
+  <url><loc>https://upmypdf.com/compress-pdf/under-3mb/</loc></url>
+  <url><loc>https://upmypdf.com/compress-pdf/under-5mb/</loc></url>
+  <url><loc>https://upmypdf.com/contact/</loc></url>
+  <url><loc>https://upmypdf.com/convert-image/</loc></url>
+  <url><loc>https://upmypdf.com/create-booklet-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/create-pdf-form/</loc></url>
+  <url><loc>https://upmypdf.com/crop-image/</loc></url>
+  <url><loc>https://upmypdf.com/crop-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/date-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/date-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/date-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/date-calculator/" /></url>
+  <url><loc>https://upmypdf.com/delete-pages-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/design-studio/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/design-studio/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/design-studio/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/design-studio/" /></url>
+  <url><loc>https://upmypdf.com/digital-signature-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/divide-pdf-pages/</loc></url>
+  <url><loc>https://upmypdf.com/duplicate-pdf-pages/</loc></url>
+  <url><loc>https://upmypdf.com/edit-pdf-images/</loc></url>
+  <url><loc>https://upmypdf.com/edit-pdf-metadata/</loc></url>
+  <url><loc>https://upmypdf.com/edit-pdf-text/</loc></url>
+  <url><loc>https://upmypdf.com/electricity-cost-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/electricity-cost-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/electricity-cost-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/electricity-cost-calculator/" /></url>
+  <url><loc>https://upmypdf.com/email-signature-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/email-signature-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/email-signature-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/email-signature-maker/" /></url>
+  <url><loc>https://upmypdf.com/embed-files-in-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/erase-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/everyday-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/everyday-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/everyday-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/everyday-tools/" /></url>
+  <url><loc>https://upmypdf.com/excel-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/excel-to-pdf/csv-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/excel-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/excel-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/excel-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/excel-tools/" /></url>
+  <url><loc>https://upmypdf.com/extract-images-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/extract-pdf-attachments/</loc></url>
+  <url><loc>https://upmypdf.com/favicon-generator/</loc></url>
+  <url><loc>https://upmypdf.com/find-and-redact-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/flatten-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/flip-mirror-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/fuel-cost-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/fuel-cost-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/fuel-cost-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/fuel-cost-calculator/" /></url>
+  <url><loc>https://upmypdf.com/gif-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/gpa-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/gpa-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/gpa-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/gpa-calculator/" /></url>
+  <url><loc>https://upmypdf.com/grayscale-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/grayscale-pdf/print-in-black-and-white/</loc></url>
+  <url><loc>https://upmypdf.com/heic-to-jpg/</loc></url>
+  <url><loc>https://upmypdf.com/html-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/image-collage/</loc></url>
+  <url><loc>https://upmypdf.com/image-color-palette/</loc></url>
+  <url><loc>https://upmypdf.com/image-to-text/</loc></url>
+  <url><loc>https://upmypdf.com/image-to-vector/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/image-to-vector/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/image-to-vector/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/image-to-vector/" /></url>
+  <url><loc>https://upmypdf.com/image-workspace/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/image-workspace/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/image-workspace/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/image-workspace/" /></url>
+  <url><loc>https://upmypdf.com/income-tax-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/income-tax-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/income-tax-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/income-tax-calculator/" /></url>
+  <url><loc>https://upmypdf.com/interleave-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/invert-pdf-colors/</loc></url>
+  <url><loc>https://upmypdf.com/invoice-generator/</loc></url>
+  <url><loc>https://upmypdf.com/jpg-to-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/jpg-to-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/jpg-to-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/jpg-to-pdf/" /></url>
+  <url><loc>https://upmypdf.com/jpg-to-pdf/combine-images-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/land-area-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/land-area-converter/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/land-area-converter/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/land-area-converter/" /></url>
+  <url><loc>https://upmypdf.com/loan-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/loan-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/loan-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/loan-calculator/" /></url>
+  <url><loc>https://upmypdf.com/mail-merge-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/mail-merge-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/mail-merge-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/mail-merge-pdf/" /></url>
+  <url><loc>https://upmypdf.com/markdown-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/meeting-time-planner/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/meeting-time-planner/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/meeting-time-planner/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/meeting-time-planner/" /></url>
+  <url><loc>https://upmypdf.com/merge-images/</loc></url>
+  <url><loc>https://upmypdf.com/merge-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/merge-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/merge-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/merge-pdf/" /></url>
+  <url><loc>https://upmypdf.com/merge-pdf/combine-multiple-pdfs/</loc></url>
+  <url><loc>https://upmypdf.com/merge-pdf/merge-for-printing/</loc></url>
+  <url><loc>https://upmypdf.com/merge-pdf/merge-two-pdfs/</loc></url>
+  <url><loc>https://upmypdf.com/money-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/money-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/money-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/money-tools/" /></url>
+  <url><loc>https://upmypdf.com/my-data/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/my-data/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/my-data/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/my-data/" /></url>
+  <url><loc>https://upmypdf.com/n-up-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/ocr-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/ocr-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/ocr-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/ocr-pdf/" /></url>
+  <url><loc>https://upmypdf.com/ocr-pdf/extract-text-locally/</loc></url>
+  <url><loc>https://upmypdf.com/ocr-pdf/scanned-to-text/</loc></url>
+  <url><loc>https://upmypdf.com/ocr-pdf/thai-ocr/</loc></url>
+  <url><loc>https://upmypdf.com/office-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/office-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/office-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/office-tools/" /></url>
+  <url><loc>https://upmypdf.com/online-timer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/online-timer/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/online-timer/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/online-timer/" /></url>
+  <url><loc>https://upmypdf.com/organize-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/overtime-severance-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/overtime-severance-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/overtime-severance-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/overtime-severance-calculator/" /></url>
+  <url><loc>https://upmypdf.com/parcel-label-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/parcel-label-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/parcel-label-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/parcel-label-maker/" /></url>
+  <url><loc>https://upmypdf.com/passport-photo/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/passport-photo/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/passport-photo/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/passport-photo/" /></url>
+  <url><loc>https://upmypdf.com/password-generator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/password-generator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/password-generator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/password-generator/" /></url>
+  <url><loc>https://upmypdf.com/pdf-accessibility-checker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-accessibility-checker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-accessibility-checker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-accessibility-checker/" /></url>
+  <url><loc>https://upmypdf.com/pdf-bookmark-editor/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-contact-sheet/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-dimensions/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-editor/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-editor/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-editor/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-editor/" /></url>
+  <url><loc>https://upmypdf.com/pdf-form-filler/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-highlighter/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-inspector/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-letterhead-overlay/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-link-inspector/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-metadata-viewer/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-table-extractor/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-text-diff/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-excel/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-to-excel/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-to-excel/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-to-excel/" /></url>
+  <url><loc>https://upmypdf.com/pdf-to-excel/bank-statement-to-excel/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-html/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-jpg/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-jpg/high-quality/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-markdown/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-pdfa/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-png/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-png/high-resolution/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-powerpoint/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-powerpoint/convert-pdf-to-slides/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-scanned-look/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-text/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-webp/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-to-word/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-to-word/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-to-word/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-to-word/" /></url>
+  <url><loc>https://upmypdf.com/pdf-to-word/edit-pdf-in-word/</loc></url>
+  <url><loc>https://upmypdf.com/pdf-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-tools/" /></url>
+  <url><loc>https://upmypdf.com/pdf-word-count/</loc></url>
+  <url><loc>https://upmypdf.com/percentage-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/percentage-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/percentage-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/percentage-calculator/" /></url>
+  <url><loc>https://upmypdf.com/photo-developer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/photo-developer/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/photo-developer/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/photo-developer/" /></url>
+  <url><loc>https://upmypdf.com/photo-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/photo-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/photo-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/photo-tools/" /></url>
+  <url><loc>https://upmypdf.com/png-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/privacy-policy/</loc></url>
+  <url><loc>https://upmypdf.com/promptpay-qr/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/promptpay-qr/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/promptpay-qr/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/promptpay-qr/" /></url>
+  <url><loc>https://upmypdf.com/protect-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/protect-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/protect-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/protect-pdf/" /></url>
+  <url><loc>https://upmypdf.com/protect-pdf/password-protect-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/qr-code-generator/</loc></url>
+  <url><loc>https://upmypdf.com/qr-code-reader/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/qr-code-reader/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/qr-code-reader/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/qr-code-reader/" /></url>
+  <url><loc>https://upmypdf.com/quotation-invoice-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/quotation-invoice-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/quotation-invoice-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/quotation-invoice-maker/" /></url>
+  <url><loc>https://upmypdf.com/random-picker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/random-picker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/random-picker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/random-picker/" /></url>
+  <url><loc>https://upmypdf.com/redact-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/redact-pdf/black-out-text/</loc></url>
+  <url><loc>https://upmypdf.com/remove-blank-pages/</loc></url>
+  <url><loc>https://upmypdf.com/remove-image-background/</loc></url>
+  <url><loc>https://upmypdf.com/remove-pdf-annotations/</loc></url>
+  <url><loc>https://upmypdf.com/remove-pdf-metadata/</loc></url>
+  <url><loc>https://upmypdf.com/remove-watermark-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/resize-image/</loc></url>
+  <url><loc>https://upmypdf.com/resize-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/reverse-pdf-pages/</loc></url>
+  <url><loc>https://upmypdf.com/rotate-image/</loc></url>
+  <url><loc>https://upmypdf.com/rotate-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/rotate-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/rotate-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/rotate-pdf/" /></url>
+  <url><loc>https://upmypdf.com/rotate-pdf/rotate-and-save/</loc></url>
+  <url><loc>https://upmypdf.com/savings-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/savings-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/savings-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/savings-calculator/" /></url>
+  <url><loc>https://upmypdf.com/scan-to-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/scan-to-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/scan-to-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/scan-to-pdf/" /></url>
+  <url><loc>https://upmypdf.com/screen-recorder/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/screen-recorder/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/screen-recorder/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/screen-recorder/" /></url>
+  <url><loc>https://upmypdf.com/seal-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/sign-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/sign-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/sign-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/sign-pdf/" /></url>
+  <url><loc>https://upmypdf.com/sign-pdf/sign-contract-online/</loc></url>
+  <url><loc>https://upmypdf.com/sign-pdf/sign-on-phone/</loc></url>
+  <url><loc>https://upmypdf.com/single-long-page/</loc></url>
+  <url><loc>https://upmypdf.com/split-bill/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/split-bill/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/split-bill/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/split-bill/" /></url>
+  <url><loc>https://upmypdf.com/split-pdf-horizontally/</loc></url>
+  <url><loc>https://upmypdf.com/split-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/split-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/split-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/split-pdf/" /></url>
+  <url><loc>https://upmypdf.com/split-pdf/extract-pages/</loc></url>
+  <url><loc>https://upmypdf.com/studio/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/studio/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/studio/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/studio/" /></url>
+  <url><loc>https://upmypdf.com/subtitle-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/subtitle-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/subtitle-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/subtitle-maker/" /></url>
+  <url><loc>https://upmypdf.com/svg-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/tax-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/tax-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/tax-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/tax-calculator/" /></url>
+  <url><loc>https://upmypdf.com/terms/</loc></url>
+  <url><loc>https://upmypdf.com/text-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/text-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/text-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/text-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/text-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/animation-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/animation-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/animation-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/animation-maker/" /></url>
+  <url><loc>https://upmypdf.com/th/audio-studio/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/audio-studio/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/audio-studio/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/audio-studio/" /></url>
+  <url><loc>https://upmypdf.com/th/baht-text/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/baht-text/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/baht-text/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/baht-text/" /></url>
+  <url><loc>https://upmypdf.com/th/barcode-labels/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/barcode-labels/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/barcode-labels/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/barcode-labels/" /></url>
+  <url><loc>https://upmypdf.com/th/batch/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/batch/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/batch/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/batch/" /></url>
+  <url><loc>https://upmypdf.com/th/bmi-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/bmi-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/bmi-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/bmi-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/brand-kit/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/brand-kit/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/brand-kit/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/brand-kit/" /></url>
+  <url><loc>https://upmypdf.com/th/calendar-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/calendar-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/calendar-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/calendar-maker/" /></url>
+  <url><loc>https://upmypdf.com/th/compare-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/compare-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/compare-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/compare-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/compress-image/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/compress-image/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/compress-image/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/compress-image/" /></url>
+  <url><loc>https://upmypdf.com/th/compress-pdf-to-size/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/compress-pdf-to-size/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/compress-pdf-to-size/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/compress-pdf-to-size/" /></url>
+  <url><loc>https://upmypdf.com/th/compress-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/compress-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/compress-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/compress-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/date-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/date-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/date-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/date-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/design-studio/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/design-studio/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/design-studio/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/design-studio/" /></url>
+  <url><loc>https://upmypdf.com/th/electricity-cost-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/electricity-cost-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/electricity-cost-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/electricity-cost-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/email-signature-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/email-signature-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/email-signature-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/email-signature-maker/" /></url>
+  <url><loc>https://upmypdf.com/th/everyday-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/everyday-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/everyday-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/everyday-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/excel-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/excel-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/excel-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/excel-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/fuel-cost-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/fuel-cost-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/fuel-cost-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/fuel-cost-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/gpa-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/gpa-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/gpa-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/gpa-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/image-to-vector/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/image-to-vector/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/image-to-vector/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/image-to-vector/" /></url>
+  <url><loc>https://upmypdf.com/th/image-workspace/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/image-workspace/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/image-workspace/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/image-workspace/" /></url>
+  <url><loc>https://upmypdf.com/th/income-tax-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/income-tax-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/income-tax-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/income-tax-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/jpg-to-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/jpg-to-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/jpg-to-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/jpg-to-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/land-area-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/land-area-converter/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/land-area-converter/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/land-area-converter/" /></url>
+  <url><loc>https://upmypdf.com/th/loan-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/loan-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/loan-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/loan-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/mail-merge-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/mail-merge-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/mail-merge-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/mail-merge-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/meeting-time-planner/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/meeting-time-planner/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/meeting-time-planner/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/meeting-time-planner/" /></url>
+  <url><loc>https://upmypdf.com/th/merge-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/merge-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/merge-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/merge-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/money-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/money-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/money-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/money-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/my-data/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/my-data/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/my-data/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/my-data/" /></url>
+  <url><loc>https://upmypdf.com/th/ocr-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/ocr-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/ocr-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/ocr-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/office-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/office-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/office-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/office-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/online-timer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/online-timer/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/online-timer/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/online-timer/" /></url>
+  <url><loc>https://upmypdf.com/th/overtime-severance-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/overtime-severance-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/overtime-severance-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/overtime-severance-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/parcel-label-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/parcel-label-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/parcel-label-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/parcel-label-maker/" /></url>
+  <url><loc>https://upmypdf.com/th/passport-photo/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/passport-photo/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/passport-photo/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/passport-photo/" /></url>
+  <url><loc>https://upmypdf.com/th/password-generator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/password-generator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/password-generator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/password-generator/" /></url>
+  <url><loc>https://upmypdf.com/th/pdf-accessibility-checker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-accessibility-checker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-accessibility-checker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-accessibility-checker/" /></url>
+  <url><loc>https://upmypdf.com/th/pdf-editor/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-editor/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-editor/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-editor/" /></url>
+  <url><loc>https://upmypdf.com/th/pdf-to-excel/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-to-excel/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-to-excel/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-to-excel/" /></url>
+  <url><loc>https://upmypdf.com/th/pdf-to-word/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-to-word/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-to-word/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-to-word/" /></url>
+  <url><loc>https://upmypdf.com/th/pdf-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/pdf-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/pdf-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/pdf-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/percentage-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/percentage-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/percentage-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/percentage-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/photo-developer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/photo-developer/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/photo-developer/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/photo-developer/" /></url>
+  <url><loc>https://upmypdf.com/th/photo-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/photo-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/photo-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/photo-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/promptpay-qr/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/promptpay-qr/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/promptpay-qr/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/promptpay-qr/" /></url>
+  <url><loc>https://upmypdf.com/th/protect-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/protect-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/protect-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/protect-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/qr-code-reader/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/qr-code-reader/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/qr-code-reader/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/qr-code-reader/" /></url>
+  <url><loc>https://upmypdf.com/th/quotation-invoice-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/quotation-invoice-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/quotation-invoice-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/quotation-invoice-maker/" /></url>
+  <url><loc>https://upmypdf.com/th/random-picker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/random-picker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/random-picker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/random-picker/" /></url>
+  <url><loc>https://upmypdf.com/th/rotate-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/rotate-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/rotate-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/rotate-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/savings-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/savings-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/savings-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/savings-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/scan-to-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/scan-to-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/scan-to-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/scan-to-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/screen-recorder/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/screen-recorder/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/screen-recorder/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/screen-recorder/" /></url>
+  <url><loc>https://upmypdf.com/th/sign-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/sign-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/sign-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/sign-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/split-bill/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/split-bill/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/split-bill/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/split-bill/" /></url>
+  <url><loc>https://upmypdf.com/th/split-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/split-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/split-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/split-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/studio/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/studio/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/studio/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/studio/" /></url>
+  <url><loc>https://upmypdf.com/th/subtitle-maker/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/subtitle-maker/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/subtitle-maker/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/subtitle-maker/" /></url>
+  <url><loc>https://upmypdf.com/th/tax-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/tax-calculator/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/tax-calculator/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/tax-calculator/" /></url>
+  <url><loc>https://upmypdf.com/th/text-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/text-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/text-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/text-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/thai-keyboard-fixer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/thai-keyboard-fixer/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/thai-keyboard-fixer/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/thai-keyboard-fixer/" /></url>
+  <url><loc>https://upmypdf.com/th/unit-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/unit-converter/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/unit-converter/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/unit-converter/" /></url>
+  <url><loc>https://upmypdf.com/th/unlock-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/unlock-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/unlock-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/unlock-pdf/" /></url>
+  <url><loc>https://upmypdf.com/th/video-design-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/video-design-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/video-design-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/video-design-tools/" /></url>
+  <url><loc>https://upmypdf.com/th/video-studio/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/video-studio/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/video-studio/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/video-studio/" /></url>
+  <url><loc>https://upmypdf.com/th/zip-files/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/zip-files/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/zip-files/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/zip-files/" /></url>
+  <url><loc>https://upmypdf.com/thai-keyboard-fixer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/thai-keyboard-fixer/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/thai-keyboard-fixer/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/thai-keyboard-fixer/" /></url>
+  <url><loc>https://upmypdf.com/tiff-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/type-on-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/unit-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/unit-converter/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/unit-converter/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/unit-converter/" /></url>
+  <url><loc>https://upmypdf.com/unlock-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/unlock-pdf/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/unlock-pdf/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/unlock-pdf/" /></url>
+  <url><loc>https://upmypdf.com/unlock-pdf/remove-password/</loc></url>
+  <url><loc>https://upmypdf.com/video-design-tools/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/video-design-tools/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/video-design-tools/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/video-design-tools/" /></url>
+  <url><loc>https://upmypdf.com/video-studio/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/video-studio/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/video-studio/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/video-studio/" /></url>
+  <url><loc>https://upmypdf.com/watermark-image/</loc></url>
+  <url><loc>https://upmypdf.com/watermark-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/watermark-pdf/add-logo/</loc></url>
+  <url><loc>https://upmypdf.com/webp-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/word-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/xml-to-pdf/</loc></url>
+  <url><loc>https://upmypdf.com/zip-files/</loc><xhtml:link rel="alternate" hreflang="en" href="https://upmypdf.com/zip-files/" /><xhtml:link rel="alternate" hreflang="th" href="https://upmypdf.com/th/zip-files/" /><xhtml:link rel="alternate" hreflang="x-default" href="https://upmypdf.com/zip-files/" /></url>
+  <url><loc>https://upmypdf.com/zip-pdf-files/</loc></url>
 </urlset>

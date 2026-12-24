@@ -25,10 +25,13 @@ jobs:
           python-version: '3.12'
       - name: Install test tools
         run: |
-          pip install playwright==1.49.1 pymupdf pillow
+          pip install playwright==1.49.1 pymupdf pillow openpyxl
           python -m playwright install --with-deps chromium
       - name: Run the tests
-        run: python tests/run_all.py
+        run: |
+          node tests/everyday_logic.mjs
+          python tests/pages_check.py
+          python tests/run_all.py
       - name: Keep test output if something failed
         if: failure()
         uses: actions/upload-artifact@v4
@@ -53,7 +56,7 @@ jobs:
           python-version: '3.12'
       - name: Install test tools
         run: |
-          pip install playwright==1.49.1 pymupdf pillow
+          pip install playwright==1.49.1 pymupdf pillow openpyxl
           python -m playwright install --with-deps firefox
       - name: Run the tests in Firefox
         run: python tests/run_all.py
