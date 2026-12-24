@@ -123,6 +123,15 @@ def set_files(page, selector, paths):
     page.set_input_files(selector, paths)
 
 
+def settle(page, timeout=6000):
+    """Let a page finish loading before leaving it: Firefox and Safari report a script that was still
+    loading as an error. With live ads the network may never go quiet, so the wait has a limit."""
+    try:
+        page.wait_for_load_state('networkidle', timeout=timeout)
+    except Exception:  # still busy: go on
+        pass
+
+
 def wait_for(page, js, timeout=60000, every=0.25):
     end = time.time() + timeout / 1000
     while time.time() < end:
