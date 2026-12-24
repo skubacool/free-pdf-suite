@@ -459,13 +459,14 @@
     .pe-sec-opts { display:flex; flex-direction:column; gap:6px; font-size:13px; margin:6px 0; }
     .pe-sec-opts label[hidden] { display:none; }
   </style>
+  <link rel="stylesheet" href="/assets/editor.css?v=1" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script type="module" src="../../assets/js/pdfjs4.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../../app.js?v=51"></script>
+  <script defer src="../../app.js?v=52"></script>
   <script type="module" src="../../nhost.js"></script>
   <script type="application/ld+json">
 {
@@ -541,7 +542,7 @@
         <button type="button" id="pe-left-close" class="pe-iconbtn" style="width:30px" title="ปิด" aria-label="ปิดแผง"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="pe-panel" data-panel="tools">
-        <button type="button" class="pe-toolitem" data-act="recent"><span class="pe-emo">🕘</span><span>ไฟล์ล่าสุด</span></button>
+        <button type="button" class="pe-toolitem" data-act="recent"><span class="pe-ico pe-lni t-slate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>ไฟล์ล่าสุด</span></button>
         <button type="button" class="pe-toolitem" data-act="edit"><span class="pe-ico pe-ico-edit"></span><span>แก้ไข PDF</span></button>
         <button type="button" class="pe-toolitem" data-act="text"><span class="pe-ico pe-ico-text"></span><span>เพิ่มข้อความ</span></button>
         <button type="button" class="pe-toolitem" data-act="highlight"><span class="pe-ico pe-ico-comment"></span><span>ความคิดเห็นและไฮไลต์</span></button>
@@ -549,8 +550,8 @@
         <button type="button" class="pe-toolitem" data-act="pages"><span class="pe-ico pe-ico-pages"></span><span>จัดหน้า</span></button>
         <button type="button" class="pe-toolitem" data-act="whiteout"><span class="pe-ico pe-ico-erase"></span><span>ปิดทับสีขาว</span></button>
         <button type="button" class="pe-toolitem" data-act="find"><span class="pe-ico pe-ico-find"></span><span>ค้นหาและแทนที่</span></button>
-        <button type="button" class="pe-toolitem" data-act="pdpa"><span class="pe-emo">🛡️</span><span>ตรวจ PDPA <small class="pe-tsub">ซ่อนเลขบัตร โทรศัพท์ บัญชี อีเมล</small></span></button>
-        <button type="button" class="pe-toolitem" data-act="security"><span class="pe-emo">&#x1F50D;</span><span>ตรวจความปลอดภัย <small class="pe-tsub">สคริปต์ ไฟล์ซ่อน ลิงก์ ข้อมูลแฝง</small></span></button>
+        <button type="button" class="pe-toolitem" data-act="pdpa"><span class="pe-ico pe-lni t-green"><svg aria-hidden="true"><use href="/assets/icons.svg?v=1#shield-check"/></svg></span><span>ตรวจ PDPA <small class="pe-tsub">ซ่อนเลขบัตร โทรศัพท์ บัญชี อีเมล</small></span></button>
+        <button type="button" class="pe-toolitem" data-act="security"><span class="pe-ico pe-lni t-amber"><svg aria-hidden="true"><use href="/assets/icons.svg?v=1#search-check"/></svg></span><span>ตรวจความปลอดภัย <small class="pe-tsub">สคริปต์ ไฟล์ซ่อน ลิงก์ ข้อมูลแฝง</small></span></button>
         <div id="pe-moretools"></div>
         <div class="pe-leftfoot">
           <p>แก้ไข เซ็น และแปลง PDF ฟรี ไฟล์ไม่ออกจากเครื่องของคุณ</p>
@@ -621,7 +622,7 @@
 
     <div class="pe-stripwrap">
       <div id="pe-strip" class="pe-strip" role="toolbar" aria-label="เครื่องมือแก้ไข">
-        <button type="button" data-pt="edit" class="on" title="แก้ข้อความและรูป: คลิกข้อความเพื่อแก้" aria-label="แก้ข้อความและรูป"><svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z"/></svg></button>
+        <button type="button" data-pt="edit" class="on" title="แก้ข้อความและรูป: คลิกเพื่อเลือก คลิกอีกครั้งเพื่อแก้" aria-label="แก้ข้อความและรูป"><svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z"/></svg></button>
         <button type="button" data-pt="text" title="เพิ่มข้อความ" aria-label="เพิ่มข้อความ"><svg viewBox="0 0 24 24"><path d="M4 6V4h12v2M10 4v15M7 19h6M16 13h5M18.5 10.5v5"/></svg></button>
         <button type="button" data-pt="highlight" title="ไฮไลต์" aria-label="ไฮไลต์"><svg viewBox="0 0 24 24"><path d="m9 15-3 3h5l1-1M14 4l6 6-8 8-6-6z"/><path d="M4 21h16" class="pe-yel"/></svg></button>
         <button type="button" data-pt="draw" title="วาด" aria-label="วาด"><svg viewBox="0 0 24 24"><path d="M3 17c3-5 5 3 8-2s4-7 7-4 0 6 3 5"/></svg></button>
@@ -729,7 +730,7 @@
       <div class="pe-modalhead"><b>ปุ่มลัด</b><button type="button" id="pe-keys-close" class="pe-iconbtn" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="pe-keysgrid">
         <div><h4>ไฟล์</h4><p><kbd>Ctrl</kbd>+<kbd>O</kbd> เปิด (หลายไฟล์เปิดเป็นแท็บ)</p><p><kbd>Ctrl</kbd>+<kbd>S</kbd> บันทึก</p><p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> ดาวน์โหลดสำเนา</p><p><kbd>Ctrl</kbd>+<kbd>P</kbd> พิมพ์</p><p><kbd>Ctrl</kbd>+<kbd>F</kbd> ค้นหาและแทนที่</p><p><kbd>Alt</kbd>+<kbd>PgDn</kbd> / <kbd>PgUp</kbd> ไฟล์ถัดไป / ก่อนหน้า</p><p>คลิกปุ่มกลางที่แท็บเพื่อปิด</p></div>
-        <div><h4>แก้ไข</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> ย้อนกลับ</p><p><kbd>Ctrl</kbd>+<kbd>Y</kbd> ทำซ้ำ</p><p><kbd>Enter</kbd> ขึ้นบรรทัดใหม่ในกล่องเดิม</p><p><kbd>Ctrl</kbd>+<kbd>Enter</kbd> พิมพ์เสร็จ</p><p><kbd>Esc</kbd> ยกเลิก / กลับไปแก้ไข</p><p><kbd>ลบ</kbd> ลบสิ่งที่เลือก</p><p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> ขยับรูป (Shift: 10 เท่า)</p><p>ลากข้อความหรือรูปเพื่อย้าย · <kbd>Shift</kbd> แนวตรง · <kbd>Alt</kbd> ไม่ดูดเข้าแนว</p><p>คลิกขวาเพื่อดูเพิ่ม</p></div>
+        <div><h4>แก้ไข</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> ย้อนกลับ</p><p><kbd>Ctrl</kbd>+<kbd>Y</kbd> ทำซ้ำ</p><p><kbd>Enter</kbd> ขึ้นแถวใหม่ในกล่องเดิม</p><p><kbd>Ctrl</kbd>+<kbd>Enter</kbd> พิมพ์เสร็จ</p><p><kbd>Esc</kbd> ยกเลิก / กลับไปแก้ไข</p><p><kbd>ลบ</kbd> ลบสิ่งที่เลือก</p><p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> ขยับข้อความหรือรูปที่เลือก (Shift: 10 เท่า)</p><p><kbd>Ctrl</kbd>+<kbd>D</kbd> ทำสำเนาข้อความที่เลือก</p><p><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> คัดลอก / วางกล่องข้อความ</p><p>คลิกข้อความเพื่อเลือก คลิกอีกครั้ง (หรือ <kbd>Enter</kbd>) เพื่อแก้</p><p><kbd>Shift</kbd>+คลิก หรือลากกรอบรอบข้อความ เพื่อเลือกหลายรายการ</p><p>ลากข้อความหรือรูปเพื่อย้าย · <kbd>Shift</kbd> แนวตรง · <kbd>Alt</kbd> ไม่ดูดเข้าแนว</p><p>คลิกขวาเพื่อดูเพิ่ม</p></div>
         <div><h4>มุมมอง</h4><p><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> ซูม</p><p><kbd>Ctrl</kbd>+<kbd>0</kbd> พอดีความกว้าง</p><p><kbd>PgUp</kbd> / <kbd>PgDn</kbd> หน้าก่อน / ถัดไป</p><p><kbd>Home</kbd> / <kbd>End</kbd> หน้าแรก / สุดท้าย</p></div>
         <div><h4>เครื่องมือ</h4><p><kbd>E</kbd> แก้ข้อความและรูป</p><p><kbd>T</kbd> เพิ่มข้อความ</p><p><kbd>H</kbd> ไฮไลต์</p><p><kbd>D</kbd> วาด</p><p><kbd>B</kbd> กรอบ</p><p><kbd>N</kbd> โน้ต</p><p><kbd>K</kbd> ตราประทับ</p><p><kbd>M</kbd> วัด (Enter จบพื้นที่ Backspace ลบมุม)</p><p><kbd>W</kbd> ปิดทับสีขาว</p><p><kbd>U</kbd> ขีดเส้นใต้ · <kbd>X</kbd> ขีดฆ่า</p><p><kbd>O</kbd> วงรี · <kbd>A</kbd> ลูกศร · <kbd>L</kbd> ลิงก์</p><p><kbd>?</kbd> รายการนี้</p></div>
       </div>
@@ -746,20 +747,18 @@
 
   <!-- floating format bar while typing -->
   <div id="pe-fmt" class="pe-float" role="toolbar" aria-label="รูปแบบข้อความ">
-    <span id="pe-fmt-font" class="pe-fmt-font">แบบอักษร</span>
     <select id="pe-fmt-pick" class="pe-fmt-pick" title="ใช้แบบอักษรของเว็บไซต์นี้ เหมือนกันทุกเครื่อง" aria-label="เลือกแบบอักษร"><option value="">แบบอักษรเดิม</option></select>
     <button type="button" id="pe-fmt-minus" title="เล็กลง" aria-label="เล็กลง">−</button>
     <input type="number" id="pe-fmt-size" step="0.5" min="2" aria-label="ขนาดตัวอักษร" />
     <button type="button" id="pe-fmt-plus" title="ใหญ่ขึ้น" aria-label="ใหญ่ขึ้น">+</button>
     <button type="button" id="pe-fmt-bold" title="ตัวหนา" aria-label="ตัวหนา"><b>B</b></button>
     <input type="color" id="pe-fmt-color" title="สี" aria-label="สีข้อความ" />
-    <button type="button" data-align="left" title="ชิดซ้าย" aria-label="ชิดซ้าย"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
-    <button type="button" data-align="center" title="กึ่งกลาง" aria-label="กึ่งกลาง"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
-    <button type="button" data-align="right" title="ชิดขวา" aria-label="ชิดขวา"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
-    <button type="button" id="pe-fmt-para" class="pe-fmt-pc" hidden>¶ ย่อหน้า</button>
+    <button type="button" id="pe-fmt-sug" hidden title="ใส่จากข้อมูลของฉัน"><span></span></button>
+    <button type="button" id="pe-fmt-me" title="ใส่ชื่อ ตำแหน่ง เบอร์โทร ของฉัน …" aria-label="ข้อมูลของฉัน"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg?v=1#id-card"/></svg><span>ข้อมูลของฉัน</span></button>
+    <button type="button" id="pe-fmt-more" title="เพิ่มเติม: จัดแนว ย่อหน้า แบบอักษร" aria-label="เพิ่มเติม" aria-expanded="false" aria-controls="pe-fmt-morebox">⋯</button>
     <button type="button" id="pe-fmt-cancel" class="pe-fmt-x" title="ยกเลิก (Esc)" aria-label="ยกเลิก">✕</button>
     <button type="button" id="pe-fmt-done" class="pe-fmt-ok" title="เสร็จ (Ctrl+Enter)">เสร็จ</button>
-    <button type="button" id="pe-fmt-pcfont" class="pe-fmt-pc" hidden title="ใช้แบบอักษรในคอมพิวเตอร์นี้ (Angsana, Cordia, Tahoma, Calibri ...) สำหรับตัวอักษรที่ใน PDF ไม่มี">ใช้แบบอักษรในเครื่อง</button>
+    <span id="pe-fmt-morebox"><button type="button" data-align="left" title="ชิดซ้าย" aria-label="ชิดซ้าย"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button type="button" data-align="center" title="กึ่งกลาง" aria-label="กึ่งกลาง"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button type="button" data-align="right" title="ชิดขวา" aria-label="ชิดขวา"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button><button type="button" id="pe-fmt-para" class="pe-fmt-pc" hidden>¶ ย่อหน้า</button><button type="button" id="pe-fmt-pcfont" class="pe-fmt-pc" hidden title="ใช้แบบอักษรในคอมพิวเตอร์นี้ (Angsana, Cordia, Tahoma, Calibri ...) สำหรับตัวอักษรที่ใน PDF ไม่มี">ใช้แบบอักษรในเครื่อง</button></span>
     <span id="pe-fmt-note" class="pe-fmt-note"></span>
   </div>
 
@@ -1685,6 +1684,6 @@
       <div class="flex items-center gap-2 font-semibold text-emerald-700">🛡️ ไฟล์ไม่ออกจากเครื่องของคุณ</div>
     </div>
   </footer>
-<script src="/assets/js/thaiui.js?v=1"></script>
+<script src="/assets/js/thaiui.js?v=2"></script>
 </body>
 </html>

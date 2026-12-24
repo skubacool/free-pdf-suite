@@ -6,7 +6,7 @@ import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from home_text import AREAS, GROUPS, HOME, POPULAR, WORK, CHIPS
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
-V = {'app': 51, 'tailwind': 12, 'home': 1, 'icons': 1}
+V = {'app': 52, 'tailwind': 12, 'home': 1, 'icons': 1}
 CAT = json.load(open('tools/catalog.json', encoding='utf8')); BY = {t['slug']: t for t in CAT}
 e = lambda s: html.escape(s, quote=True)
 read = lambda p: open(p, encoding='utf8', newline='').read().replace('\r\n', '\n')

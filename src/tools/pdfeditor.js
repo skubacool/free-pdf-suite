@@ -16,6 +16,10 @@ import { loadEmbeddedFonts } from './embeddedfont.js';
 import { makeContext, planLine, emitLine } from './textwriter.js';
 import { newBoxId, boxTag, boxRows, rowLine, withoutBoxes, joinRows } from './textboxes.js';
 import { planVectorErase, pageContentText, setPageContent, setFormContent, makeStdFonts, scanShows, fontRefAt } from './vectoredit.js';
+import { leaderAt, ruleUnder, hasWords } from './formline.js';
+import { makeTextSelect, ALIGN } from './textselect.js';
+import { detailsFor, openDetails } from './mydetails.js';
+import { T, icon } from '../toolstore.js';
 import { scanImages, applyImageEdits, editedBox, textPictureColor } from './editimages.js';
 import { matchPictureFont } from './picfont.js';
 import { blendFill } from './erase.js';
@@ -70,12 +74,14 @@ const rgbToHex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(1, v)
 // 'download': the result is a separate file (a password-locked or signed copy, Word, JPG ...)
 // and the document stays open as it is.
 const MORE_TOOLS = [
-  { group: 'Page design', items: [['watermark', '💧', 'Watermark'], ['pagenum', '🔢', 'Page numbers'], ['headfoot', '📄', 'Header & footer'], ['crop', '✂️', 'Crop pages'], ['removeblank', '🧹', 'Remove blank pages'], ['bookmark', '📑', 'Bookmarks & contents']] },
-  { group: 'Redact & clean up', items: [['redact', '⬛', 'Redact areas'], ['findredact', '🕵️', 'Find & redact'], ['rmwatermark', '🧼', 'Remove watermark'], ['erase', '🧽', 'Smart erase'], ['flatten', '🧊', 'Flatten']] },
-  { group: 'Optimize', items: [['compress', '🗜️', 'Compress (smaller copy)', 'download'], ['ocr', '🔎', 'Make searchable (OCR)'], ['grayscale', '🌑', 'Grayscale copy', 'download'], ['pdfa', '🗄️', 'PDF/A archive'], ['formcreate', '📋', 'Create a form']] },
-  { group: 'Protect', items: [['protect', '🔒', 'Add a password', 'download'], ['certsign', '🔏', 'Digital signature', 'download']] },
-  { group: 'Convert & split', items: [['pdf2word', '📝', 'Export to Word', 'download'], ['pdf2excel', '📊', 'Export to Excel', 'download'], ['pdf2ppt', '📽️', 'Export to PowerPoint', 'download'], ['pdf2jpg', '🖼️', 'Export to JPG', 'download'], ['split', '🪓', 'Split PDF', 'download']] },
+  { group: 'Page design', tone: 'blue', items: [['watermark', 'droplets', 'Watermark'], ['pagenum', 'hash', 'Page numbers'], ['headfoot', 'panel-top', 'Header & footer'], ['crop', 'crop', 'Crop pages'], ['removeblank', 'file-minus', 'Remove blank pages'], ['bookmark', 'bookmark', 'Bookmarks & contents']] },
+  { group: 'Redact & clean up', tone: 'slate', items: [['redact', 'eye-off', 'Redact areas'], ['findredact', 'text-search', 'Find & redact'], ['rmwatermark', 'droplet-off', 'Remove watermark'], ['erase', 'eraser', 'Smart erase'], ['flatten', 'layers', 'Flatten']] },
+  { group: 'Optimize', tone: 'green', items: [['compress', 'minimize-2', 'Compress (smaller copy)', 'download'], ['ocr', 'scan-text', 'Make searchable (OCR)'], ['grayscale', 'contrast', 'Grayscale copy', 'download'], ['pdfa', 'archive', 'PDF/A archive'], ['formcreate', 'clipboard-pen', 'Create a form']] },
+  { group: 'Protect', tone: 'violet', items: [['protect', 'lock', 'Add a password', 'download'], ['certsign', 'badge-check', 'Digital signature', 'download']] },
+  { group: 'Convert & split', tone: 'amber', items: [['pdf2word', 'file-text', 'Export to Word', 'download'], ['pdf2excel', 'sheet', 'Export to Excel', 'download'], ['pdf2ppt', 'presentation', 'Export to PowerPoint', 'download'], ['pdf2jpg', 'image', 'Export to JPG', 'download'], ['split', 'split', 'Split PDF', 'download']] },
 ];
+const OPEN_KEY = 'upmypdf-menu-open'; // which groups of the side menu are unfolded
+const phone = () => window.matchMedia('(max-width: 640px)').matches;
 
 export function initPdfEditor() {
   const root = document.getElementById('pe-app');
@@ -89,7 +95,7 @@ export function initPdfEditor() {
   const st = {
     name: 'document.pdf', bytes: null, pdf: null, lib: null, fonts: null, stdFont: null,
     undo: [], redo: [], zoom: 1, fit: true, tool: 'edit', pages: [], segs: {}, imgs: {},
-    editing: null, selImg: null, userFonts: new Map(), siteList: null, siteLoaded: new Set(),
+    editing: null, selImg: null, selN: 0, selText: [], userFonts: new Map(), siteList: null, siteLoaded: new Set(),
     color: '#e11d48', width: 2, pendingImage: null, busy: false, cur: 1,
     handle: null, savedBytes: null, recentId: null,
   };
@@ -624,8 +630,10 @@ export function initPdfEditor() {
       d.style.cssText = `left:${(s.line.x - 1) * z}px;top:${(s.line.base - s.size * 0.95) * z}px;width:${(s.line.w + 2) * z}px;height:${lineBox(s).h * z}px`;
       d.addEventListener('pointerdown', (e) => linePointer(e, n, s, d));
       d._seg = s; d._n = n;
+      if (isSel(n, s)) d.classList.add('sel');
       p.ov.appendChild(d);
     });
+    if (st.selText.length && st.selN === n) { if ($('.pe-line.sel', p.ov)) showSelBar(); else clearSel(); } // gone after an undo
     const imgs = await getImgs(n);
     const pg = await st.pdf.getPage(n);
     const vp = pg.getViewport({ scale: z });
@@ -700,13 +708,21 @@ export function initPdfEditor() {
     const my = ++editSeq;
     const p = pageEl(n);
     const z = st.zoom;
-    let s = seg;
+    let s = seg, spot = null;
     if (isNewAt) {
       const segs = st.segs[n] || [];
-      const [px, py] = isNewAt;
-      const tpl = segs.slice().sort((a, b) => (Math.abs(a.line.base - a.size * 0.35 - py) + Math.abs(a.line.x - px) * 0.15) - (Math.abs(b.line.base - b.size * 0.35 - py) + Math.abs(b.line.x - px) * 0.15))[0];
+      let [px, py] = isNewAt;
+      const near = segs.slice().sort((a, b) => (Math.abs(a.line.base - a.size * 0.35 - py) + Math.abs(a.line.x - px) * 0.15) - (Math.abs(b.line.base - b.size * 0.35 - py) + Math.abs(b.line.x - px) * 0.15));
+      // on a dotted line, or just above a drawn one, the text sits on that line
+      spot = leaderAt(segs, px, py);
+      const tpl = (spot && spot.tpl) || near.find((q) => hasWords(q.text)) || near[0];
       const size = tpl ? tpl.size : 12;
-      s = { id: 'new', isNew: true, tpl, text: '', size, line: { x: px, w: 0, base: py + size * 0.35, size, str: '', fontName: tpl ? tpl.fontName : null }, rawName: tpl ? tpl.rawName : '', emb: tpl ? tpl.emb : null, bold: tpl ? tpl.bold : false, fontName: tpl ? tpl.fontName : null, autoAlign: 'left' };
+      let base = py + size * 0.35;
+      if (spot) { px = spot.x; base = spot.base; } else if (p.rendered) {
+        const r = ruleUnder(p.cv, (p.dpr || 1) * z, px, py, size);
+        if (r) { base = r.y - size * 0.15; if (px - r.x0 < 25) px = Math.max(px, r.x0 + size * 0.3); }
+      }
+      s = { id: 'new', isNew: true, tpl, text: '', size, line: { x: px, w: 0, base, size, str: '', fontName: tpl ? tpl.fontName : null }, rawName: tpl ? tpl.rawName : '', emb: tpl ? tpl.emb : null, bold: tpl ? tpl.bold : false, fontName: tpl ? tpl.fontName : null, autoAlign: 'left' };
     }
     const rowGap = s.gap || s.size * 1.3; // from one row of the box to the next
     const top = (s.line.base - s.size * 0.95 - (rowGap - s.size * 1.3) / 2) * z, left = s.line.x * z;
@@ -717,7 +733,7 @@ export function initPdfEditor() {
     try { ed.contentEditable = 'plaintext-only'; } catch (_) { ed.contentEditable = 'true'; }
     ed.spellcheck = false;
     ed.textContent = s.text.replace(/\u0000/g, '');
-    const state = { n, s, el: ed, size: s.size, bold: s.bold, color: '#000000', align: 'auto', colorTouched: false, fontCss: null, fullFace: null, orig: ed.textContent };
+    const state = { n, s, el: ed, size: s.size, bold: s.bold, color: '#000000', align: 'auto', colorTouched: false, fontCss: null, fullFace: null, orig: ed.textContent, label: spot ? spot.label : '' };
     const style = () => {
       const px = state.size * z;
       ed.style.font = state.fontCss ? state.fontCss.font(px) : `${state.bold ? 700 : 400} ${px}px sans-serif`;
@@ -740,7 +756,8 @@ export function initPdfEditor() {
     grip.type = 'button'; grip.className = 'pe-grip'; grip.tabIndex = -1; grip.textContent = '✥';
     grip.title = document.documentElement.lang === 'th' ? 'ลากเพื่อย้ายกล่องข้อความ' : 'Drag to move this text box'; grip.setAttribute('aria-label', grip.title);
     grip.style.cssText = `left:${ed.offsetLeft - 28}px;top:${top}px`;
-    if (ed.offsetLeft < 30) grip.style.cssText = `left:${ed.offsetLeft}px;top:${top + ed.offsetHeight + 4}px`;
+    if (phone() && top > 44) grip.style.cssText = `left:${ed.offsetLeft}px;top:${top - 42}px`; // beside the box it would cover words
+    else if (ed.offsetLeft < 30) grip.style.cssText = `left:${ed.offsetLeft}px;top:${top + ed.offsetHeight + 4}px`;
     state.grip = grip; state.mx = 0; state.my = 0;
     grip.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation(); // the text keeps the cursor
@@ -754,13 +771,15 @@ export function initPdfEditor() {
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     });
     p.ov.appendChild(grip);
+    $('#pe-fmt').classList.remove('more'); $('#pe-fmt-more').setAttribute('aria-expanded', 'false');
     showFmt(state);
     $$('.pe-line', p.ov).forEach((d) => d.classList.add('dim'));
-    ed.focus();
+    ed.focus({ preventScroll: phone() });
+    keepInView(ed, $('#pe-fmt'));
     const range = document.createRange(); range.selectNodeContents(ed); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
     if (!s.isNew) sel.collapseToEnd();
     ed.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); endEdit(true); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); endEdit(true, true); }
       else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!document.execCommand('insertLineBreak')) document.execCommand('insertText', false, '\n'); style(); }
       else if (e.key === 'Escape') { e.preventDefault(); endEdit(false); }
     });
@@ -793,8 +812,12 @@ export function initPdfEditor() {
   function showFmt(state) {
     const f = $('#pe-fmt');
     const s = state.s;
-    $('#pe-fmt-font').textContent = (s.isNew && s.tpl ? parseFontName(s.tpl.rawName).family : parseFontName(s.rawName).family) || 'Font';
-    if ($('#pe-fmt-pick')) $('#pe-fmt-pick').value = state.pick || '';
+    // the first choice of the list is the document's own font, by name
+    $('#pe-fmt-pick').options[0].textContent = (s.isNew && s.tpl ? parseFontName(s.tpl.rawName).family : parseFontName(s.rawName).family) || T('Same font', 'แบบอักษรเดิม');
+    $('#pe-fmt-pick').value = state.pick || '';
+    const sug = $('#pe-fmt-sug'), me = !state.isPara && !state.el.textContent.trim() && state.label ? detailsFor(state.label)[0] : null;
+    sug.hidden = !(me && me.fits); if (me && me.fits) { sug.firstElementChild.textContent = me.value; sug.dataset.value = me.value; }
+    $('#pe-fmt-me').hidden = !!state.isPara;
     $('#pe-fmt-size').value = Math.round(state.size * 10) / 10;
     $('#pe-fmt-bold').classList.toggle('on', state.bold);
     $('#pe-fmt-color').value = state.color;
@@ -802,17 +825,40 @@ export function initPdfEditor() {
     const para = !state.isPara && !s.isNew ? paragraphOf(state.n, s) : null;
     $('#pe-fmt-para').hidden = !para; $('#pe-fmt-para').title = para ? `Edit all ${para.lines.length} lines as one paragraph: the text re-wraps as you type` : '';
     $('#pe-fmt-note').textContent = s.hidden ? `⚠️ ${s.hidden} tone mark${s.hidden > 1 ? 's' : ''} not named in this PDF — please type ${s.hidden > 1 ? 'them' : 'it'} in` : '';
-    const r = state.el.getBoundingClientRect(); const v = view().getBoundingClientRect();
-    f.classList.add('show');
-    const fw = f.offsetWidth || 420;
-    f.style.left = `${Math.max(v.left + 8, Math.min(v.right - fw - 8, r.left))}px`;
-    f.style.top = `${Math.max(v.top + 8, r.top - f.offsetHeight - 10)}px`;
+    placeBar(f, state.el.getBoundingClientRect());
   }
-  const hideFmt = () => $('#pe-fmt').classList.remove('show');
+  const hideFmt = () => { $('#pe-fmt').classList.remove('show'); undock(); };
+  // a floating bar goes above what it belongs to, or below when there is no room, and never on top of it.
+  // On a phone it sits at the bottom of the screen, just above the keyboard.
+  const vis = () => { const v = window.visualViewport; return v ? { top: v.offsetTop, bottom: v.offsetTop + v.height } : { top: 0, bottom: window.innerHeight }; };
+  function placeBar(bar, r) {
+    bar.classList.add('show');
+    const dock = phone(); bar.classList.toggle('dock', dock);
+    if (dock) { root.classList.add('docked'); bar.style.bottom = `${Math.max(0, window.innerHeight - vis().bottom)}px`; return; }
+    bar.style.bottom = '';
+    const v = view().getBoundingClientRect(); const h = bar.offsetHeight;
+    bar.style.left = `${Math.max(v.left + 8, Math.min(v.right - bar.offsetWidth - 8, r.left))}px`;
+    const above = r.top - h - 10;
+    bar.style.top = `${above >= v.top + 8 || r.bottom + 10 + h > v.bottom ? Math.max(v.top + 8, above) : Math.max(v.top + 8, r.bottom + 10)}px`;
+  }
+  const undock = () => { if (!$('.pe-float.dock.show')) root.classList.remove('docked'); };
+  // on a phone: scroll until the words show between the top bar and the docked bar
+  function keepInView(el, bar) {
+    if (!phone() || !el || !el.isConnected) return;
+    const r = el.getBoundingClientRect(); const v = view().getBoundingClientRect();
+    const top = Math.max(v.top, vis().top) + 12, bottom = Math.min(v.bottom, vis().bottom - bar.offsetHeight) - 12;
+    if (r.bottom > bottom) view().scrollTop += Math.min(r.bottom - bottom, r.top - top); else if (r.top < top) view().scrollTop -= top - r.top;
+    if (r.left < v.left + 40) view().scrollLeft -= v.left + 40 - r.left;
+  }
+  if (window.visualViewport) ['resize', 'scroll'].forEach((ev) => window.visualViewport.addEventListener(ev, () => {
+    if (!phone()) return;
+    if (st.editing) { showFmt(st.editing); if (ev === 'resize') keepInView(st.editing.el, $('#pe-fmt')); } else if (st.selText.length) showSelBar();
+  }));
 
   // finish typing: write it into the PDF (keep=true) or throw it away
   const pickedFont = async (state) => (state.pick ? { family: siteFont(state.pick).label, bytes: new Uint8Array(await siteFontBytes(state.pick, state.bold)), w: state.bold ? 700 : 400 } : undefined);
-  async function endEdit(keep) {
+  // finish: ended with Done or Ctrl+Enter, so the box stays selected, ready to be moved or duplicated
+  async function endEdit(keep, finish = false) {
     forms.flush();
     const state = st.editing;
     if (!state) return;
@@ -825,9 +871,15 @@ export function initPdfEditor() {
     const p = pageEl(state.n); if (p) $$('.pe-line', p.ov).forEach((d) => d.classList.remove('dim'));
     const s = state.s;
     const changed = moved || text !== state.orig || state.size !== s.size || state.bold !== s.bold || state.colorTouched || state.align !== 'auto' || !!state.pick;
-    if (!keep || !changed || (s.isNew && !text.trim())) return;
+    if (finish && st.tool === 'text') setTool('edit');
+    if (!keep || !changed || (s.isNew && !text.trim())) { if (finish && !s.isNew) select(state.n, [s]); return; }
+    const box = s.box || newBoxId();
     const e = { text: s.isNew ? text.trim() : text, size: state.size, bold: state.bold, align: state.align, color: state.colorTouched ? hexToRgb(state.color) : null, dx: moved ? dx : 0, dy: moved ? dy : 0 };
-    const info = await commit(s.isNew ? 'Adding text…' : 'Changing text…', async (doc) => writeLines(doc, state.n, [{ s, e, picFont: await pickedFont(state) }]), [state.n]);
+    const info = await commit(s.isNew ? 'Adding text…' : 'Changing text…', async (doc) => {
+      const res = await writeLines(doc, state.n, [{ s, e, box, picFont: await pickedFont(state) }]);
+      if (finish && text.trim() && st.tool === 'edit' && !st.editing && !st.selText.length) { st.selN = state.n; st.selText = [{ box }]; }
+      return res;
+    }, [state.n]);
     if (info && info.raster) toast('This page could not be edited as text, so it was re-drawn as a sharp image with searchable text.', 'warn');
     else if (info && info.missing) toast(`Some characters (${info.missing}) are not in this PDF's copy of the font, so the closest match was used.`, 'warn');
   }
@@ -944,7 +996,7 @@ export function initPdfEditor() {
     const known = (it) => ({ own: it.s.own, skipBoxes: !it.s.own });
     // every row is written inside a tag, so the box is found again as one piece
     const emitBox = async (page, it, color, pageH, dx = 0) => {
-      const o = optsFor(it, color, pageH, dx); const id = it.s.box || newBoxId();
+      const o = optsFor(it, color, pageH, dx); const id = it.box || it.s.box || newBoxId();
       const gap = (it.s.gap || it.s.size * 1.3) * (it.e.size / it.s.size);
       for (const [k, text] of it.e.text.split('\n').entries()) {
         if (!text.trim()) continue; // an empty row keeps its space
@@ -1039,7 +1091,26 @@ export function initPdfEditor() {
   $('#pe-fmt-bold').addEventListener('click', () => { if (!st.editing) return; st.editing.bold = !st.editing.bold; $('#pe-fmt-bold').classList.toggle('on', st.editing.bold); fmtChange(); st.editing.el.focus(); });
   $('#pe-fmt-color').addEventListener('input', () => { if (!st.editing) return; st.editing.color = $('#pe-fmt-color').value; st.editing.colorTouched = true; fmtChange(); });
   $$('#pe-fmt [data-align]').forEach((b) => b.addEventListener('click', () => { if (!st.editing) return; st.editing.align = st.editing.align === b.dataset.align ? 'auto' : b.dataset.align; $$('#pe-fmt [data-align]').forEach((q) => q.classList.toggle('on', q.dataset.align === st.editing.align)); fmtChange(); st.editing.el.focus(); }));
-  $('#pe-fmt-done').addEventListener('click', () => endEdit(true));
+  $('#pe-fmt-done').addEventListener('click', () => endEdit(true, true));
+  $('#pe-fmt-more').addEventListener('click', () => {
+    const on = $('#pe-fmt').classList.toggle('more'); $('#pe-fmt-more').setAttribute('aria-expanded', String(on));
+    if (st.editing) { showFmt(st.editing); keepInView(st.editing.el, $('#pe-fmt')); st.editing.el.focus({ preventScroll: true }); }
+  });
+  // my details: one click writes a saved name, position, phone ... where the cursor is
+  function typeIn(state, range, value) {
+    if (st.editing !== state) return;
+    state.el.focus({ preventScroll: true });
+    if (range) { const sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(range); }
+    document.execCommand('insertText', false, value); state.restyle(); showFmt(state);
+  }
+  const caret = (state) => { const sl = window.getSelection(); return sl.rangeCount && state.el.contains(sl.anchorNode) ? sl.getRangeAt(0).cloneRange() : null; };
+  $('#pe-fmt-sug').addEventListener('click', () => { const s = st.editing; if (s) typeIn(s, caret(s), $('#pe-fmt-sug').dataset.value); });
+  $('#pe-fmt-me').addEventListener('click', () => {
+    const state = st.editing; if (!state) return; const at = caret(state); const list = detailsFor(state.label); const r = $('#pe-fmt-me').getBoundingClientRect();
+    const setUp = () => openDetails(() => { if (st.editing === state) { showFmt(state); typeIn(state, at, ''); } });
+    if (list.length < 2) { setUp(); return; } // nothing saved yet
+    openMenu(r.left, r.bottom + 4, [...list.map((d) => ({ label: d.value, key: d.label, fn: () => typeIn(state, at, d.value) })), '-', { label: T('Change my details…', 'แก้ข้อมูลของฉัน…'), fn: setUp }]);
+  });
   // any font hosted on the site, for the text being edited: the same choice on every device
   const pick = $('#pe-fmt-pick');
   if (pick) {
@@ -1084,13 +1155,13 @@ export function initPdfEditor() {
   });
   $('#pe-fmt-cancel').addEventListener('click', () => endEdit(false));
   // keep focus in the text while using the bar
-  $('#pe-fmt').addEventListener('pointerdown', (e) => { if (!e.target.closest('input, select')) e.preventDefault(); });
+  $('#pe-fmt').addEventListener('mousedown', (e) => { if (!e.target.closest('input, select')) e.preventDefault(); });
 
   // ---------------------------------------------------------------- pictures
   function imgPointer(e, n, i, img, d, vp) {
     if (st.tool !== 'edit') return;
     e.preventDefault(); e.stopPropagation();
-    endEdit(true);
+    endEdit(true); clearSel();
     if (!st.selImg || st.selImg.n !== n || st.selImg.i !== i) { st.selImg = { n, i, img }; redrawAllMarks(); showImgBar(); return; }
     const z = st.zoom; const sx = e.clientX, sy = e.clientY;
     const resizing = e.target.classList.contains('pe-handle');
@@ -1131,12 +1202,9 @@ export function initPdfEditor() {
   function showImgBar() {
     const bar = $('#pe-imgbar'); const sel = st.selImg; if (!sel) return;
     const box = $('.pe-imgbox.sel'); if (!box) return;
-    const r = box.getBoundingClientRect(); const v = view().getBoundingClientRect();
-    bar.classList.add('show');
-    bar.style.left = `${Math.max(v.left + 8, Math.min(v.right - bar.offsetWidth - 8, r.left))}px`;
-    bar.style.top = `${Math.max(v.top + 8, r.top - bar.offsetHeight - 10)}px`;
+    placeBar(bar, box.getBoundingClientRect());
   }
-  const hideImgBar = () => $('#pe-imgbar').classList.remove('show');
+  const hideImgBar = () => { $('#pe-imgbar').classList.remove('show'); undock(); };
   $('#pe-img-fliph').addEventListener('click', () => imgEdit({ flipH: true }));
   $('#pe-img-flipv').addEventListener('click', () => imgEdit({ flipV: true }));
   $('#pe-img-rotate').addEventListener('click', () => imgEdit({ rot: 90 }));
@@ -1165,10 +1233,11 @@ export function initPdfEditor() {
     const p = pageEl(n);
     p.ov.addEventListener('pointerdown', async (e) => {
       if (e.button > 0) return;
+      if (st.editing && st.editing.el.contains(e.target)) return; // a click in the open box only moves the cursor
       const r = p.ov.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
       const tool = st.tool;
-      if (tool === 'edit') { endEdit(true); if (st.selImg) { st.selImg = null; hideImgBar(); redrawAllMarks(); } return; }
+      if (tool === 'edit') { const typing = !!st.editing; endEdit(true); if (st.selImg) { st.selImg = null; hideImgBar(); redrawAllMarks(); } if (!typing && e.pointerType === 'mouse') marquee(e, n); return; }
       if (tool === 'text') { e.preventDefault(); if (!st.segs[n]) await getSegs(n); beginEdit(n, null, [x / st.zoom, y / st.zoom]); return; }
       if (tool === 'place' && st.pendingImage) { e.preventDefault(); await placePicture(n, x, y); return; }
       if (tool === 'note') { e.preventDefault(); openNoteBox(n, x, y, e.clientX, e.clientY); return; }
@@ -1331,6 +1400,7 @@ export function initPdfEditor() {
   // ---------------------------------------------------------------- tools
   function setTool(t) {
     if (t !== st.tool) endEdit(true);
+    clearSel();
     st.tool = t;
     if (t !== 'edit') { st.selImg = null; hideImgBar(); }
     $$('#pe-strip [data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === t || (t === 'place' && b.dataset.pt === 'sign')));
@@ -1341,7 +1411,7 @@ export function initPdfEditor() {
     $('#pe-stampbox').classList.toggle('show', t === 'stamp' && !!st.bytes); if (t === 'stamp') renderStampBox();
     $('#pe-measbar').classList.toggle('show', t === 'measure' && !!st.bytes); if (t !== 'measure') measureCancel(); else measureRead('');
     redrawAllMarks();
-    const hint = { stamp: 'Click on the page to place the stamp.', measure: 'Distance: drag a line. Area / perimeter: click the corners, double-click to finish.', note: 'Click where the comment should go.', edit: 'Click text to edit it in place, a picture to move it, or a comment to open it.', text: 'Click anywhere on the page to add text.', highlight: 'Drag over the text to highlight it.', draw: 'Draw on the page.', box: 'Drag to draw a box.', ellipse: 'Drag to draw an oval.', arrow: 'Drag from the start to the point of the arrow.', underline: 'Drag over the text to underline it.', strikeout: 'Drag over the text to strike it out.', link: 'Drag a box over the text or area that should be clickable.', whiteout: 'Drag over anything to cover it with white.', place: 'Click on the page to place it.' }[t];
+    const hint = { stamp: 'Click on the page to place the stamp.', measure: 'Distance: drag a line. Area / perimeter: click the corners, double-click to finish.', note: 'Click where the comment should go.', edit: T('Click text to select it, click again to change it. Click a dotted line to fill it in.', 'คลิกข้อความเพื่อเลือก คลิกอีกครั้งเพื่อแก้ คลิกเส้นประเพื่อกรอกข้อมูล'), text: T('Click anywhere on the page to add text. On a dotted line it lines up by itself.', 'คลิกตรงไหนก็ได้เพื่อเพิ่มข้อความ ถ้าคลิกบนเส้นประ ข้อความจะวางตรงเส้นให้เอง'), highlight: 'Drag over the text to highlight it.', draw: 'Draw on the page.', box: 'Drag to draw a box.', ellipse: 'Drag to draw an oval.', arrow: 'Drag from the start to the point of the arrow.', underline: 'Drag over the text to underline it.', strikeout: 'Drag over the text to strike it out.', link: 'Drag a box over the text or area that should be clickable.', whiteout: 'Drag over anything to cover it with white.', place: 'Click on the page to place it.' }[t];
     if (hint && st.bytes) { $('#pe-hint').textContent = hint; clearTimeout(setTool.t); setTool.t = setTimeout(() => { $('#pe-hint').textContent = ''; }, 4500); }
   }
   const MARK_TOOLS = ['underline', 'strikeout', 'ellipse', 'arrow', 'link'];
@@ -1640,7 +1710,8 @@ export function initPdfEditor() {
   function snapTargets(n, exclude) {
     const p = pageEl(n); const W = p.vp1.width, H = p.vp1.height;
     const xs = [W / 2], ys = [H / 2];
-    for (const q of st.segs[n] || []) { if (q === exclude || (exclude && exclude.rows && exclude.rows.includes(q))) continue; xs.push(q.line.x, q.line.x + q.line.w, q.line.x + q.line.w / 2); ys.push(q.line.base); }
+    const out = [].concat(exclude || []).flatMap((x) => (x.rows ? [x, ...x.rows] : [x]));
+    for (const q of st.segs[n] || []) { if (out.includes(q)) continue; xs.push(q.line.x, q.line.x + q.line.w, q.line.x + q.line.w / 2); ys.push(q.line.base); }
     for (const img of st.imgs[n] || []) {
       if (img === exclude) continue;
       const r = p.vp1.convertToViewportRectangle(img.bbox); const x0 = Math.min(r[0], r[2]), x1 = Math.max(r[0], r[2]), y0 = Math.min(r[1], r[3]), y1 = Math.max(r[1], r[3]);
@@ -1664,48 +1735,12 @@ export function initPdfEditor() {
     return out;
   }
   const lineBox = (s) => ({ x: s.line.x, y: s.line.base - s.size * 0.95, w: Math.max(2, s.line.w), h: s.size * 1.25 + ((s.n || 1) - 1) * (s.gap || 0) });
-  function linePointer(e, n, s, d) {
-    if (e.button > 0 || st.tool !== 'edit') return;
-    e.stopPropagation(); e.preventDefault();
-    const p = pageEl(n); const z = st.zoom; const sx = e.clientX, sy = e.clientY;
-    const box = lineBox(s); const baseOff = s.line.base - box.y;
-    let ghost = null, cover = null, dx = 0, dy = 0;
-    const move = (mv) => {
-      let mx = (mv.clientX - sx) / z, my = (mv.clientY - sy) / z;
-      if (!ghost) {
-        if (Math.hypot(mv.clientX - sx, mv.clientY - sy) < 5) return;
-        if (/\u0000/.test(s.text) || s.hidden) { cleanup(); toast('This line has characters the PDF does not name. Click it and retype them before moving it.', 'warn'); return; }
-        endEdit(true);
-        const k = p.dpr || 1; const W = Math.max(1, Math.ceil(box.w * z * k)), H = Math.max(1, Math.ceil(box.h * z * k));
-        ghost = document.createElement('canvas'); ghost.className = 'pe-ghost'; ghost.width = W; ghost.height = H;
-        try { ghost.getContext('2d').drawImage(p.cv, box.x * z * k, box.y * z * k, W, H, 0, 0, W, H); } catch (_) { /* outline only */ }
-        ghost.style.cssText = `left:${box.x * z}px;top:${box.y * z}px;width:${box.w * z}px;height:${box.h * z}px`;
-        cover = document.createElement('div'); cover.className = 'pe-ghostsrc'; cover.style.cssText = ghost.style.cssText;
-        p.ov.append(cover, ghost); d.classList.add('dim');
-      }
-      if (mv.shiftKey) { if (Math.abs(mx) > Math.abs(my)) my = 0; else mx = 0; }
-      const sn = snap(n, { x: box.x + mx, y: box.y + my, w: box.w, h: box.h, ys: [baseOff] }, s, mv.altKey);
-      dx = sn.x - box.x; dy = sn.y - box.y;
-      ghost.style.left = `${sn.x * z}px`; ghost.style.top = `${sn.y * z}px`;
-    };
-    const cleanup = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-    const up = async () => {
-      cleanup();
-      if (!ghost) { beginEdit(n, s); return; }
-      ghost.remove(); cover.remove(); clearGuides(); d.classList.remove('dim');
-      if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3) return;
-      await moveLine(n, s, dx, dy);
-    };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
-  }
-  async function moveLine(n, s, dx, dy) {
-    const text = s.text.replace(/\u0000/g, '');
-    const info = await commit('Moving text…', (doc) => writeLines(doc, n, [{ s, e: { text, size: s.size, bold: s.bold, align: 'auto', color: null, dx, dy } }]), [n]);
-    if (info && info.raster) toast('This page could not be edited as text, so it was re-drawn as a sharp image with searchable text.', 'warn');
-  }
-  async function deleteLine(n, s) {
-    await commit('Deleting text…', (doc) => writeLines(doc, n, [{ s, e: { text: '', size: s.size, bold: s.bold, align: 'auto', color: null } }]), [n]);
-  }
+  // selecting, moving, duplicating and aligning lines and boxes
+  const { isSel, select, clearSel, showSelBar, startEdit, duplicateSel, deleteSel, alignSel, copySel, marquee, linePointer } = makeTextSelect({
+    $, $$, st, phone, pageEl, view, commit, writeLines, getSegs, getFonts, inkColor, lineBox, beginEdit, endEdit, setZoom, setTool, placeBar, undock, keepInView, snap, clearGuides, toast,
+    dropPicture: () => { if (st.selImg) { st.selImg = null; hideImgBar(); redrawAllMarks(); } },
+    menuOpen: () => menu.classList.contains('show'), idle: () => queue, writing: () => pending > 0,
+  });
 
   // ---------------------------------------------------------------- right-click menus
   const menu = document.createElement('div'); menu.id = 'pe-ctx'; menu.className = 'pe-ctx'; menu.setAttribute('role', 'menu'); document.body.appendChild(menu);
@@ -1725,7 +1760,7 @@ export function initPdfEditor() {
     menu.classList.add('show');
     const w = menu.offsetWidth, h = menu.offsetHeight;
     menu.style.left = `${Math.max(4, Math.min(window.innerWidth - w - 4, x))}px`;
-    menu.style.top = `${Math.max(4, Math.min(window.innerHeight - h - 4, y))}px`;
+    menu.style.top = `${Math.max(4, Math.min(vis().bottom - h - 4, y))}px`;
     const first = $('button:not(:disabled)', menu); if (first) first.focus({ preventScroll: true });
   }
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#pe-ctx')) closeMenu(); }, true);
@@ -1812,16 +1847,23 @@ export function initPdfEditor() {
     }
     if (line && line._seg) {
       const s = line._seg; const text = s.text.replace(/\u0000/g, '');
+      const dup = { label: T('Duplicate', 'ทำสำเนา'), key: 'Ctrl+D', fn: duplicateSel };
+      if (!isSel(n, s)) select(n, [s]);
+      if (st.selText.length > 1) {
+        openMenu(e.clientX, e.clientY, [dup, { label: 'Copy text', key: 'Ctrl+C', fn: () => copySel(true) }, '-', ...ALIGN.map(([k, label]) => ({ label, fn: () => alignSel(k) })), '-', { label: T('Delete', 'ลบ'), key: 'Del', danger: true, fn: deleteSel }]);
+        return;
+      }
       openMenu(e.clientX, e.clientY, [
-        { label: 'Edit text', key: 'Click', fn: () => beginEdit(n, s) },
-        paragraphOf(n, s) ? { label: 'Edit as paragraph (re-wraps)', fn: () => beginPara(n, s) } : null,
-        { label: 'Copy text', key: 'Ctrl+C', fn: () => navigator.clipboard.writeText(text).then(() => toast('Copied.'), () => toast('Copy was not allowed.', 'warn')) },
+        { label: 'Edit text', key: 'Enter', fn: () => startEdit(n, s) },
+        paragraphOf(n, s) ? { label: 'Edit as paragraph (re-wraps)', fn: () => { clearSel(); beginPara(n, s); } } : null,
+        dup,
+        { label: 'Copy text', key: 'Ctrl+C', fn: () => copySel(true) },
         { label: 'Find & replace this text…', fn: () => { openFind(); $('#pe-find-q').value = text; } },
         '-',
         { label: 'Highlight this line', fn: () => highlightBox(n, lineBox(s)) },
         { label: 'Add a comment on this line…', fn: () => { const b = lineBox(s); const ox = p.ov.getBoundingClientRect(); openNoteBox(n, (b.x + b.w) * st.zoom + 4, b.y * st.zoom, ox.left + (b.x + b.w) * st.zoom, ox.top + b.y * st.zoom); } },
         '-',
-        { label: 'Delete this line', danger: true, fn: () => deleteLine(n, s) },
+        { label: 'Delete this line', key: 'Del', danger: true, fn: deleteSel },
       ]);
       return;
     }
@@ -2501,18 +2543,24 @@ export function initPdfEditor() {
   const { feedTool, onResult, hideResult } = window.appHelpers;
   const more = $('#pe-moretools');
   const sheetTools = new Map();
+  const unfolded = () => { try { const v = JSON.parse(localStorage.getItem(OPEN_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
   MORE_TOOLS.forEach((g) => {
     const items = g.items.filter(([key]) => document.getElementById(`panel-${key}`));
     if (!items.length) return;
-    const h = document.createElement('div'); h.className = 'pe-moregrp'; h.textContent = g.group; more.appendChild(h);
-    items.forEach(([key, icon, label, mode]) => {
-      const t = { key, icon, label, mode: mode || 'apply' };
+    // the groups are folded, so the tools used most stay in sight; what was unfolded is remembered
+    const h = document.createElement('button'); h.type = 'button'; h.className = 'pe-moregrp'; h.textContent = g.group;
+    const list = document.createElement('div'); list.className = 'pe-moreitems'; list.id = `pe-grp-${MORE_TOOLS.indexOf(g)}`; h.setAttribute('aria-controls', list.id);
+    const fold = (open) => { list.hidden = !open; h.setAttribute('aria-expanded', String(open)); };
+    fold(unfolded().includes(g.group));
+    h.addEventListener('click', () => { fold(list.hidden); const v = unfolded().filter((x) => x !== g.group); if (!list.hidden) v.push(g.group); try { localStorage.setItem(OPEN_KEY, JSON.stringify(v)); } catch (_) { /* private window */ } });
+    more.append(h, list);
+    items.forEach(([key, ic, label, mode]) => {
+      const t = { key, icon: `<span class="pe-ico pe-lni t-${g.tone}">${icon(ic)}</span>`, label, mode: mode || 'apply' };
       sheetTools.set(key, t);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pe-toolitem'; b.dataset.sheet = key;
-      b.innerHTML = '<span class="pe-emo"></span><span></span>';
-      b.firstChild.textContent = icon; b.lastChild.textContent = label;
+      b.innerHTML = `${t.icon}<span></span>`; b.lastChild.textContent = label;
       b.addEventListener('click', () => openSheet(key));
-      more.appendChild(b);
+      list.appendChild(b);
     });
   });
   const docFile = () => new File([st.bytes], st.name.replace(/\.pdf$/i, '') + '.pdf', { type: 'application/pdf' });
@@ -2528,7 +2576,7 @@ export function initPdfEditor() {
   async function openSheet(key) {
     const t = sheetTools.get(key); if (!t) return;
     if (!st.bytes) { openPicker(); return; }
-    await endEdit(true);
+    await endEdit(true); clearSel();
     await queue; // pending edits are in the document first
     closeSheet();
     closeFind();
@@ -2536,7 +2584,7 @@ export function initPdfEditor() {
     $('#pe-sheet-body').appendChild(panel);
     panel.classList.toggle('hidden', false);
     hideResult(key);
-    $('#pe-sheet-ico').textContent = t.icon;
+    $('#pe-sheet-ico').innerHTML = t.icon;
     $('#pe-sheet-title').textContent = t.label;
     $('#pe-sheet-note').textContent = t.mode === 'apply'
       ? 'Works on the open document. The result appears on your pages (Undo takes it back).'
@@ -2564,7 +2612,7 @@ export function initPdfEditor() {
         st.undo.push(before); if (st.undo.length > 40) st.undo.shift();
         st.redo = [];
         updateUndo();
-        toast(`${t.icon} ${t.label} applied. Undo takes it back.`);
+        toast(`✅ ${t.label} applied. Undo takes it back.`);
       } catch (err) { await loadBytes(before, 'all'); toast(`❌ ${err.message || err}`, 'error'); }
     });
   });
@@ -2668,9 +2716,21 @@ export function initPdfEditor() {
   $('#pe-next').addEventListener('click', () => goPage(st.cur + 1));
   $('#pe-pagenum').addEventListener('change', () => goPage(+$('#pe-pagenum').value || 1));
   $('#pe-rotate').addEventListener('click', () => { if (!st.bytes) return; const n = st.cur; commit('Rotating…', (doc) => { const p = doc.getPage(n - 1); p.setRotation(degrees((p.getRotation().angle + 90) % 360)); }, 'all').then(() => goPage(n, false)); });
-  let rz = null;
-  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(async () => { if (st.pdf && st.fit) setZoom(await fitZoom(), true); }, 250); });
-  view().addEventListener('scroll', () => { if (st.editing) showFmt(st.editing); if (st.selImg) showImgBar(); }, { passive: true });
+  let rz = null, fitW = 0; // only a new width needs a new fit: a phone's keyboard changes the height, and must not end the typing
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(async () => { const w = view().clientWidth; if (w === fitW) return; fitW = w; if (st.pdf && st.fit) setZoom(await fitZoom(), true); }, 250); });
+  // small screens: what the top bar has no room for
+  const topMore = document.createElement('button'); topMore.type = 'button'; topMore.id = 'pe-topmore'; topMore.className = 'pe-iconbtn'; topMore.title = T('More', 'เพิ่มเติม'); topMore.setAttribute('aria-label', topMore.title);
+  topMore.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>';
+  $('#pe-save').before(topMore);
+  topMore.addEventListener('click', () => {
+    const r = topMore.getBoundingClientRect(); const press = (id) => () => { const b = document.getElementById(id); if (b) b.click(); }; const off = !st.bytes;
+    openMenu(r.right - 240, r.bottom + 4, [
+      { label: T('Open a PDF', 'เปิด PDF'), fn: () => openPicker() }, { label: T('Download a copy', 'ดาวน์โหลดสำเนา'), disabled: off, fn: press('pe-download') }, { label: T('Print', 'พิมพ์'), disabled: off, fn: () => printDoc() }, { label: T('Find & replace', 'ค้นหาและแทนที่'), disabled: off, fn: press('pe-findbtn') },
+      '-', { label: T('Zoom in', 'ขยาย'), disabled: off, fn: () => setZoom(st.zoom * 1.4) }, { label: T('Zoom out', 'ย่อ'), disabled: off, fn: () => setZoom(st.zoom / 1.4) }, { label: T('Fit width', 'พอดีความกว้าง'), disabled: off, fn: press('pe-fit') },
+      '-', { label: T('Find a tool', 'ค้นหาเครื่องมือ'), fn: press('tb-open') }, { label: T('Larger text', 'ตัวอักษรใหญ่ขึ้น'), fn: press('ui-text-size') }, { label: T('Light or dark', 'โหมดสว่างหรือมืด'), fn: () => { const b = document.querySelector('.pe-topright [id*="theme"], .pe-topright [id*="dark"]'); if (b) b.click(); } },
+    ]);
+  });
+  view().addEventListener('scroll', () => { if (st.editing) showFmt(st.editing); if (st.selImg) showImgBar(); if (st.selText.length) showSelBar(); }, { passive: true });
 
   const nudge = { dx: 0, dy: 0, t: null };
   // keyboard: undo/redo, escape, delete picture

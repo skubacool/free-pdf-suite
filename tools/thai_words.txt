@@ -708,3 +708,18 @@ re:^(.+) → (.+) — could(.*)$|$1 → $2 ยังใหญ่กว่าท�
 👁️ Preview — check this looks right before downloading|👁️ ตัวอย่าง — ตรวจให้เรียบร้อยก่อนดาวน์โหลด
 ‹ Prev|‹ ก่อนหน้า
 Next ›|ถัดไป ›
+New row in the same text box|ขึ้นแถวใหม่ในกล่องเดิม
+Finish typing|พิมพ์เสร็จ
+Nudge the selected text or picture (Shift: 10×)|ขยับข้อความหรือรูปที่เลือก (Shift: 10 เท่า)
+Duplicate the selected text|ทำสำเนาข้อความที่เลือก
+Copy / paste text boxes|คัดลอก / วางกล่องข้อความ
+Click text to select it, click again (or|คลิกข้อความเพื่อเลือก คลิกอีกครั้ง (หรือ
+) to change it|) เพื่อแก้
++click, or drag around text, to select several|+คลิก หรือลากกรอบรอบข้อความ เพื่อเลือกหลายรายการ
+Edit text & pictures: click to select, click again to change it|แก้ข้อความและรูป: คลิกเพื่อเลือก คลิกอีกครั้งเพื่อแก้
+Add this from my details|ใส่จากข้อมูลของฉัน
+Add my name, position, phone …|ใส่ชื่อ ตำแหน่ง เบอร์โทร ของฉัน …
+My details|ข้อมูลของฉัน
+More: alignment, paragraph, fonts|เพิ่มเติม: จัดแนว ย่อหน้า แบบอักษร
+Done (Ctrl+Enter)|เสร็จ (Ctrl+Enter)
+More|เพิ่มเติม

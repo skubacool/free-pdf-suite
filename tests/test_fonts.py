@@ -40,7 +40,7 @@ def main():
         # typed signature: the hosted script font, not one from the device
         page.goto(BASE + 'pdf-editor/'); wait_for(page, '!!document.querySelector("#pe-fmt-pick optgroup")'); check(page.locator('#pe-fmt-pick option').count() == len(fonts) + 1, 'the PDF Editor offers the same fonts')
         src = sample_pdf(os.path.join(OUT, 'fonts_src.pdf')); set_files(page, '#pe-file', src); wait_for(page, 'document.querySelectorAll(".pe-line").length>0', 30000)
-        page.locator('.pe-line').first.click(); page.wait_for_selector('.pe-edit'); page.select_option('#pe-fmt-pick', 'THSarabunIT9'); wait_for(page, 'getComputedStyle(document.querySelector(".pe-edit")).fontFamily.includes("THSarabunIT9")')
+        page.locator('.pe-line').first.dblclick(); page.wait_for_selector('.pe-edit'); page.select_option('#pe-fmt-pick', 'THSarabunIT9'); wait_for(page, 'getComputedStyle(document.querySelector(".pe-edit")).fontFamily.includes("THSarabunIT9")')
         page.locator('.pe-edit').fill('หนังสือที่ ๑๒๓ Test'); page.screenshot(path=os.path.join(OUT, 'fonts_editor.png')); page.click('#pe-fmt-done'); page.wait_for_timeout(2500)
         with page.expect_download() as dl: page.keyboard.press('Control+Shift+S')
         q = os.path.join(OUT, 'fonts_edited.pdf'); dl.value.save_as(q); e = fitz.open(q); names = [f[3] for f in e[0].get_fonts()]; check('หนังสือที่ ๑๒๓ Test' in ' '.join(e[0].get_text().split()), 'edited line reads back'); check(any('SarabunIT' in n for n in names), f'and uses the chosen font {names}'); e[0].get_pixmap(dpi=110).save(os.path.join(OUT, 'fonts_edited.png'))
