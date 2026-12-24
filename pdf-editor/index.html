@@ -334,6 +334,7 @@
     .pe-imgbox:hover { outline:1.5px dashed rgba(37,99,235,.7); }
     .pe-imgbox.sel { outline:2px solid var(--pe-brand); cursor:move; }
     .pe-handle { position:absolute; right:-8px; bottom:-8px; width:16px; height:16px; background:var(--pe-brand); border:2px solid #fff; border-radius:4px; cursor:nwse-resize; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+    .pe-grip { position:absolute; z-index:6700; width:24px; height:24px; padding:0; border:0; border-radius:6px; background:var(--pe-brand); color:#fff; font:14px/24px sans-serif; text-align:center; cursor:move; touch-action:none; box-shadow:0 1px 4px rgba(0,0,0,.25); }
     .pe-edit { position:absolute; z-index:20; white-space:pre; outline:2px solid var(--pe-brand); outline-offset:1px; border-radius:2px; padding:0 2px; caret-color:var(--pe-brand); overflow:visible; }
     .pe-sketch { position:absolute; inset:0; pointer-events:none; overflow:visible; }
     .pe-recent { margin:18px auto 0; text-align:left; max-width:460px; }
@@ -486,7 +487,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=50"></script>
+  <script defer src="../app.js?v=51"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 <body class="pe-body" data-ads="on">
@@ -705,7 +706,7 @@
       <div class="pe-modalhead"><b>Keyboard shortcuts</b><button type="button" id="pe-keys-close" class="pe-iconbtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="pe-keysgrid">
         <div><h4>File</h4><p><kbd>Ctrl</kbd>+<kbd>O</kbd> Open (several files open as tabs)</p><p><kbd>Ctrl</kbd>+<kbd>S</kbd> Save</p><p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> Download a copy</p><p><kbd>Ctrl</kbd>+<kbd>P</kbd> Print</p><p><kbd>Ctrl</kbd>+<kbd>F</kbd> Find &amp; replace</p><p><kbd>Alt</kbd>+<kbd>PgDn</kbd> / <kbd>PgUp</kbd> Next / previous open file</p><p>Middle-click a file tab to close it</p></div>
-        <div><h4>Edit</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</p><p><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</p><p><kbd>Enter</kbd> Finish typing (paragraph: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>)</p><p><kbd>Esc</kbd> Cancel / back to Edit</p><p><kbd>Delete</kbd> Delete the selected item</p><p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Nudge a picture (Shift: 10×)</p><p>Drag a line or picture to move it · <kbd>Shift</kbd> straight · <kbd>Alt</kbd> no snapping</p><p>Right-click for more</p></div>
+        <div><h4>Edit</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</p><p><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</p><p><kbd>Enter</kbd> New row in the same text box</p><p><kbd>Ctrl</kbd>+<kbd>Enter</kbd> Finish typing</p><p><kbd>Esc</kbd> Cancel / back to Edit</p><p><kbd>Delete</kbd> Delete the selected item</p><p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Nudge a picture (Shift: 10×)</p><p>Drag a line or picture to move it · <kbd>Shift</kbd> straight · <kbd>Alt</kbd> no snapping</p><p>Right-click for more</p></div>
         <div><h4>View</h4><p><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> Zoom</p><p><kbd>Ctrl</kbd>+<kbd>0</kbd> Fit width</p><p><kbd>PgUp</kbd> / <kbd>PgDn</kbd> Previous / next page</p><p><kbd>Home</kbd> / <kbd>End</kbd> First / last page</p></div>
         <div><h4>Tools</h4><p><kbd>E</kbd> Edit text &amp; pictures</p><p><kbd>T</kbd> Add text</p><p><kbd>H</kbd> Highlight</p><p><kbd>D</kbd> Draw</p><p><kbd>B</kbd> Box</p><p><kbd>N</kbd> Sticky note</p><p><kbd>K</kbd> Stamp</p><p><kbd>M</kbd> Measure (Enter finishes an area, Backspace removes a corner)</p><p><kbd>W</kbd> White-out</p><p><kbd>U</kbd> Underline &middot; <kbd>X</kbd> Strike-out</p><p><kbd>O</kbd> Oval &middot; <kbd>A</kbd> Arrow &middot; <kbd>L</kbd> Link</p><p><kbd>?</kbd> This list</p></div>
       </div>
@@ -734,7 +735,7 @@
     <button type="button" data-align="right" title="Align right" aria-label="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
     <button type="button" id="pe-fmt-para" class="pe-fmt-pc" hidden>¶ Paragraph</button>
     <button type="button" id="pe-fmt-cancel" class="pe-fmt-x" title="Cancel (Esc)" aria-label="Cancel">✕</button>
-    <button type="button" id="pe-fmt-done" class="pe-fmt-ok" title="Done (Enter)">Done</button>
+    <button type="button" id="pe-fmt-done" class="pe-fmt-ok" title="Done (Ctrl+Enter)">Done</button>
     <button type="button" id="pe-fmt-pcfont" class="pe-fmt-pc" hidden title="Use the fonts installed on this computer (Angsana, Cordia, Tahoma, Calibri ...) for letters the PDF's copy of the font does not have">Use my PC's fonts</button>
     <span id="pe-fmt-note" class="pe-fmt-note"></span>
   </div>

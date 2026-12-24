@@ -197,7 +197,8 @@ export async function planLine(ctx, opts) {
   let fromFile = false;
   const chunkByScript = (str) => {
     const chunks = [];
-    for (const ch of str) { const k = scriptOf(ch); const l = chunks[chunks.length - 1]; if (l && l.k === k) l.s += ch; else chunks.push({ k, s: ch }); }
+    // a space goes with the letters beside it, not into a font of its own
+    for (const ch of str) { const l = chunks[chunks.length - 1]; const k = ch === ' ' ? (l ? l.k : THAI.test(text) ? 'thai' : 'latin') : scriptOf(ch); if (l && l.k === k) l.s += ch; else chunks.push({ k, s: ch }); }
     return chunks;
   };
   const addSub = async (str) => {
@@ -244,9 +245,9 @@ export async function planLine(ctx, opts) {
     // 1) the PDF's own font for every letter it has; 2) the full font file for the rest;
     // 3) the closest matching font only for what is still missing
     const parts = [];
-    for (const ch of text) {
-      const cp = ch.codePointAt(0);
-      const has = emb.has(cp) || (cp === 0x0E33 && emb.has(0x0E4D) && emb.has(0x0E32));
+    // a letter and the marks on it stay together: a mark written in another font than its letter sits wrong
+    for (const ch of text.match(/[^][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*\u0E33?/gu) || []) {
+      const has = [...ch].every((c) => { const cp = c.codePointAt(0); return emb.has(cp) || (cp === 0x0E33 && emb.has(0x0E4D) && emb.has(0x0E32)); });
       const last = parts[parts.length - 1];
       if (last && last.has === has) last.s += ch; else parts.push({ has, s: ch });
     }
@@ -258,7 +259,7 @@ export async function planLine(ctx, opts) {
       } else if (opts.userBytes && await fullRun(part.s)) {
         fromFile = true;
       } else {
-        for (const ch of part.s) missing.push(ch);
+        for (const ch of part.s) if (!emb.has(ch.codePointAt(0))) missing.push(ch);
         await addSub(part.s);
       }
     }

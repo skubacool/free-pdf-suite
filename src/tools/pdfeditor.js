@@ -14,6 +14,7 @@ import { findPersonalData, maskValue, PDPA_TYPES } from './pepdpa.js';
 import { parseFontName, resolveFont } from './fontmatch.js';
 import { loadEmbeddedFonts } from './embeddedfont.js';
 import { makeContext, planLine, emitLine } from './textwriter.js';
+import { newBoxId, boxTag, boxRows, rowLine, withoutBoxes, joinRows } from './textboxes.js';
 import { planVectorErase, pageContentText, setPageContent, setFormContent, makeStdFonts, scanShows, fontRefAt } from './vectoredit.js';
 import { scanImages, applyImageEdits, editedBox, textPictureColor } from './editimages.js';
 import { matchPictureFont } from './picfont.js';
@@ -556,23 +557,36 @@ export function initPdfEditor() {
     const view0 = pg.view;
     const rotated = !!((pg.rotate || 0) % 360);
     const PX = (l) => (rotated ? l.x : l.x + view0[0]), PY = (l) => (rotated ? l.base : view0[3] - l.base);
-    const segs = lines.map((l, id) => {
-      const pdfName = rawNameOf(l.fontName);
-      const fr = shows.length ? fontRefAt(shows, PX(l), PY(l), l.w, l.size) : null;
+    // text written by this editor: its pieces are put back together as the rows of a box
+    const charOf = (h, c) => {
+      if (c.t && c.t !== '\u0000') return c.t;
+      if (!c.one || (h.fref && byRef.has(h.fref.tag))) return '\u0000';
+      const u = Object.keys(WIN).find((k) => WIN[k] === c.code); return String.fromCodePoint(u ? +u : c.code); // a font every reader has: plain Windows codes
+    };
+    let rows = [];
+    try {
+      rows = boxRows(shows).map((g) => { const r = rowLine(g, (x) => (rotated ? x : x - view0[0]), (y) => (rotated ? y : view0[3] - y), charOf); return { ...r, box: g.box, row: g.row, align: g.align, mainX: rotated ? r.main.sx : r.main.sx - view0[0] }; }).filter((r) => r.line.str.trim());
+    } catch (_) { rows = []; }
+    const all = rows.length ? withoutBoxes(lines, rows) : lines;
+    rows.forEach((r) => all.push({ ...r.line, fontName: r.fontName || r.anyFont || null, written: r }));
+    const segs = all.map((l, id) => {
+      const pdfName = l.fontName ? rawNameOf(l.fontName) : '';
+      const fr = l.written ? l.written.main.fref : shows.length ? fontRefAt(shows, PX(l), PY(l), l.w, l.size) : null;
       const emb = (fr && byRef.get(fr.tag)) || fonts.byRawName(pdfName);
       let rawName = pdfName || (emb ? emb.rawName : '');
       if (emb && emb.fk && /^(CIDFont\+)?F\d+$|^TT\d+$|^Font\d*$/i.test(pdfName.replace(/^[A-Z]{6}\+/, ''))) rawName = emb.fk.postscriptName || (emb.fk.fullName || '').replace(/\s+/g, '-') || pdfName;
       l.str = l.str.replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F]/g, '\u0000');
       // repair characters pdf.js could not read (empty, or a stray letter standing in for a
       // Thai mark): the page's own instructions hold the same characters, in drawing order
-      if (shows.length && /[\u0E00-\u0E7F]/.test(l.str)) {
+      if (!l.written && shows.length && /[\u0E00-\u0E7F]/.test(l.str)) {
         const y = PY(l), x0 = PX(l), x1 = x0 + l.w;
         const on = shows.filter((h) => h.horiz && h.text && h.Tr !== 3 && h.Tr !== 7 && Math.abs(h.sy - y) <= Math.max(1, l.size * 0.3) && h.ex > x0 - 1 && h.sx < x1 + 1).sort((a, b) => a.sx - b.sx);
         const fixed = repairLine(l.str, on.map((h) => h.text).join(''));
         if (fixed) l.str = fixed;
       }
-      const text = l.str.replace(/\s+$/, '').replace(/ํา/g, 'ำ');
-      return { id, text, line: l, size: l.size, rawName, emb, fontRef: fr, bold: parseFontName(rawName).weight >= 600, fontName: l.fontName, hidden: (l.str.match(/\u0000/g) || []).length };
+      const text = l.str.replace(/\s+$/, '').replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g, '$1\u0E33');
+      const w = l.written;
+      return { ...(w ? { own: w.own, box: w.box, row: w.row || 0, align: w.align } : {}), id, text, line: l, size: l.size, rawName, emb, fontRef: fr, bold: parseFontName(rawName).weight >= 600, fontName: l.fontName, hidden: (l.str.match(/\u0000/g) || []).length };
     });
     const L = (s) => s.line.x, R = (s) => s.line.x + s.line.w;
     segs.forEach((s) => {
@@ -581,7 +595,7 @@ export function initPdfEditor() {
       const leftStrict = o.some((q) => Math.abs(L(q) - L(s)) < 1.5 && Math.abs(R(q) - R(s)) >= 1.5);
       const midStrict = o.some((q) => Math.abs((L(q) + R(q)) / 2 - (L(s) + R(s)) / 2) < 1.5 && Math.abs(L(q) - L(s)) >= 1.5 && Math.abs(R(q) - R(s)) >= 1.5);
       const numeric = NUMERIC.test(s.text) && R(s) > W * 0.5;
-      s.autoAlign = rightStrict && !leftStrict ? 'right' : leftStrict && !rightStrict ? 'left' : midStrict && !leftStrict && !rightStrict ? 'center' : numeric ? 'right' : 'left';
+      s.autoAlign = s.align || (rightStrict && !leftStrict ? 'right' : leftStrict && !rightStrict ? 'left' : midStrict && !leftStrict && !rightStrict ? 'center' : numeric ? 'right' : 'left');
     });
     st.segs[n] = segs;
     loadSiteFonts(segs.map((q) => q.rawName));
@@ -604,10 +618,10 @@ export function initPdfEditor() {
     const segs = await getSegs(n);
     if (st.tool !== 'edit' || tok !== p.markTok) return;
     $$('.pe-line,.pe-imgbox', p.ov).forEach((d) => d.remove());
-    segs.forEach((s) => {
+    joinRows(segs).forEach((s) => {
       const d = document.createElement('div');
       d.className = 'pe-line';
-      d.style.cssText = `left:${(s.line.x - 1) * z}px;top:${(s.line.base - s.size * 0.95) * z}px;width:${(s.line.w + 2) * z}px;height:${s.size * 1.25 * z}px`;
+      d.style.cssText = `left:${(s.line.x - 1) * z}px;top:${(s.line.base - s.size * 0.95) * z}px;width:${(s.line.w + 2) * z}px;height:${lineBox(s).h * z}px`;
       d.addEventListener('pointerdown', (e) => linePointer(e, n, s, d));
       d._seg = s; d._n = n;
       p.ov.appendChild(d);
@@ -694,12 +708,13 @@ export function initPdfEditor() {
       const size = tpl ? tpl.size : 12;
       s = { id: 'new', isNew: true, tpl, text: '', size, line: { x: px, w: 0, base: py + size * 0.35, size, str: '', fontName: tpl ? tpl.fontName : null }, rawName: tpl ? tpl.rawName : '', emb: tpl ? tpl.emb : null, bold: tpl ? tpl.bold : false, fontName: tpl ? tpl.fontName : null, autoAlign: 'left' };
     }
-    const top = (s.line.base - s.size * 0.95) * z, left = s.line.x * z, h = s.size * 1.3 * z;
+    const rowGap = s.gap || s.size * 1.3; // from one row of the box to the next
+    const top = (s.line.base - s.size * 0.95 - (rowGap - s.size * 1.3) / 2) * z, left = s.line.x * z;
     const ref = s.isNew ? s.tpl : s;
-    const bg = ref && !s.isNew ? paperColor(p, ref.line.x * z, (ref.line.base - ref.size * 0.95) * z, Math.max(4, ref.line.w * z), ref.size * 1.3 * z) : 'rgba(255,255,255,0)';
+    const bg = ref && !s.isNew ? paperColor(p, ref.line.x * z, (ref.line.base - ref.size * 0.95) * z, Math.max(4, ref.line.w * z), (ref.size * 1.3 + ((s.n || 1) - 1) * rowGap) * z) : 'rgba(255,255,255,0)';
     const ed = document.createElement('div');
     ed.className = 'pe-edit';
-    ed.contentEditable = 'true';
+    try { ed.contentEditable = 'plaintext-only'; } catch (_) { ed.contentEditable = 'true'; }
     ed.spellcheck = false;
     ed.textContent = s.text.replace(/\u0000/g, '');
     const state = { n, s, el: ed, size: s.size, bold: s.bold, color: '#000000', align: 'auto', colorTouched: false, fontCss: null, fullFace: null, orig: ed.textContent };
@@ -710,26 +725,46 @@ export function initPdfEditor() {
       if (state.bold !== s.bold) ed.style.fontWeight = state.bold ? '700' : '400';
       if (state.pick) { ed.style.fontFamily = `"${state.pick}"`; ed.style.fontWeight = state.bold ? '700' : '400'; }
       ed.style.color = state.color;
-      ed.style.lineHeight = `${h}px`;
+      ed.style.lineHeight = `${rowGap * z * (/\n/.test(ed.innerText.trimEnd()) ? state.size / s.size : 1)}px`;
       ed.style.textAlign = state.align === 'auto' ? s.autoAlign : state.align;
     };
-    ed.style.cssText = `left:${left - 2}px;top:${top}px;min-width:${Math.max(40, (s.line.w + 4) * z)}px;height:${h}px;background:${bg};`;
+    ed.style.cssText = `left:${left - 2}px;top:${top}px;min-width:${Math.max(40, (s.line.w + 4) * z)}px;min-height:${rowGap * z}px;background:${bg};`;
     // a right-aligned amount grows to the left, a centred title both ways
     if (!s.isNew && s.autoAlign === 'right') { ed.style.left = 'auto'; ed.style.right = `${(p.vp1.width - s.line.x - s.line.w) * z - 2}px`; }
     style();
     p.ov.appendChild(ed);
     st.editing = state;
     state.restyle = style;
+    // a handle moves the whole box while it is being typed in
+    const grip = document.createElement('button');
+    grip.type = 'button'; grip.className = 'pe-grip'; grip.tabIndex = -1; grip.textContent = '✥';
+    grip.title = document.documentElement.lang === 'th' ? 'ลากเพื่อย้ายกล่องข้อความ' : 'Drag to move this text box'; grip.setAttribute('aria-label', grip.title);
+    grip.style.cssText = `left:${ed.offsetLeft - 28}px;top:${top}px`;
+    if (ed.offsetLeft < 30) grip.style.cssText = `left:${ed.offsetLeft}px;top:${top + ed.offsetHeight + 4}px`;
+    state.grip = grip; state.mx = 0; state.my = 0;
+    grip.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); // the text keeps the cursor
+      if (!s.isNew && !state.cover) { // the words on the page stay hidden while their box is moved away
+        const b = lineBox(s); state.cover = document.createElement('div'); state.cover.className = 'pe-paracover';
+        state.cover.style.cssText = `left:${b.x * z - 1}px;top:${b.y * z}px;width:${b.w * z + 2}px;height:${b.h * z}px;background:${bg};z-index:19`; p.ov.insertBefore(state.cover, ed);
+      }
+      const x0 = e.clientX - state.mx, y0 = e.clientY - state.my;
+      const move = (m) => { state.mx = m.clientX - x0; state.my = m.clientY - y0; ed.style.transform = grip.style.transform = `translate(${state.mx}px,${state.my}px)`; hideFmt(); };
+      const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (st.editing === state) { showFmt(state); ed.focus(); } };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+    p.ov.appendChild(grip);
     showFmt(state);
     $$('.pe-line', p.ov).forEach((d) => d.classList.add('dim'));
     ed.focus();
     const range = document.createRange(); range.selectNodeContents(ed); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
     if (!s.isNew) sel.collapseToEnd();
     ed.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); endEdit(true); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); endEdit(true); }
+      else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!document.execCommand('insertLineBreak')) document.execCommand('insertText', false, '\n'); style(); }
       else if (e.key === 'Escape') { e.preventDefault(); endEdit(false); }
     });
-    ed.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text').replace(/\s*\n\s*/g, ' '); document.execCommand('insertText', false, t); });
+    ed.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text').replace(/\r\n?/g, '\n').replace(/\s+$/, ''); document.execCommand('insertText', false, t); style(); });
     // now the details that need a moment: exact font, full font file, real ink colour
     (async () => {
       try {
@@ -784,13 +819,14 @@ export function initPdfEditor() {
     if (state.isPara) return endPara(state, keep);
     st.editing = null;
     hideFmt();
-    const text = state.el.innerText.replace(/[\r\n]+/g, ' ').replace(/ /g, ' ');
-    state.el.remove();
+    const text = state.el.innerText.replace(/\r\n?/g, '\n').replace(/\n\s*$/, '').replace(/ /g, ' ');
+    state.el.remove(); state.grip.remove(); if (state.cover) state.cover.remove();
+    const dx = state.mx / st.zoom, dy = state.my / st.zoom, moved = Math.hypot(dx, dy) > 0.3;
     const p = pageEl(state.n); if (p) $$('.pe-line', p.ov).forEach((d) => d.classList.remove('dim'));
     const s = state.s;
-    const changed = text !== state.orig || state.size !== s.size || state.bold !== s.bold || state.colorTouched || state.align !== 'auto' || !!state.pick;
+    const changed = moved || text !== state.orig || state.size !== s.size || state.bold !== s.bold || state.colorTouched || state.align !== 'auto' || !!state.pick;
     if (!keep || !changed || (s.isNew && !text.trim())) return;
-    const e = { text: s.isNew ? text.trim() : text, size: state.size, bold: state.bold, align: state.align, color: state.colorTouched ? hexToRgb(state.color) : null };
+    const e = { text: s.isNew ? text.trim() : text, size: state.size, bold: state.bold, align: state.align, color: state.colorTouched ? hexToRgb(state.color) : null, dx: moved ? dx : 0, dy: moved ? dy : 0 };
     const info = await commit(s.isNew ? 'Adding text…' : 'Changing text…', async (doc) => writeLines(doc, state.n, [{ s, e, picFont: await pickedFont(state) }]), [state.n]);
     if (info && info.raster) toast('This page could not be edited as text, so it was re-drawn as a sharp image with searchable text.', 'warn');
     else if (info && info.missing) toast(`Some characters (${info.missing}) are not in this PDF's copy of the font, so the closest match was used.`, 'warn');
@@ -878,7 +914,7 @@ export function initPdfEditor() {
   }
 
   async function writeLines(doc, n, items) {
-    items.forEach((it) => { it.e.text = String(it.e.text).replace(/[\u0000-\u001F\u007F]/g, ''); });
+    items.forEach((it) => { it.e.text = String(it.e.text).replace(/\t/g, '    ').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, ''); });
     const pg = await st.pdf.getPage(n);
     const vp1 = pg.getViewport({ scale: 1 });
     const view0 = pg.view || [0, 0, vp1.width, vp1.height];
@@ -905,6 +941,20 @@ export function initPdfEditor() {
     };
     const ids = new Map(items.map((it, k) => [it, `w${k}`]));
     const missing = new Set();
+    const known = (it) => ({ own: it.s.own, skipBoxes: !it.s.own });
+    // every row is written inside a tag, so the box is found again as one piece
+    const emitBox = async (page, it, color, pageH, dx = 0) => {
+      const o = optsFor(it, color, pageH, dx); const id = it.s.box || newBoxId();
+      const gap = (it.s.gap || it.s.size * 1.3) * (it.e.size / it.s.size);
+      for (const [k, text] of it.e.text.split('\n').entries()) {
+        if (!text.trim()) continue; // an empty row keeps its space
+        const plan = await planLine(wctx, { ...o, text, base: o.base + k * gap });
+        page.pushOperators(PL.PDFOperator.of('BMC', [PL.PDFName.of(boxTag(id, (it.s.row || 0) + k, o.align))]));
+        emitLine(wctx, page, plan);
+        page.pushOperators(PL.PDFOperator.of('EMC'));
+        plan.missing.forEach((m) => missing.add(m));
+      }
+    };
     let vec = null;
     if ((pg.rotate || 0) % 360) {
       // a rotated page: find the old words in display coordinates, then write the new ones
@@ -914,7 +964,7 @@ export function initPdfEditor() {
         const text = pageContentText(PL, doc, lp);
         const olds = items.filter((it) => !it.s.isNew);
         vec = olds.length
-          ? planVectorErase(PL, doc, lp, olds.map((it) => ({ id: ids.get(it), x0: it.s.line.x, x1: it.s.line.x + it.s.line.w, y: it.s.line.base, size: it.s.size, text: it.s.line.str })), text, st.stdFont, T)
+          ? planVectorErase(PL, doc, lp, olds.map((it) => ({ ...known(it), id: ids.get(it), x0: it.s.line.x, x1: it.s.line.x + it.s.line.w, y: it.s.line.base, size: it.s.size, text: it.s.line.str })), text, st.stdFont, T)
           : { ok: true, content: null, forms: [], colors: {} };
         if (vec.ok) {
           if (vec.content !== null) setPageContent(PL, doc, lp, vec.content);
@@ -922,9 +972,7 @@ export function initPdfEditor() {
           const C = mulM([1, 0, 0, -1, 0, vp1.height], invM(T));
           lp.pushOperators(PL.pushGraphicsState(), PL.concatTransformationMatrix(...C));
           for (const it of items) {
-            const plan = await planLine(wctx, optsFor(it, it.e.color || vec.colors[ids.get(it)] || [0, 0, 0], vp1.height));
-            emitLine(wctx, lp, plan);
-            plan.missing.forEach((m) => missing.add(m));
+            await emitBox(lp, it, it.e.color || vec.colors[ids.get(it)] || [0, 0, 0], vp1.height);
           }
           lp.pushOperators(PL.popGraphicsState());
           return { info: { missing: [...missing].join('') } };
@@ -935,7 +983,7 @@ export function initPdfEditor() {
         const text = pageContentText(PL, doc, lp);
         const olds = items.filter((it) => !it.s.isNew);
         vec = olds.length
-          ? planVectorErase(PL, doc, lp, olds.map((it) => ({ id: ids.get(it), x0: it.s.line.x + view0[0], x1: it.s.line.x + it.s.line.w + view0[0], y: view0[3] - it.s.line.base, size: it.s.size, text: it.s.line.str })), text, st.stdFont)
+          ? planVectorErase(PL, doc, lp, olds.map((it) => ({ ...known(it), id: ids.get(it), x0: it.s.line.x + view0[0], x1: it.s.line.x + it.s.line.w + view0[0], y: view0[3] - it.s.line.base, size: it.s.size, text: it.s.line.str })), text, st.stdFont)
           : { ok: true, content: null, forms: [], colors: {} };
         if (!vec.ok && vec.reason === 'invisible text over a picture') vec = await swapTextPictures(doc, n, lp, olds, ids, text, view0) || vec;
         if (vec.ok && items.some((it) => it.s.isNew)) {
@@ -952,9 +1000,7 @@ export function initPdfEditor() {
       if (vec.content !== null) setPageContent(PL, doc, lp, vec.content);
       (vec.forms || []).forEach((f) => setFormContent(PL, doc, f.ref, f.stream, f.content));
       for (const it of items) {
-        const plan = await planLine(wctx, optsFor(it, it.e.color || vec.colors[ids.get(it)] || [0, 0, 0], view0[3], view0[0]));
-        emitLine(wctx, lp, plan);
-        plan.missing.forEach((m) => missing.add(m));
+        await emitBox(lp, it, it.e.color || vec.colors[ids.get(it)] || [0, 0, 0], view0[3], view0[0]);
       }
       return { info: { missing: [...missing].join('') } };
     }
@@ -969,18 +1015,16 @@ export function initPdfEditor() {
     const inkOf = (ref) => { const d = ctx.getImageData(Math.max(0, ref.line.x * SCALE), Math.max(0, (ref.line.base - ref.size) * SCALE), Math.max(1, ref.line.w * SCALE), Math.max(1, ref.size * 1.3 * SCALE)).data; let b = 0, bi = 0; for (let i = 0; i < d.length; i += 4) { const v = 765 - d[i] - d[i + 1] - d[i + 2]; if (v > b) { b = v; bi = i; } } return [d[bi] / 255, d[bi + 1] / 255, d[bi + 2] / 255]; };
     // measure every colour first, then erase (a later erase must not smear an earlier sample)
     const colors = items.map((it) => it.e.color || ((it.s.isNew ? it.s.tpl : it.s) ? inkOf(it.s.isNew ? it.s.tpl : it.s) : [0, 0, 0]));
-    items.forEach(({ s }) => { if (!s.isNew) { const px = s.size * SCALE; blendFill(ctx, canvas.width, canvas.height, s.line.x * SCALE - px * 0.04, s.line.base * SCALE - px, s.line.w * SCALE + px * 0.08, px * 1.35, 'auto'); } });
+    items.flatMap((it) => (it.s.rows || [it.s]).map((s) => ({ s }))).forEach(({ s }) => { if (!s.isNew) { const px = s.size * SCALE; blendFill(ctx, canvas.width, canvas.height, s.line.x * SCALE - px * 0.04, s.line.base * SCALE - px, s.line.w * SCALE + px * 0.08, px * 1.35, 'auto'); } });
     const png = await new Promise((r) => canvas.toBlob(r, 'image/png'));
     const img = png && png.size < 1600000 ? await doc.embedPng(await png.arrayBuffer()) : await doc.embedJpg(await window.appHelpers.canvasToJpeg(canvas, 0.93));
     const outPage = doc.insertPage(n - 1, [vp1.width, vp1.height]);
     doc.removePage(n);
     outPage.drawImage(img, { x: 0, y: 0, width: vp1.width, height: vp1.height });
     for (let k = 0; k < items.length; k++) {
-      const plan = await planLine(wctx, optsFor(items[k], colors[k], vp1.height));
-      emitLine(wctx, outPage, plan);
-      plan.missing.forEach((m) => missing.add(m));
+      await emitBox(outPage, items[k], colors[k], vp1.height);
     }
-    const changed = new Set(items.map((it) => it.s));
+    const changed = new Set(items.flatMap((it) => it.s.rows || [it.s]));
     const keep = (await getSegs(n)).filter((q) => !changed.has(q)).map((q) => ({ text: q.line.str, x: q.line.x, w: q.line.w, base: q.line.base, size: q.line.size }));
     try { await addTextLayer(doc, outPage, vp1.height, keep); } catch (_) { /* optional */ }
     return { info: { raster: true, missing: [...missing].join('') } };
@@ -1424,7 +1468,8 @@ export function initPdfEditor() {
   // PDF's own font, Thai words included (the browser's line breaking), and each line as you see
   // it is written back into the PDF at exactly that place.
   function paragraphOf(n, s) {
-    const segs = (st.segs[n] || []).filter((q) => !q.isNew);
+    const boxed = (q) => q.box && (st.segs[n] || []).some((o) => o !== q && o.box === q.box); // rows of a text box are edited in that box
+    const segs = (st.segs[n] || []).filter((q) => !q.isNew && !boxed(q));
     if (!s || s.isNew || !segs.includes(s)) return null;
     const same = (q) => q !== s && q.rawName === s.rawName && Math.abs(q.size - s.size) < 0.35 && !!q.bold === !!s.bold;
     const lined = (a, b) => Math.abs(a.line.x - b.line.x) < 2.5 || Math.abs(a.line.x + a.line.w / 2 - (b.line.x + b.line.w / 2)) < 2.5 || Math.abs(a.line.x + a.line.w - (b.line.x + b.line.w)) < 2.5;
@@ -1595,7 +1640,7 @@ export function initPdfEditor() {
   function snapTargets(n, exclude) {
     const p = pageEl(n); const W = p.vp1.width, H = p.vp1.height;
     const xs = [W / 2], ys = [H / 2];
-    for (const q of st.segs[n] || []) { if (q === exclude) continue; xs.push(q.line.x, q.line.x + q.line.w, q.line.x + q.line.w / 2); ys.push(q.line.base); }
+    for (const q of st.segs[n] || []) { if (q === exclude || (exclude && exclude.rows && exclude.rows.includes(q))) continue; xs.push(q.line.x, q.line.x + q.line.w, q.line.x + q.line.w / 2); ys.push(q.line.base); }
     for (const img of st.imgs[n] || []) {
       if (img === exclude) continue;
       const r = p.vp1.convertToViewportRectangle(img.bbox); const x0 = Math.min(r[0], r[2]), x1 = Math.max(r[0], r[2]), y0 = Math.min(r[1], r[3]), y1 = Math.max(r[1], r[3]);
@@ -1618,7 +1663,7 @@ export function initPdfEditor() {
     if (by) { out.y += by.d; guide(n, 'h', by.t); }
     return out;
   }
-  const lineBox = (s) => ({ x: s.line.x, y: s.line.base - s.size * 0.95, w: Math.max(2, s.line.w), h: s.size * 1.25 });
+  const lineBox = (s) => ({ x: s.line.x, y: s.line.base - s.size * 0.95, w: Math.max(2, s.line.w), h: s.size * 1.25 + ((s.n || 1) - 1) * (s.gap || 0) });
   function linePointer(e, n, s, d) {
     if (e.button > 0 || st.tool !== 'edit') return;
     e.stopPropagation(); e.preventDefault();
@@ -1796,7 +1841,7 @@ export function initPdfEditor() {
     openMenu(e.clientX, e.clientY, [
       { label: 'Add text here', fn: async () => { if (!st.segs[n]) await getSegs(n); setTool('edit'); beginEdit(n, null, [px / st.zoom, py / st.zoom]); } },
       { label: 'Paste text here', fn: async () => {
-        let t = ''; try { t = (await navigator.clipboard.readText()).replace(/\s*\n\s*/g, ' ').trim(); } catch (_) { toast('Paste was not allowed. Use Add text here, then Ctrl+V.', 'warn'); return; }
+        let t = ''; try { t = (await navigator.clipboard.readText()).replace(/\r\n?/g, '\n').trim(); } catch (_) { toast('Paste was not allowed. Use Add text here, then Ctrl+V.', 'warn'); return; }
         if (!t) return; if (!st.segs[n]) await getSegs(n); beginEdit(n, null, [px / st.zoom, py / st.zoom]);
         if (st.editing) { st.editing.el.textContent = t; const rg = document.createRange(); rg.selectNodeContents(st.editing.el); rg.collapse(false); const sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
       } },
