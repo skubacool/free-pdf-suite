@@ -2,7 +2,7 @@
 (The browser's own "offline" switch does not always reach a service worker, so this test runs and stops its own server.)"""
 import os, subprocess, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
-from helpers import check, finish, wait_for
+from helpers import check, finish, no_tracking, wait_for
 if os.environ.get('UPMYPDF_BASE') or os.environ.get('UPMYPDF_ENGINE'): print('skipped: needs its own local server and Chromium'); sys.exit(0)
 HERE = os.path.dirname(os.path.abspath(__file__)); B = 'http://127.0.0.1:8791/'
 srv = subprocess.Popen([sys.executable, os.path.join(HERE, 'serve.py'), '8791'], cwd=os.path.dirname(HERE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -11,7 +11,7 @@ try:
         try: urllib.request.urlopen(B + 'favicon.png', timeout=2); break
         except OSError: time.sleep(.2)
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); page = b.new_context().new_page(); page.goto(B + 'th/')
+        b = pw.chromium.launch(); ctx = b.new_context(); no_tracking(ctx); page = ctx.new_page(); page.goto(B + 'th/')
         check(wait_for(page, "caches.match('/th/bmi-calculator/').then(r=>!!r)", 45000), 'small tools kept on the device'); page.goto(B + 'th/tax-calculator/'); page.wait_for_timeout(800)
         srv.kill(); srv.wait()
         try: urllib.request.urlopen(B, timeout=2); up = True

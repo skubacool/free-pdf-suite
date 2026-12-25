@@ -4,15 +4,8 @@ The shared header/footer helpers are also used by tools/restyle.py."""
 import os, json, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GA = """  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DYVHYVYNEK"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-DYVHYVYNEK');
-  </script>"""
+GA = """  <meta name="google-adsense-account" content="ca-pub-8101871352496283" />
+  <script defer src="/assets/js/consent.js?v=1"></script>"""
 MARK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
 
 TABS = {

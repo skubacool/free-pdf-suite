@@ -1,25 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DYVHYVYNEK"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-DYVHYVYNEK');
-  </script>
+  <meta name="google-adsense-account" content="ca-pub-8101871352496283" />
+  <script defer src="/assets/js/consent.js?v=1"></script>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8101871352496283"
-       crossorigin="anonymous"></script>
   <title>Privacy Policy - upmypdf | 100% Local Processing, Full Cookie Disclosure</title>
-  <meta name="description" content="How upmypdf handles your data: documents are processed entirely in your browser's memory and never uploaded, transmitted, or stored. Full disclosure of third-party advertising cookies." />
+  <meta name="description" content="How upmypdf handles your data: files are processed in your own browser and never uploaded, what is kept on your device, and why analytics and ads run only if you agree." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://upmypdf.com/privacy-policy/" />
+  <link rel="alternate" hreflang="en" href="https://upmypdf.com/privacy-policy/" />
+  <link rel="alternate" hreflang="th" href="https://upmypdf.com/th/privacy-policy/" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Privacy Policy - upmypdf" />
@@ -93,7 +85,7 @@
           </summary>
           <div class="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 flex flex-col">
           <a href="../" lang="en" hreflang="en" class="flex items-center gap-2 px-4 py-2 text-sm bg-brand-50 text-brand-700 font-semibold">English<span class="ml-auto text-brand-600">✓</span></a>
-          <a href="../th/" lang="th" hreflang="th" style="font-family:'IBM Plex Sans Thai',sans-serif" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">ไทย</a>
+          <a href="../th/privacy-policy/" lang="th" hreflang="th" style="font-family:'IBM Plex Sans Thai',sans-serif" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">ไทย</a>
           </div>
         </details>
       </div>
@@ -106,11 +98,12 @@
       <span class="text-slate-900 font-medium">Privacy Policy</span>
     </nav>
     <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">Privacy Policy</h1>
-    <p class="mt-2 text-sm text-slate-500">Effective date: 22 December 2026 · Applies to all pages under <span class="font-medium text-slate-700">upmypdf.com</span></p>
+    <p class="mt-2 text-sm text-slate-500">Effective date: 25 December 2026 · Applies to all pages under <span class="font-medium text-slate-700">upmypdf.com</span></p>
 
     <div class="mt-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-emerald-900">
       <p class="font-bold">The short version</p>
-      <p class="mt-1.5 text-sm leading-relaxed">Your documents are processed entirely on your own device and are never uploaded, transmitted, stored, or seen by us or anyone else. The only data practices on this site relate to advertising cookies, which are disclosed in full below.</p>
+      <p class="mt-1.5 text-sm leading-relaxed">Your files are opened and changed on your own device. They are never uploaded to us or to anyone else. To help you carry on later, some tools keep recent files and settings <strong>in your own browser</strong>, where you can see and delete them. Google Analytics and Google ads run only if you agree, and you can change your mind at any time.</p>
+      <p class="mt-3 text-sm"><button type="button" data-cookie-settings class="btn bg-white border border-emerald-600 text-emerald-800 font-semibold rounded-xl px-4 py-2">Change my cookie choice</button></p>
     </div>
 
     <article class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
@@ -121,58 +114,64 @@
         compressing, unlocking, protecting, signing, watermarking, numbering, and converting documents, and editing
         designs, photos, video and sound — executes
         entirely within your web browser, on your own hardware. When you select a file, your browser's File API
-        reads it into volatile working memory (RAM) as a raw byte sequence. Open-source JavaScript libraries
-        running locally in the page then parse, transform, and reassemble the document inside the browser's
-        sandbox, and the finished file is written back to your device as a download.
+        reads it into working memory. Open-source JavaScript libraries
+        running in the page then change the document inside the browser, and the finished file is saved
+        to your device as a download.
       </p>
       <p class="mt-4 text-slate-600 leading-relaxed">
-        We state the following without qualification: <strong>zero user document data is ever synchronized,
-        cached, transmitted, hosted, or stored on any remote network, server, or database.</strong> This is not
-        merely a policy choice that could quietly change — it is an architectural fact. The application contains
-        no upload endpoint, no backend service, and no database. The web server that delivers this site to you
-        serves static files only and has no capability to receive document content. Passwords you enter to unlock
-        or protect a PDF are used exclusively by the local decryption and encryption routines in your browser's
-        memory and are never transmitted anywhere. When you close the browser tab, the operating system reclaims
-        the working memory, and no trace of your document remains anywhere except on your own device.
+        <strong>Your files are never sent to, or stored on, a server of ours or of anyone else.</strong> The site has
+        no upload service and no database, and the web server that delivers it only hands out static files.
+        Passwords you enter to unlock or protect a PDF are used in your browser and are not sent anywhere.
       </p>
-      <p class="mt-4 text-slate-600 leading-relaxed">
-        The only network requests the application makes are one-time, cacheable downloads of the open-source
-        processing libraries themselves (delivered from public content delivery networks) and, where applicable,
-        a font file used for rendering text or a speech model used for creating subtitles. These requests are independent of any file you select;
-        they contain no information about your documents whatsoever.
+
+      <h3 class="text-lg font-bold mt-6">What is kept in your own browser</h3>
+      <p class="mt-2 text-slate-600 leading-relaxed">
+        Some tools keep things in this browser, on this device, so you can carry on later:
+      </p>
+      <ul class="mt-3 space-y-2 text-slate-600 leading-relaxed list-disc pl-5">
+        <li><strong>Files:</strong> the PDF Editor's recent files, the shared file shelf (up to 40 files), and unfinished work and files being passed between tools.</li>
+        <li><strong>Things you type in once:</strong> "My details" for filling in forms, your name on comments, sender details for parcel labels, document drafts, brand kits, fonts you add, and saved settings.</li>
+        <li><strong>Parts of the site:</strong> pages, code, fonts and models, so that tools open faster and some work without a connection.</li>
+        <li><strong>Your cookie choice</strong>, for one year.</li>
+      </ul>
+      <p class="mt-3 text-slate-600 leading-relaxed">
+        We cannot see any of this. It stays until you delete it, newer files push it out, or your browser clears it.
+        See it and delete it on <a href="../my-data/" class="text-brand-600 font-medium hover:underline">Your data on this device</a>.
+        <strong>On a shared computer, delete it when you finish</strong>, because the next person using the same browser could open it.
       </p>
 
       <h2 class="text-2xl font-bold mt-10">Section B — Advertising and Third-Party Cookies</h2>
       <p class="mt-4 text-slate-600 leading-relaxed">
-        This website is free to use and is supported by advertising. We use Google AdSense, a third-party
-        advertising vendor operated by Google LLC, to serve advertisements on this site. As a third-party vendor,
-        <strong>Google uses cookies — including the DoubleClick cookie — to serve ads to visitors based on their
-        prior visits to this website and to other websites on the internet.</strong> These cookies enable Google
-        and its partners to serve both contextual ad blocks (based on the content of the page you are viewing)
-        and interest-based ad blocks (based on analytical web interactions across sites you have visited).
+        This website is free to use and is supported by advertising. Some ads are our own: they are part of the page,
+        set no cookies and send nothing to an advertiser. We also use Google AdSense, run by Google LLC.
+        <strong>Google's ad code is loaded only if you accept ads in the cookie box.</strong> If you do, Google and its
+        partners can set and read cookies in your browser and receive your IP address, browser details and the address
+        of the page, to deliver ads, limit how often you see them, measure them and prevent fraud. We ask Google for
+        ads that are <strong>not personalized</strong>: chosen from the page and your approximate location, not from
+        your visits to other websites. If you decline, no Google ad code is loaded.
       </p>
       <p class="mt-4 text-slate-600 leading-relaxed">
-        You have meaningful control over this. You may opt out of personalized advertising by visiting
+        You can <button type="button" data-cookie-settings class="text-brand-600 font-medium hover:underline">change your cookie choice</button> at any time.
+        You can also manage Google's personalized advertising for all websites at
         <a href="https://adssettings.google.com" class="text-brand-600 font-medium hover:underline" rel="noopener" target="_blank">Google Ads Settings</a>,
         and you may opt out of many other third-party vendors' use of cookies for personalized advertising at
         <a href="https://www.aboutads.info/choices" class="text-brand-600 font-medium hover:underline" rel="noopener" target="_blank">aboutads.info/choices</a>.
         Google's own practices regarding advertising data are described in the
         <a href="https://policies.google.com/technologies/ads" class="text-brand-600 font-medium hover:underline" rel="noopener" target="_blank">Google advertising technologies policy</a>.
-        Where required by law (including for visitors from the European Economic Area and the United Kingdom),
-        consent for advertising cookies is requested before such cookies are set. For absolute clarity:
-        advertising cookies relate to ad delivery and measurement only — they have no access to, and no
-        interaction with, the documents you process on this site, which never leave your device.
+        We ask every visitor, in every country, before these cookies are set. We never give your files, their
+        names or their contents to Google or to advertisers.
       </p>
 
       <h2 class="text-2xl font-bold mt-10">Section C — Analytics</h2>
       <p class="mt-4 text-slate-600 leading-relaxed">
-        We use Google Analytics, a web-analytics service provided by Google LLC, to understand aggregate,
-        anonymous usage — for example which tools are most popular, which countries visitors come from, and
-        whether pages load correctly. To compile these statistics, Google Analytics sets cookies and collects
-        standard technical information such as a truncated (anonymized) IP address, browser and device type,
-        referring page and the pages viewed. This data is used only in aggregate to improve the site;
-        <strong>it never includes, accesses, or describes the documents you process</strong>, which are handled
-        entirely on your own device as described in Section A. You can opt out of Google Analytics across all
+        <strong>Only if you accept visitor statistics</strong>, we use Google Analytics, provided by Google LLC, to
+        learn which tools are used, which countries visitors come from and whether pages load correctly. It sets
+        cookies named <code>_ga</code> and <code>_ga_…</code>, which can last up to two years and give your browser a
+        random number so that a return visit can be recognized. Google receives the pages you view, the name of a tool
+        you finish using, the page you came from, your browser and device type and your approximate location worked out
+        from your IP address. We see these as statistics and do not try to identify anyone.
+        <strong>We never send it your files, their names or their contents.</strong> If you withdraw your
+        agreement, we delete these cookies and stop loading Google Analytics. You can also opt out across all
         websites by installing the
         <a href="https://tools.google.com/dlpage/gaoptout" class="text-brand-600 font-medium hover:underline" rel="noopener" target="_blank">Google Analytics Opt-out Browser Add-on</a>,
         and Google's handling of this data is described in its
@@ -181,40 +180,49 @@
 
       <h2 class="text-2xl font-bold mt-10">Section D — What This Site Does Not Collect</h2>
       <p class="mt-4 text-slate-600 leading-relaxed">
-        We do not require or offer user accounts, so we hold no names, email addresses, or credentials. Beyond
-        the advertising and Google Analytics cookies described above, we run no additional tracking pixels or
-        fingerprinting scripts. We do not see the names, contents, sizes, or even the existence of the files you
-        process. We sell nothing and therefore have no customer records. The site does not use browser local
-        storage or session storage for document data.
+        There are no user accounts, so we hold no passwords or member records. Beyond the Google services described
+        above, we run no other trackers. We do not see the names, contents or sizes of the files you
+        process. We do not sell personal information. If your browser sends a Global Privacy Control signal, we treat it
+        as "reject all" unless you choose otherwise on this site. If you write to us, we use your address and message
+        only to reply.
       </p>
 
       <h2 class="text-2xl font-bold mt-10">Section E — Third-Party Content Delivery</h2>
       <p class="mt-4 text-slate-600 leading-relaxed">
-        The site is hosted as static files on GitHub Pages (GitHub, Inc.) and loads its open-source processing
-        libraries from the jsDelivr content delivery network and fonts from Google Fonts. Like any web request,
-        these deliveries expose your IP address and standard request headers to the respective infrastructure
-        providers, subject to their own privacy policies. None of these requests ever contains document content.
-        If you choose to create subtitles from speech, your browser also downloads an open-source speech model once
-        from Hugging Face (huggingface.co) and keeps it in the browser's cache. The recording itself is processed on
-        your device and is not sent there.
+        To open a page or a tool, your browser downloads files from the services below. As with any web request, each
+        one receives your IP address and standard browser details, under its own privacy policy. None of these
+        requests contains your files.
       </p>
+      <ul class="mt-3 space-y-2 text-slate-600 leading-relaxed list-disc pl-5">
+        <li><strong>GitHub Pages</strong> (GitHub, Inc.) hosts the site, including most fonts.</li>
+        <li><strong>jsDelivr</strong> delivers open-source code and some fonts.</li>
+        <li><strong>Hugging Face</strong> delivers the open-source models for subtitles and for removing photo backgrounds, only when you use those tools.</li>
+        <li><strong>tessdata.projectnaptha.com</strong> delivers language data, only when you use text recognition (OCR).</li>
+      </ul>
 
-      <h2 class="text-2xl font-bold mt-10">Section F — Children's Privacy</h2>
+      <h2 class="text-2xl font-bold mt-10">Section F — Your Rights and Where Data Goes</h2>
       <p class="mt-4 text-slate-600 leading-relaxed">
-        This site is a general-audience utility and does not knowingly collect personal information from anyone,
-        including children under 13. Because documents are processed locally and no personal data is gathered by
-        us, no special parental action is required.
+        Our legal basis for analytics and Google ads is your consent, which you can withdraw at any time without losing
+        any tool. Google may process this data in the United States and other countries. Depending on where you live
+        (for example under Thailand's PDPA, the GDPR in Europe and the UK, or California law), you may have the right to
+        ask for access to your personal data, a copy, correction or deletion, to object, and to complain to your data
+        protection authority. To use these rights, contact us below. Because we hold no accounts, we may be unable to
+        tell which statistics belong to you; deleting the cookies ends the link to your browser.
       </p>
 
-      <h2 class="text-2xl font-bold mt-10">Section G — Changes to This Policy</h2>
+      <h2 class="text-2xl font-bold mt-10">Section G — Children's Privacy</h2>
       <p class="mt-4 text-slate-600 leading-relaxed">
-        If our practices change — for example, if we ever introduce optional accounts or analytics — this page
-        will be updated before the change takes effect, and the effective date above will be revised. The
-        local-only document processing guarantee in Section A is foundational to this product and will not be
-        weakened.
+        This is a general-audience site. It is not aimed at children, and we do not knowingly collect personal data
+        from children. A child should ask a parent or guardian before accepting cookies.
       </p>
 
-      <h2 class="text-2xl font-bold mt-10">Section H — Contact</h2>
+      <h2 class="text-2xl font-bold mt-10">Section H — Changes to This Policy</h2>
+      <p class="mt-4 text-slate-600 leading-relaxed">
+        If our practices change, we will update this page and the effective date above. If we want to use cookies for
+        a new purpose, we will ask you again first.
+      </p>
+
+      <h2 class="text-2xl font-bold mt-10">Section I — Contact</h2>
       <p class="mt-4 text-slate-600 leading-relaxed">
         Questions about this policy can be sent to
         <a href="mailto:skubacool@gmail.com" class="text-brand-600 font-medium hover:underline">skubacool@gmail.com</a>.

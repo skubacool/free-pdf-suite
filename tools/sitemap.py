@@ -1,6 +1,6 @@
 """Rewrites sitemap.xml from the pages that exist, with each page's language versions. Untracked languages are left out."""
 import glob, os, re, subprocess
-B = 'https://upmypdf.com/'; old = open('sitemap.xml', encoding='utf8').read(); known = set(re.findall(r'<loc>([^<]+)</loc>', old))
+B = 'https://upmypdf.com/'; old = open('sitemap.xml', encoding='utf8').read(); known = set(re.findall(r'<loc>([^<]+)</loc>', old)) | {B + 'th/privacy-policy/'}
 pages = {'': 'index.html', 'th/': 'th/index.html'}
 for p in glob.glob('*/index.html') + glob.glob('th/*/index.html') + glob.glob('*/*/index.html'):
     d = os.path.dirname(p).replace('\\', '/') + '/'

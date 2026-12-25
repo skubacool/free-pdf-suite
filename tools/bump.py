@@ -15,5 +15,6 @@ for d in dict.fromkeys([t['slug'] for t in B.CAT] + EXTRA + SUB):
         s, k = re.subn(r'<nav class="(?:hidden md:flex|tb-nav)[^>]*>.*?</nav>', lambda m: B.nav(l, here), raw, count=1, flags=re.S)
         if not k: no_nav.append(p)
         for f, v in FILES.items(): s = re.sub(rf'({f})\?v=\d+', lambda m: f'{m[1]}?v={v}', s)
+        if l == 'th': s = re.sub(r'href="(?:\.\./)+privacy-policy/"', 'href="/th/privacy-policy/"', s)
         if s != raw: open(p, 'w', encoding='utf8', newline='').write(s); changed += 1
 print(changed, 'pages changed; without the shared header:', no_nav)

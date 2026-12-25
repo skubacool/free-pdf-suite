@@ -23,7 +23,7 @@ export function star(slug, name, cls, text) {
 }
 /** Ask the service worker to keep the small tools on this device, once per version, unless the person saves data. */
 function keepOffline() {
-  const K = 'upmypdf_offline', v = `6${T('en', 'th')}`, c = navigator.serviceWorker, n = navigator.connection; if (!c || (n && (n.saveData || /2g/.test(n.effectiveType || '')))) return;
+  const K = 'upmypdf_offline', v = `7${T('en', 'th')}`, c = navigator.serviceWorker, n = navigator.connection; if (!c || (n && (n.saveData || /2g/.test(n.effectiveType || '')))) return;
   try { if ((localStorage.getItem(K) || '').includes(v)) return; } catch (_) { return; }
   setTimeout(() => c.ready.then((r) => { r.active.postMessage({ keep: T('en', 'th') }); localStorage.setItem(K, `${localStorage.getItem(K) || ''} ${v}`.slice(-12)); }).catch(() => {}), 4000);
 }

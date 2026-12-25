@@ -59,6 +59,7 @@ function nameCell(name, thumb) {
 }
 
 const LS_LABELS = {
+  'upmypdf-consent': ['Your cookie choice', 'ตัวเลือกคุกกี้ของคุณ'],
   'upmypdf-details': ['My details for filling in forms', 'ข้อมูลของฉันสำหรับกรอกแบบฟอร์ม'], 'upmypdf-menu-open': ['PDF Editor menu', 'เมนูของโปรแกรมแก้ไข PDF'],
   upmypdf_presets: ['Tool presets', 'ค่าที่บันทึกของเครื่องมือ'], 'upmypdf-pipelines': ['Batch pipelines', 'ชุดขั้นตอนทำทีละหลายไฟล์'],
   upmypdf_recent: ['Recently used tools', 'เครื่องมือที่ใช้ล่าสุด'], upmypdf_theme: ['Light or dark look', 'ธีมสว่าง/มืด'],
@@ -66,6 +67,12 @@ const LS_LABELS = {
   'upmypdf-author': ['Your name on comments', 'ชื่อของคุณในคอมเมนต์'], 'upmypdf-recent-off': ['Recent files switched off', 'ปิดไฟล์ล่าสุด'],
   'upmypdf-shelf-off': ['Shelf switched off', 'ปิดชั้นเก็บไฟล์'], upmypdf_ad_turn: ['Which house ad was shown last (this tab)', 'โฆษณาที่แสดงล่าสุด (แท็บนี้)'],
 };
+const KV_LABELS = {
+  brand: ['Brand kit', 'ชุดแบรนด์'], design: ['Unfinished design', 'งานออกแบบที่ยังไม่เสร็จ'], 'docs-draft': ['Document draft (invoice, receipt…)', 'ร่างเอกสาร (ใบแจ้งหนี้ ใบเสร็จ…)'],
+  'parcel-from': ['Sender on parcel labels', 'ผู้ส่งบนใบปะหน้าพัสดุ'], imgopt: ['Image Optimizer settings', 'การตั้งค่าย่อรูปสำหรับเว็บ'],
+};
+const kvLabel = (k) => { const l = KV_LABELS[k] || (/design|auto/i.test(k) ? KV_LABELS.design : 0); return /^handoff:/.test(k) ? (TH ? 'ไฟล์ที่รอเปิด' : 'Waiting to open') : l ? l[TH ? 1 : 0] : k; };
+const weigh = (v) => { if (v instanceof Blob) return v.size; if (v && v.byteLength !== undefined) return v.byteLength; if (Array.isArray(v)) return v.reduce((n, x) => n + weigh(x), 0); if (v && typeof v === 'object') return Object.values(v).reduce((n, x) => n + weigh(x), 0); return String(v ?? '').length; };
 const lsKeys = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^upmypdf/.test(k)) out.push(k); } } catch (_) { /* blocked */ } return out; };
 
 async function refresh() {
@@ -100,16 +107,18 @@ async function refresh() {
   const to = $('#md-other'); to.textContent = '';
   const keys = lsKeys();
   const hand = await all('upmypdf', 'handoff');
+  const work = await all('upmypdf-studio', 'kv');
   let caches_ = [];
-  try { caches_ = (await caches.keys()).filter((k) => /^upmypdf/.test(k)); } catch (_) { /* no Cache Storage */ }
-  $('#md-n-other').textContent = String(keys.length + hand.length + caches_.length || '');
-  if (!keys.length && !hand.length && !caches_.length) emptyRow(to);
+  try { caches_ = (await caches.keys()).filter((k) => /^(upmypdf|transformers-cache)/.test(k)); } catch (_) { /* no Cache Storage */ }
+  $('#md-n-other').textContent = String(keys.length + hand.length + work.length + caches_.length || '');
+  if (!keys.length && !hand.length && !work.length && !caches_.length) emptyRow(to);
   keys.forEach((k) => { let v = ''; try { v = localStorage.getItem(k) || ''; } catch (_) {} const lab = LS_LABELS[k]; row(to, [lab ? (TH ? lab[1] : lab[0]) : k, fmtBytes(new Blob([v]).size), S.none], [[S.remove, () => { try { localStorage.removeItem(k); } catch (_) {} }, true]]); });
   try { if (sessionStorage.getItem('upmypdf_ad_turn')) row(to, [TH ? LS_LABELS.upmypdf_ad_turn[1] : LS_LABELS.upmypdf_ad_turn[0], '1 B', S.none], [[S.remove, () => sessionStorage.removeItem('upmypdf_ad_turn'), true]]); } catch (_) {}
   hand.forEach(({ key, value }) => row(to, [`${TH ? 'ไฟล์ที่รอเปิด' : 'Waiting to open'}: ${(value && value.name) || key}`, fmtBytes(sizeOf(value && value.buf)), S.none], [[S.remove, () => del('upmypdf', 'handoff', key), true]]));
+  work.forEach(({ key, value }) => row(to, [kvLabel(String(key)), fmtBytes(weigh(value)), when(value && value.at)], [[S.remove, () => del('upmypdf-studio', 'kv', key), true]]));
   for (const c of caches_) {
     let n = 0; try { n = (await (await caches.open(c)).keys()).length; } catch (_) {}
-    row(to, [`${TH ? 'สำเนาออฟไลน์ของเว็บ (โค้ดและฟอนต์)' : 'Offline copy of the site (code and fonts)'} · ${n}`, S.none, S.none], [[S.remove, () => caches.delete(c), true]]);
+    row(to, [`${/^upmypdf-v/.test(c) ? (TH ? 'สำเนาออฟไลน์ของเว็บ (โค้ดและฟอนต์)' : 'Offline copy of the site (code and fonts)') : (TH ? 'โมเดลที่ดาวน์โหลดไว้ (ลบพื้นหลังหรือคำบรรยาย)' : 'Downloaded models (background remover or subtitles)')} · ${n}`, S.none, S.none], [[S.remove, () => caches.delete(c), true]]);
   }
   // usage
   try {
@@ -127,8 +136,8 @@ async function clearSection(key) {
   if (key === 'other') {
     lsKeys().forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} });
     try { sessionStorage.removeItem('upmypdf_ad_turn'); } catch (_) {}
-    await wipeDb('upmypdf');
-    try { for (const c of await caches.keys()) if (/^upmypdf/.test(c)) await caches.delete(c); } catch (_) {}
+    await wipeDb('upmypdf'); await wipeDb('upmypdf-studio');
+    try { for (const c of await caches.keys()) if (/^(upmypdf|transformers-cache)/.test(c)) await caches.delete(c); } catch (_) {}
   }
 }
 

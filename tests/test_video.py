@@ -1,7 +1,7 @@
 """Video Studio, Audio Studio and Screen Recorder. Sample clips are drawn and encoded in the page:
 the grey level of each frame gives its source time (grey survives every browser's colour conversion), and each clip has its own tone."""
 import os, time, math, wave, struct, random, base64
-from helpers import BASE, OUT, check, finish, sample_image, browser, NetLog, js_errors, set_files, wait_for
+from helpers import no_tracking, BASE, OUT, check, finish, sample_image, browser, NetLog, js_errors, set_files, wait_for
 
 MAKE = '''async([secs,hz,g])=>{
  if(!window.Mediabunny)await new Promise((r,j)=>{const s=document.createElement('script');s.src='/assets/vendor/mediabunny.js';s.onload=r;s.onerror=j;document.head.append(s)});
@@ -122,7 +122,7 @@ def recorder(again=True):
     with sync_playwright() as p:
         args = {} if os.environ.get('CI') else {'channel': os.environ.get('UPMYPDF_CHANNEL', 'chrome')}
         b = p.chromium.launch(headless=True, args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--auto-select-desktop-capture-source=Entire screen'], **args)
-        ctx = b.new_context(viewport={'width': 1200, 'height': 850}, service_workers='block', permissions=['camera', 'microphone']); page = ctx.new_page(); page.add_init_script(TAP); errs = js_errors(page)
+        ctx = b.new_context(viewport={'width': 1200, 'height': 850}, service_workers='block', permissions=['camera', 'microphone']); no_tracking(ctx); page = ctx.new_page(); page.add_init_script(TAP); errs = js_errors(page)
         check(ready(page, 'screen-recorder/'), 'Screen Recorder starts')
         for mode in ('cam', 'both'):
             page.evaluate('()=>{window.__result=null}'); page.select_option('#r-mode', mode); page.uncheck('#r-count') if page.is_checked('#r-count') else None
