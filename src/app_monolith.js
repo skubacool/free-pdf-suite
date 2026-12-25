@@ -3,6 +3,7 @@
  * No file data ever leaves the browser. */
 'use strict';
 import { loadSiteFont, siteFontBytes } from './sitefonts.js';
+import { cutOut, qualityPicker } from './tools/bgremove.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------- helpers
@@ -5393,6 +5394,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   // ---- Remove image background (lazy in-browser AI model) ----
   if ($('#dz-imgbgremove')) {
     let file = null;
+    const quality = qualityPicker($('#btn-imgbgremove'));
     setupDropzone('imgbgremove', ([f]) => {
       if (!f || !isImageFile(f)) { setStatus('imgbgremove', '❌ Please choose an image file.', 'error'); return; }
       file = f; $('#picked-imgbgremove').textContent = `Selected: ${f.name}`;
@@ -5401,12 +5403,8 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
     $('#btn-imgbgremove').addEventListener('click', async () => {
       const btn = $('#btn-imgbgremove'); btn.disabled = true; hideResult('imgbgremove');
       try {
-        setStatus('imgbgremove', 'Loading the background-removal model… the first run downloads it (tens of MB) and may take a minute. It then runs entirely on your device.');
-        const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.8/+esm');
-        const removeBackground = mod.removeBackground || (mod.default && mod.default.removeBackground);
-        if (typeof removeBackground !== 'function') throw new Error('Background-removal library failed to load.');
-        setStatus('imgbgremove', 'Removing background… this runs locally and can take a moment.');
-        const out = await removeBackground(file);
+        const cut = await cutOut(await loadImageEl(file), quality.value, (m) => setStatus('imgbgremove', m));
+        const out = await canvasBlob(cut, 'image/png');
         await deliverImages('imgbgremove', [{ blob: out, name: baseName(file.name) + '_no-bg.png' }], '');
         setStatus('imgbgremove', '✅ Background removed — download your transparent PNG below.', 'success');
       } catch (err) { setStatus('imgbgremove', `❌ ${err.message || err}`, 'error'); }

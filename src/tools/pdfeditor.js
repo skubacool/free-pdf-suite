@@ -399,7 +399,8 @@ export function initPdfEditor() {
     if (!st.bytes) ch.textContent = '';
     else if (isDirty()) { ch.textContent = st.handle ? 'Unsaved changes' : (st.undo.length ? `${st.undo.length} change${st.undo.length > 1 ? 's' : ''} — not saved yet` : 'Not saved yet'); ch.className = 'pe-changes pe-unsaved'; }
     else { ch.textContent = st.handle ? 'Saved' : ''; ch.className = 'pe-changes pe-saved'; }
-    if (st.bytes) document.title = `${isDirty() ? '• ' : ''}${st.name} — PDF Editor`;
+    // The tab shows the file's name, except when the visitor allowed Google's code: that code can read the title.
+    if (st.bytes) document.title = window.gtag || window.adsbygoogle ? `${isDirty() ? '• ' : ''}${startTitle}` : `${isDirty() ? '• ' : ''}${st.name} — PDF Editor`;
     if (st.bytes) rememberSoon();
     if (st.docs.length) { const t = $(`.pe-dt[data-id="${st.docId}"]`); if (t) { t.classList.toggle('dirty', isDirty()); $('.pe-dt-name', t).textContent = st.name; } }
   };
