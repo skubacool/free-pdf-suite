@@ -24,6 +24,7 @@ def cookies(ctx):
 for th in (False, True):
     p = 'th/' if th else ''
     for name, kw in (('desk', {}), ('phone', MOBILE)):
+        if kw and os.environ.get('UPMYPDF_ENGINE') == 'firefox': continue  # Playwright has no phone mode for Firefox
         with browser(answer=False, **kw) as ctx:
             page = ctx.new_page(); errs = js_errors(page); hits = google(page); go(page, p)
             tag = f"{'TH' if th else 'EN'} {name}"

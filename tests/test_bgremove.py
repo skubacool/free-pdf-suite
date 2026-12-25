@@ -10,6 +10,7 @@ im = im.filter(ImageFilter.GaussianBlur(4)); d = ImageDraw.Draw(im)
 d.ellipse((520, 200, 980, 660), fill=(205, 60, 40)); d.rectangle((640, 640, 860, 900), fill=(60, 40, 35)); d.ellipse((610, 280, 720, 380), fill=(240, 150, 130))
 im.save(src, quality=93)
 for page_url, model, kw in (('remove-image-background/', 'quick', {}), ('remove-image-background/', 'best', {}), ('image-workspace/', 'quick', {}), ('remove-image-background/', '', {'mobile': 'iPhone 13'})):
+    if kw and os.environ.get('UPMYPDF_ENGINE') == 'firefox': continue  # Playwright has no phone mode for Firefox
     with browser(**kw) as ctx:
         page = ctx.new_page(); errs = js_errors(page); net = NetLog(page); page.goto(BASE + page_url)
         tag = f"{page_url} {model or 'phone default'}"
