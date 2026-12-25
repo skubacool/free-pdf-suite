@@ -7,16 +7,21 @@ ort.env.wasm.numThreads = 1;
 const HUB = 'https://huggingface.co/';
 const MODELS = {
   best: { url: `${HUB}onnx-community/ormbg-ONNX/resolve/034e2d884afbab897e10e78fc5bb566b29533fd6/onnx/model_quantized.onnx` },
-  quick: { url: `${HUB}BritishWerewolf/U-2-Netp/resolve/7112208dbac3a3642496c8d54e2f0f9bb3dc1dc8/onnx/model.onnx` },
+  quick: { url: '/assets/vendor/models/u2netp.onnx' },
 };
 let session = null, loaded = '';
 
 async function bytes(url) {
   const store = self.caches ? await caches.open('upmypdf-models').catch(() => null) : null;
   const hit = store && await store.match(url); if (hit) return new Uint8Array(await hit.arrayBuffer());
-  const r = await fetch(url); if (!r.ok) throw new Error('download');
+  let r = null;
+  for (const wait of [0, 1500, 4000]) { // the model host sometimes turns a request away
+    if (wait) await new Promise((res) => { setTimeout(res, wait); });
+    r = await fetch(url).catch(() => null); if (r && r.ok) break;
+  }
+  if (!r || !r.ok) throw new Error('download');
   const total = +r.headers.get('content-length') || 0, parts = []; let got = 0;
-  for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (total) self.postMessage({ type: 'load', done: Math.min(1, got / total) }); }
+  for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read().catch(() => { throw new Error('download'); }); if (done) break; parts.push(value); got += value.length; if (total) self.postMessage({ type: 'load', done: Math.min(1, got / total) }); }
   const out = new Uint8Array(got); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; }
   if (store) await store.put(url, new Response(out)).catch(() => {}); // no room left: it is downloaded again next time
   return out;

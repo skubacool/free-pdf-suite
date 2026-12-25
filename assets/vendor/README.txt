@@ -16,10 +16,11 @@ zxing/               zxing-wasm 3.1.9 (reader)       MIT          https://github
                      contains zxing-cpp, Apache-2.0
 xlsx/                SheetJS Community Edition       Apache-2.0   https://sheetjs.com (xlsx/LICENSE.txt)
 
+models/              U-2-Netp (background remover)   Apache-2.0   https://github.com/xuebinqin/U-2-Net (models/LICENSE.txt)
+
 Loaded from public networks only when the tool is used:
 Background remover   ONNX Runtime Web 1.20.1         MIT          https://github.com/microsoft/onnxruntime
                      ormbg model ("Best edges")      Apache-2.0   https://huggingface.co/schirrmacher/ormbg
-                     U-2-Netp model ("Quick")        Apache-2.0   https://github.com/xuebinqin/U-2-Net
 
 Built into our own scripts: JsBarcode 3.12.3 (MIT), qrcode-generator 2.0.4 (MIT).
 Icons in /assets/icons.svg: Lucide 1.96.0 (ISC, https://lucide.dev).

@@ -42,7 +42,7 @@ export async function cutOut(img, model, say) {
   } catch (e) {
     worker.terminate(); worker = null; console.warn('[background]', e.message);
     throw new Error(e.message === 'no-subject' ? T('No clear subject was found in this photo.', 'ไม่พบวัตถุหลักที่ชัดเจนในรูปนี้')
-      : e.message === 'download' || !navigator.onLine ? T('The model could not be downloaded. Check your connection and try again.', 'ดาวน์โหลดโมเดลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง')
+      : e.message === 'download' || !navigator.onLine ? T('The model could not be downloaded. Check your connection and try again, or choose Quick.', 'ดาวน์โหลดโมเดลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง หรือเลือกแบบเร็ว')
         : T('This device could not finish the job. Try the Quick quality.', 'เครื่องนี้ทำไม่สำเร็จ ลองเลือกคุณภาพแบบเร็ว'));
   }
   const m = x.createImageData(n, n); for (let i = 0; i < px; i++) m.data[i * 4 + 3] = mask[i];
