@@ -20,7 +20,7 @@ models/              U-2-Netp (background remover)   Apache-2.0   https://github
 
 npm/                 Libraries the tools load, fetched by tools/vendor_libs.py, each with its licence in its folder
 tessdata/            Tesseract language data (Thai, English), Apache-2.0
-fonts/               Noto Sans Arabic, Hebrew, Devanagari and CJK SC, SIL Open Font License
+fonts/               Noto Sans Arabic, Hebrew, Devanagari, SC (Chinese, Japanese) and KR, SIL Open Font License
 
 Loaded from public networks only when the tool is used:
 Google fonts that are not in /fonts, from jsDelivr

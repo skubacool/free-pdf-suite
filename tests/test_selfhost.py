@@ -1,5 +1,5 @@
 """Libraries come from this site, not a public host (helpers.browser cuts that host off).
-Every local library address named in the smaller scripts exists; reading a picture and Chinese/Arabic lettering work."""
+Every local library address named in the smaller scripts exists; reading a picture and lettering in several scripts works."""
 import glob, os, re
 from helpers import BASE, OUT, check, finish, browser, js_errors, wait_for
 from PIL import Image, ImageDraw, ImageFont
@@ -26,16 +26,22 @@ with browser() as ctx:
     page.set_input_files('#file-imgocr', pic); page.wait_for_timeout(500); page.click('#btn-imgocr')
     ok = wait_for(page, "document.querySelector('#panel-imgocr').innerText.includes('4417') || [...document.querySelectorAll('#panel-imgocr textarea')].some((t) => t.value.includes('4417'))", 180000)
     check(ok is True, 'picture text is read with the site\'s own engine and language data')
-    # one script at a time: a page mixing Chinese with Thai or Arabic is a known gap in the text tool
-    for name, text in (('Chinese', '中文测试'), ('Arabic', 'مرحبا')):
+    # reading the text back proves nothing: a file can hold the letters and still print blank, so look at the ink
+    def ink(doc, line):
+        r = fitz.Rect(50, 56 + line * 17.25, 545, 56 + (line + 1) * 17.25)
+        return sum(b < 128 for b in doc[0].get_pixmap(dpi=100, clip=r, colorspace=fitz.csGRAY).samples)
+    lines = ['中文测试发票金额', '한국어 텍스트', 'ภาษาไทย ใบแจ้งหนี้', 'مرحبا بكم في الفاتورة', 'שלום עולם', 'नमस्ते दुनिया', '同一行 ภาษาไทย مرحبا 2026']
+    for name, text in (('mixed', '\n'.join(lines)), ('Chinese', lines[0])):
         page.goto(BASE + 'text-to-pdf/'); page.wait_for_load_state('load'); page.wait_for_timeout(1500)
         page.fill('#panel-text2pdf textarea', text); page.click('#btn-text2pdf')
         ok = wait_for(page, "!document.querySelector('#res-text2pdf').classList.contains('hidden')", 180000)
         if not check(ok is True, f'{name} text makes a PDF'): continue
         with page.expect_download() as d: page.locator('#dl-text2pdf').evaluate('b => b.click()')
         out = os.path.join(OUT, name + '.pdf'); d.value.save_as(out)
-        t = ''.join(p.get_text() for p in fitz.open(out))
-        check(t.strip() and '\x00' not in t, f'{name} letters are in it ({t[:20]!r})')
-    check(any('tessdata' in u for u in got) and any('CJK' in u for u in got) and any('Arabic' in u for u in got), 'the language data and fonts came from the site')
+        doc = fitz.open(out); n = [ink(doc, i) for i in range(len(text.split('\n')))]
+        check(min(n) > 150, f'{name}: every line is printed, not blank {n}')
+        check('\x00' not in doc[0].get_text(), f'{name}: no missing letters')
+        check(os.path.getsize(out) < 400_000, f'{name}: only the letters used are stored ({os.path.getsize(out) // 1000} KB)')
+    check(any('tessdata' in u for u in got) and any('NotoSansSC' in u for u in got) and any('Arabic' in u for u in got), 'the language data and fonts came from the site')
     check(not errs, f'no script errors {errs[:3]}')
 finish('test_selfhost')

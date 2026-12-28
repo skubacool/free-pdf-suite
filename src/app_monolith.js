@@ -6,6 +6,8 @@ import { loadSiteFont, siteFontBytes } from './sitefonts.js';
 import { cutOut, qualityPicker } from './tools/bgremove.js';
 import { csvText, wrapCell, fitColumns } from './tools/sheetpdf.js';
 import { TESS } from './tools/tess.js';
+import { mixedFonts } from './tools/mixfont.js';
+import { subsetFont } from './tools/hbsubset.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------- helpers
@@ -41,7 +43,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // when text contains Unicode characters we embed Noto Sans Thai or Noto Sans CJK via fontkit.
   // The fonts are fetched once and cached for the session; subsetting keeps the saved PDF small.
   const UNICODE_FONT_URL = '/fonts/g/NotoSansThai_400Regular.ttf';
-  const CJK_FONT_URL = '/assets/vendor/fonts/NotoSansCJKsc-Regular.otf';
+  const CJK_FONT_URL = '/assets/vendor/fonts/NotoSansSC_400Regular.ttf';
+  const KOREAN_FONT_URL = '/assets/vendor/fonts/NotoSansKR_400Regular.ttf';
+  // always kept when a font is trimmed: what tools add themselves (page numbers, labels, bullets)
+  const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '\u2022\u2013\u2014\u2026\u2018\u2019\u201C\u201D';
   const LATIN_FONT_URL = '/fonts/g/NotoSans_400Regular.ttf';
   const ARABIC_FONT_URL = '/assets/vendor/fonts/NotoSansArabic_400Regular.ttf';
   const HEBREW_FONT_URL = '/assets/vendor/fonts/NotoSansHebrew_400Regular.ttf';
@@ -79,11 +84,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // per font and must be decided by RENDERING the output: pdf-lib's subsetter is
   // unreliable and differs per font (see the notes on the embed call below).
   const SCRIPT_FONTS = [
-    { label: 'CJK', url: CJK_FONT_URL, subset: true, test: (t) => hasCjkChars(t) },
+    // `trim` fonts are cut down with HarfBuzz first: pdf-lib's own subsetter leaves their letters blank.
+    // subset:true for Arabic, Hebrew and Devanagari: whole, joined letter forms get the wrong widths.
+    { label: 'Korean', url: KOREAN_FONT_URL, subset: false, trim: true, test: (t) => /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7FF]/.test(t) },
+    { label: 'CJK', url: CJK_FONT_URL, subset: false, trim: true, test: (t) => hasCjkChars(t) },
     { label: 'Thai', url: UNICODE_FONT_URL, subset: true, test: (t) => hasThaiChars(t) },
-    { label: 'Arabic', url: ARABIC_FONT_URL, subset: false, needsShaper: true, test: (t) => /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/.test(t) },
-    { label: 'Hebrew', url: HEBREW_FONT_URL, subset: false, needsShaper: true, test: (t) => /[֐-׿יִ-ﭏ]/.test(t) },
-    { label: 'Devanagari', url: DEVANAGARI_FONT_URL, subset: false, needsShaper: true, test: (t) => /[ऀ-ॿ꣠-ꣿ]/.test(t) },
+    { label: 'Arabic', url: ARABIC_FONT_URL, subset: true,needsShaper: true, test: (t) => /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/.test(t) },
+    { label: 'Hebrew', url: HEBREW_FONT_URL, subset: true,needsShaper: true, test: (t) => /[֐-׿יִ-ﭏ]/.test(t) },
+    { label: 'Devanagari', url: DEVANAGARI_FONT_URL, subset: true,needsShaper: true, test: (t) => /[ऀ-ॿ꣠-ꣿ]/.test(t) },
     { label: 'Unicode', url: LATIN_FONT_URL, subset: false, test: () => true },
   ];
 
@@ -120,7 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
     //   CJK   (15.7MB) subset:true  - correct for CJK, and far too big to embed whole
     //   Noto Sans (543KB) subset:false - subset:true renders Latin-Extended/Greek/
     //     Cyrillic blank, so this one is embedded intact
-    const embedded = await doc.embedFont(bytes, { subset: pick.subset });
+    const use = pick.trim ? await subsetFont(bytes, ASCII + String(text || '')) : bytes;
+    const embedded = await doc.embedFont(use, { subset: pick.subset });
     try { embedded.__unsupported = unsupported; } catch (_) {}
     return embedded;
   };
@@ -2625,7 +2634,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         const wb = csv ? XLSX.read(csvText(await f.arrayBuffer()), { type: 'string', raw: true })
           : XLSX.read(await f.arrayBuffer(), { type: 'array' });
         const doc = await PDFDocument.create();
-        const jsonStr = JSON.stringify(wb.SheetNames) + JSON.stringify(wb.Sheets);
+        const jsonStr = baseName(f.name) + JSON.stringify(wb.SheetNames) + JSON.stringify(wb.Sheets);
         const needsUnicode = hasUnicode(jsonStr);
         const font = needsUnicode ? await getUnicodeFont(doc, jsonStr) : await doc.embedFont(StandardFonts.Helvetica);
         const fontB = needsUnicode ? font : await doc.embedFont(StandardFonts.HelveticaBold);
@@ -2758,13 +2767,17 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         const thai = hasUnicode(raw);
         const font = thai ? await getUnicodeFont(doc, raw) : await doc.embedFont(StandardFonts.Helvetica);
         const PW = 595.28, PH = 841.89, M = 56, size = 11.5, lineH = size * 1.5;
+        // One font cannot draw every script: where it would leave blanks, use several.
+        // Right-to-left text goes this way too, so that numbers in it are not printed back to front.
+        const mix = thai && ((font.__unsupported && font.__unsupported.length) || /[\u0590-\u097F\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(raw)) ? await mixedFonts(raw, (s) => getUnicodeFont(doc, s), font) : null;
         let page = doc.addPage([PW, PH]); let y = PH - M;
         for (const para of raw.split('\n')) {
           const text = thai ? adjustThai(para) : toWinAnsi(para);
           if (!text.trim()) { y -= lineH * 0.7; if (y < M) { page = doc.addPage([PW, PH]); y = PH - M; } continue; }
-          for (const ln of wrapText(text, font, size, PW - 2 * M)) {
+          for (const ln of mix ? mix.wrap(text.replace(/\r/g, ''), PW - 2 * M, size) : wrapText(text, font, size, PW - 2 * M)) {
             if (y < M + size) { page = doc.addPage([PW, PH]); y = PH - M; }
-            page.drawText(ln, { x: M, y: y - size, size, font, color: rgb(0.1, 0.1, 0.15) });
+            if (mix) mix.draw(page, ln, { x: M, y: y - size, size, color: rgb(0.1, 0.1, 0.15) });
+            else page.drawText(ln, { x: M, y: y - size, size, font, color: rgb(0.1, 0.1, 0.15) });
             y -= lineH;
           }
         }
