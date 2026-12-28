@@ -20,6 +20,7 @@ import { leaderAt, ruleUnder, hasWords } from './formline.js';
 import { makeTextSelect, ALIGN } from './textselect.js';
 import { detailsFor, openDetails } from './mydetails.js';
 import { T, icon } from '../toolstore.js';
+import { signatureSaver } from './savedsig.js';
 import { scanImages, applyImageEdits, editedBox, textPictureColor } from './editimages.js';
 import { matchPictureFont } from './picfont.js';
 import { blendFill } from './erase.js';
@@ -1391,11 +1392,18 @@ export function initPdfEditor() {
       const t = document.createElement('canvas'); t.width = Math.max(1, x1 - x0 + 8); t.height = Math.max(1, y1 - y0 + 8);
       t.getContext('2d').drawImage(cv, x0 - 4, y0 - 4, t.width, t.height, 0, 0, t.width, t.height);
       const bytes = new Uint8Array(await (await new Promise((r) => t.toBlob(r, 'image/png'))).arrayBuffer());
+      await saver.keep(t.toDataURL('image/png'));
+      place(bytes);
+    });
+    const place = (bytes) => {
       st.pendingImage = { bytes, type: 'png', width: 150 };
       $('#pe-sign').classList.remove('show');
       setTool('place');
       toast('Click on the page where the signature should go.');
-    });
+    };
+    // the saved signature goes straight to the page, no drawing needed
+    const saver = signatureSaver($('#pe-sign-ok').parentElement, (url) => place(Uint8Array.from(atob(url.split(',')[1]), (ch) => ch.charCodeAt(0))));
+    $('#pe-sign-cancel').addEventListener('click', () => saver.refresh());
   })();
 
   // ---------------------------------------------------------------- tools

@@ -1,4 +1,5 @@
 import { loadSiteFont } from '../sitefonts.js';
+import { signatureSaver } from './savedsig.js';
 
 const SIG = 'UPM Signature'; // hosted Thai + English script, the same on every device
 export function initSignTool(appHelpers) {
@@ -172,6 +173,14 @@ export function initSignTool(appHelpers) {
     syncDataUrl();
   });
 
+  // A saved signature is used like an uploaded picture
+  const saver = signatureSaver($('#sig-clear').parentElement, (url) => {
+    uploadPreview.innerHTML = `<img src="${url}" alt="Signature preview" class="max-h-20 inline-block mx-auto border rounded p-1" />`;
+    uploadPreview.dataset.result = url;
+    $('.sigmode[data-sigmode="upload"]').click();
+    setStatus('sign', 'Click the page preview to place your signature.');
+  });
+
   // 7. Width slider
   $('#sig-width').addEventListener('input', () => {
     $('#sig-width-val').textContent = `${$('#sig-width').value}%`;
@@ -253,6 +262,7 @@ export function initSignTool(appHelpers) {
     hideResult('sign');
     try {
       setStatus('sign', 'Applying signature…');
+      saver.keep(state.dataUrl);
       const doc = await loadPdfForEdit(await state.file.arrayBuffer());
       const pageIdx = Math.min(state.pageNum, doc.getPageCount()) - 1;
       const page = doc.getPage(pageIdx);

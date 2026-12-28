@@ -242,7 +242,7 @@ def mydata_page(lang):
   <p class="st-muted" style="font-size:.85rem;margin-top:1rem">{d['cookies']} <a href="{up}privacy-policy/">{'นโยบายความเป็นส่วนตัว' if lang == 'th' else 'Privacy policy'}</a></p>
 </main>
 {footer(lang, depth)}
-<script src="{up}assets/js/mydata.js?v=1"></script>
+<script src="{up}assets/js/mydata.js?v=5"></script>
 </body>
 </html>
 """
