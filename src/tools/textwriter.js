@@ -180,7 +180,11 @@ async function substitute(ctx, emb, rawName, family, script, bold) {
   return { sf: await subFont(ctx, named || 'Noto Sans', bold), scale: 1 };
 }
 
-const scriptOf = (ch) => (THAI.test(ch) ? 'thai' : 'latin');
+// Chinese, Japanese, Korean, Arabic, Hebrew and Hindi: the Thai and Latin stand-ins below have none of these
+// letters, so they go to the site's shared font chooser.
+const OTHER = /[\u0590-\u097F\u1100-\u11FF\u2E80-\u9FFF\uA960-\uA97F\uAC00-\uD7FF\uF900-\uFDFF\uFE30-\uFE4F\uFE70-\uFEFF\uFF00-\uFFEF]/;
+const RIGHT_TO_LEFT = /^[^\p{L}]*[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u;
+const scriptOf = (ch) => (THAI.test(ch) ? 'thai' : OTHER.test(ch) ? 'other' : 'latin');
 
 // ---- the writer ---------------------------------------------------------
 // opts: { text, size, base (top-left y of the baseline), x0, x1 (original box), align,
@@ -198,11 +202,17 @@ export async function planLine(ctx, opts) {
   const chunkByScript = (str) => {
     const chunks = [];
     // a space goes with the letters beside it, not into a font of its own
-    for (const ch of str) { const l = chunks[chunks.length - 1]; const k = ch === ' ' ? (l ? l.k : THAI.test(text) ? 'thai' : 'latin') : scriptOf(ch); if (l && l.k === k) l.s += ch; else chunks.push({ k, s: ch }); }
+    for (const ch of str) { const l = chunks[chunks.length - 1]; const k = ch === ' ' ? (l && l.k !== 'other' ? l.k : THAI.test(text) ? 'thai' : 'latin') : scriptOf(ch); if (l && l.k === k) l.s += ch; else chunks.push({ k, s: ch }); }
     return chunks;
   };
   const addSub = async (str) => {
-    for (const ck of chunkByScript(str)) {
+    // a right-to-left line is kept whole, so that its numbers and words come out in the right order
+    for (const ck of RIGHT_TO_LEFT.test(str) ? [{ k: 'other', s: str }] : chunkByScript(str)) {
+      if (ck.k === 'other') {
+        const font = await window.appHelpers.getUnicodeFont(ctx.out, ck.s);
+        runs.push({ kind: 'sub', text: ck.s, sf: { font, family: 'Noto Sans' }, scale: 1, width: font.widthOfTextAtSize(ck.s, size) });
+        continue;
+      }
       let { sf, scale } = await substitute(ctx, emb, opts.rawName, opts.family, ck.k, bold);
       if (!sf && ck.k === 'latin') { // offline: the built-in Helvetica still draws every English letter and digit
         const hv = await helvetica(ctx);

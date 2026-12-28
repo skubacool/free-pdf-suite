@@ -17,18 +17,40 @@ const scriptOf = (s) => Object.keys(SCRIPTS).find((k) => SCRIPTS[k].test(s)) || 
 
 // pdf-lib lines shaped letters up one after another and ignores where the font says dots and vowel marks
 // go (the two dots of an Arabic letter landed under its neighbour). Put each one where the font puts it.
-function placed(page, font, text, x, y, size, color) {
+function placed(page, font, text, x, y, size, color, rotate, opacity) {
   const L = globalThis.PDFLib;
   const run = font.embedder.font.layout(text, font.embedder.fontFeatures);
   const hex = font.encodeText(text).asString();          // four digits for each shaped letter, same order
   const unit = size / font.embedder.font.unitsPerEm;
   const name = page.node.newFontDictionary(font.name, font.ref);
-  const ops = [L.pushGraphicsState(), L.beginText(), L.setFillingColor(color), L.setFontAndSize(name, size)];
+  const turn = radians(rotate), cos = Math.cos(turn), sin = Math.sin(turn);
+  const ops = [L.pushGraphicsState()];
+  if (opacity !== undefined) ops.push(L.setGraphicsState(page.node.newExtGState('GS', page.doc.context.obj({ Type: 'ExtGState', ca: opacity }))));
+  ops.push(L.beginText(), L.setFillingColor(color || L.rgb(0, 0, 0)), L.setFontAndSize(name, size));
   run.positions.forEach((p, i) => {
-    ops.push(L.setTextMatrix(1, 0, 0, 1, x + p.xOffset * unit, y + p.yOffset * unit), L.showText(L.PDFHexString.of(hex.substr(i * 4, 4))));
-    x += p.xAdvance * unit;
+    const dx = p.xOffset * unit, dy = p.yOffset * unit;
+    ops.push(L.setTextMatrix(cos, sin, -sin, cos, x + dx * cos - dy * sin, y + dx * sin + dy * cos), L.showText(L.PDFHexString.of(hex.substr(i * 4, 4))));
+    x += p.xAdvance * unit * cos; y += p.xAdvance * unit * sin;
   });
   page.pushOperators(...ops, L.endText(), L.popGraphicsState());
+}
+
+const radians = (a) => (!a ? 0 : a.type === 'degrees' ? a.angle * Math.PI / 180 : a.angle);
+
+// Every tool writes with page.drawText. Teach it that one of these fonts may stand for several.
+function hook() {
+  const proto = globalThis.PDFLib.PDFPage.prototype;
+  if (proto.drawText.mixed) return;
+  const one = proto.drawText;
+  proto.drawText = function (text, options = {}) {
+    const mix = options.font && options.font.__mix;
+    if (!mix) return one.call(this, text, options);
+    const turn = radians(options.rotate), high = options.lineHeight || options.size * 1.2;
+    String(text).split(/\r\n|\n|\r/).forEach((line, i) => mix.draw(this, line, {
+      ...options, x: options.x + i * high * Math.sin(turn), y: options.y - i * high * Math.cos(turn),
+    }, one));
+  };
+  proto.drawText.mixed = true;
 }
 
 /** getFont(sample) embeds the font for the script of `sample`. `first` is the one already embedded for the whole
@@ -72,8 +94,16 @@ export async function mixedFonts(text, getFont, first) {
   };
   const width = (line, size) => runs(line).reduce((n, r) => n + span(r, size), 0);
 
-  return {
+  hook();
+  const api = {
     width,
+    // stands in for a pdf-lib font: measures across the fonts, and drawText knows what to do with it
+    asFont() {
+      const font = Object.create(first);
+      font.__mix = api;
+      font.widthOfTextAtSize = width;
+      return font;
+    },
     wrap(para, max, size) {
       const out = []; let line = '';
       for (const word of split(para, 'word')) {
@@ -89,12 +119,16 @@ export async function mixedFonts(text, getFont, first) {
       if (line.trim()) out.push(line.trimEnd());
       return out;
     },
-    draw(page, line, { x, y, size, color }) {
+    draw(page, line, options, drawOne) {
+      const { size, color, rotate, opacity } = options;
+      let { x, y } = options;
       for (const r of runs(line)) {
-        if (RTL.has(r.k) || r.k === 'devanagari') placed(page, fonts[r.k], r.s, x, y, size, color);
-        else page.drawText(r.s, { x, y, size, font: fonts[r.k], color });
-        x += span(r, size);
+        if (RTL.has(r.k) || r.k === 'devanagari') placed(page, fonts[r.k], r.s, x, y, size, color, rotate, opacity);
+        else drawOne.call(page, r.s, { ...options, x, y, font: fonts[r.k] });
+        const w = span(r, size), turn = radians(rotate);
+        x += w * Math.cos(turn); y += w * Math.sin(turn);
       }
     },
   };
+  return api;
 }
