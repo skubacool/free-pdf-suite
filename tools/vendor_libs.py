@@ -1,7 +1,7 @@
 """Copy the open-source libraries the tools load into assets/vendor/npm/, so visitors get them from upmypdf.com.
 Each package is fetched at a fixed version from the npm registry (npm checks its integrity); its licence goes with it.
 Run from the repo root:  python -X utf8 tools/vendor_libs.py"""
-import os, shutil, subprocess, sys, tarfile, tempfile, urllib.request
+import os, shutil, subprocess, sys, tarfile, tempfile
 
 OUT = 'assets/vendor/npm'
 ORT_WEB = '1.31.0-dev.20260914-8d85527a0'   # the runtime @huggingface/transformers 4.3.2 asks for
@@ -23,6 +23,7 @@ PACKAGES = {
     'diff@5.2.0': ['dist/diff.min.js'],
     'upng-js@2.1.0': ['UPNG.js'],
     'pako@1.0.11': ['dist/pako.min.js'],
+    'harfbuzzjs@1.6.4': ['dist/harfbuzz-subset.wasm'],   # trims the big fonts before they go into a PDF
     'regenerator-runtime@0.14.1': ['runtime.js'],
     'tesseract.js@5.1.1': ['dist/tesseract.min.js', 'dist/worker.min.js'],
     'tesseract.js-core@5.1.1': ['tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'],
@@ -38,13 +39,11 @@ FLAT = {
     ('@tesseract.js-data/tha@1.0.0', '4.0.0_best_int/tha.traineddata.gz'): 'assets/vendor/tessdata/tha.traineddata.gz',
     ('@expo-google-fonts/noto-sans-arabic@0.4.3', '400Regular/NotoSansArabic_400Regular.ttf'): 'assets/vendor/fonts/NotoSansArabic_400Regular.ttf',
     ('@expo-google-fonts/noto-sans-hebrew@0.4.1', '400Regular/NotoSansHebrew_400Regular.ttf'): 'assets/vendor/fonts/NotoSansHebrew_400Regular.ttf',
+    # TrueType, not the OpenType original: pdf-lib cannot index that format and the letters came out blank
+    ('@expo-google-fonts/noto-sans-sc@0.4.4', '400Regular/NotoSansSC_400Regular.ttf'): 'assets/vendor/fonts/NotoSansSC_400Regular.ttf',
+    ('@expo-google-fonts/noto-sans-kr@0.4.4', '400Regular/NotoSansKR_400Regular.ttf'): 'assets/vendor/fonts/NotoSansKR_400Regular.ttf',
     ('@expo-google-fonts/noto-sans-devanagari@0.4.2', '400Regular/NotoSansDevanagari_400Regular.ttf'): 'assets/vendor/fonts/NotoSansDevanagari_400Regular.ttf',
 }
-# Chinese characters: not on npm, taken from the font's own repository at a fixed commit (SIL Open Font License)
-CJK = ('https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/', {
-    'OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf': 'assets/vendor/fonts/NotoSansCJKsc-Regular.otf', 'LICENSE': 'assets/vendor/fonts/NotoSansCJK-LICENSE.txt'})
-
-
 def fetch(npm, spec, tmp):
     name = subprocess.run([npm, 'pack', spec, '--silent', '--pack-destination', tmp], capture_output=True, text=True, check=True).stdout.strip().split('\n')[-1]
     with tarfile.open(os.path.join(tmp, name)) as tar:
@@ -72,8 +71,6 @@ def main():
             put(path, members[inside])
             for f in members:
                 if f.startswith('LICENSE'): put(f'{os.path.dirname(path)}/{spec.split("/")[1].split("@")[0]}-{f}.txt', members[f])
-    for url, path in CJK[1].items():
-        if not os.path.exists(path): put(path, urllib.request.urlopen(CJK[0] + url).read())
 
 
 if __name__ == '__main__':
