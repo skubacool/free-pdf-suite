@@ -4,6 +4,7 @@
 'use strict';
 import { loadSiteFont, siteFontBytes } from './sitefonts.js';
 import { cutOut, qualityPicker } from './tools/bgremove.js';
+import { csvText, wrapCell, fitColumns } from './tools/sheetpdf.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------- helpers
@@ -2617,7 +2618,10 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       try {
         setStatus('excel2pdf', 'Loading spreadsheet engine…');
         const XLSX = await loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX');
-        const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+        // CSV cells stay exactly as typed: no lost leading zeros, no dates turned into numbers.
+        const csv = /\.csv$/i.test(f.name);
+        const wb = csv ? XLSX.read(csvText(await f.arrayBuffer()), { type: 'string', raw: true })
+          : XLSX.read(await f.arrayBuffer(), { type: 'array' });
         const doc = await PDFDocument.create();
         const jsonStr = JSON.stringify(wb.SheetNames) + JSON.stringify(wb.Sheets);
         const needsUnicode = hasUnicode(jsonStr);
@@ -2625,25 +2629,34 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         const fontB = needsUnicode ? font : await doc.embedFont(StandardFonts.HelveticaBold);
         const PW = 841.89, PH = 595.28, M = 36, size = 8.5, lineH = 13;
         for (const name of wb.SheetNames) {
-          const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, blankrows: false, defval: '' });
+          const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, blankrows: false, defval: '', raw: false });
           if (!aoa.length) continue;
-          const cols = Math.max(...aoa.map((r) => r.length), 1);
-          const colW = (PW - 2 * M) / cols;
+          const cols = aoa.reduce((n, r) => Math.max(n, r.length), 1);
+          const encode = (v) => (needsUnicode ? adjustThai(v) : toWinAnsi(v));
+          const cell = (r, c) => (r[c] == null ? '' : String(r[c]));
+          const natural = Array.from({ length: cols }, () => 0);
+          aoa.forEach((r, ri) => { for (let c = 0; c < cols; c++) for (const part of cell(r, c).split(/\r\n|\r|\n/)) natural[c] = Math.max(natural[c], (ri === 0 ? fontB : font).widthOfTextAtSize(encode(part.slice(0, 120)), size)); });
+          const fit = fitColumns(natural, PW - 2 * M, size), step = fit.size * (lineH / size);
           let page = doc.addPage([PW, PH]);
           let y = PH - M;
-          const titleText = (needsUnicode ? adjustThai(name) : toWinAnsi(name)).slice(0, 90) || ' ';
+          const titleText = encode(csv ? baseName(f.name) : name).slice(0, 90) || ' ';
           page.drawText(titleText, { x: M, y: y - 10, size: 12, font: fontB, color: rgb(0.1, 0.1, 0.1) });
           y -= 28;
           aoa.forEach((row, ri) => {
-            if (y < M + lineH) { page = doc.addPage([PW, PH]); y = PH - M; }
-            for (let c = 0; c < cols; c++) {
-              const rawVal = row[c] == null ? '' : String(row[c]);
-              let s = needsUnicode ? adjustThai(rawVal) : toWinAnsi(rawVal);
-              const useFont = ri === 0 ? fontB : font;
-              while (s && useFont.widthOfTextAtSize(s, size) > colW - 4) s = s.slice(0, -1);
-              if (s) page.drawText(s, { x: M + c * colW + 2, y: y - 10, size, font: useFont, color: rgb(0.15, 0.15, 0.15) });
+            const useFont = ri === 0 ? fontB : font;
+            const measure = (v) => useFont.widthOfTextAtSize(encode(v), fit.size);
+            const lines = fit.widths.map((w, c) => wrapCell(cell(row, c), w - 4, measure));
+            const rows = lines.reduce((n, l) => Math.max(n, l.length), 1);
+            for (let li = 0; li < rows; li++) {
+              if (y < M + step) { page = doc.addPage([PW, PH]); y = PH - M; }
+              let x = M;
+              for (let c = 0; c < cols; c++) {
+                const t = lines[c][li];
+                if (t) page.drawText(encode(t), { x: x + 2, y: y - 10, size: fit.size, font: useFont, color: rgb(0.15, 0.15, 0.15) });
+                x += fit.widths[c];
+              }
+              y -= step;
             }
-            y -= lineH;
           });
         }
         if (doc.getPageCount() === 0) throw new Error('The spreadsheet appears to be empty.');
