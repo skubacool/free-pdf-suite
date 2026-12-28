@@ -1,8 +1,8 @@
 // Finds the subject of a photo on this device (module worker). The photo never leaves the computer:
 // only the model is downloaded, once, and the browser keeps it. Models and engine are listed in /assets/vendor/README.txt.
-import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs';
+import * as ort from '/assets/vendor/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs';
 
-ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+ort.env.wasm.wasmPaths = '/assets/vendor/npm/onnxruntime-web@1.20.1/dist/';
 ort.env.wasm.numThreads = 1;
 const HUB = 'https://huggingface.co/';
 const MODELS = {

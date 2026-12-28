@@ -88,6 +88,9 @@ def browser(engine=None, viewport=(1366, 900), mobile=None, quiet=True, answer=T
         ctx = b.new_context(**ctx_args)
         if quiet:
             no_tracking(ctx)
+        # The tools' libraries come from this site: cut the public host off, so a test fails if anything still needs it.
+        # Only the fonts that are not stored here may come from there.
+        if not os.environ.get('UPMYPDF_CDN'): ctx.route(lambda u: u.startswith('https://cdn.jsdelivr.net/') and '/npm/@expo-google-fonts/' not in u, lambda r: r.abort())
         if answer:
             ctx.add_init_script("try{localStorage.getItem('upmypdf-consent')||localStorage.setItem('upmypdf-consent',JSON.stringify({stats:false,ads:false,at:Date.now()}))}catch(_){}")
         if engine == 'webkit' and BASE.startswith('http://'):

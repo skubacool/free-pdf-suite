@@ -112,7 +112,7 @@ function ui() {
   async function run() {
     say(t('Checking…', 'กำลังตรวจ…')); list.textContent = ''; $('#a-fixbox').hidden = true;
     try {
-      if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) window.pdfjsLib.GlobalWorkerOptions.workerSrc = (`https://cdn.jsdelivr.net/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
+      if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) window.pdfjsLib.GlobalWorkerOptions.workerSrc = (`/assets/vendor/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
       st.res = await checkPdf(window.PDFLib, window.pdfjsLib, st.bytes);
     } catch (err) { say(`❌ ${/encrypt|password/i.test(err.message) ? t('This PDF needs a password. Unlock it first.', 'ไฟล์นี้มีรหัสผ่าน ให้ปลดล็อกก่อน') : err.message || err}`); return; }
     const it = st.res.items; const fails = it.filter((x) => x.level === 'fail').length, warns = it.filter((x) => x.level === 'warn').length, passes = it.filter((x) => x.level === 'pass').length;

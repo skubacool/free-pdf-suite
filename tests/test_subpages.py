@@ -22,22 +22,6 @@ pic = sample_image(os.path.join(OUT, 'sub.jpg'))
 csv = os.path.join(OUT, 'sub.csv'); open(csv, 'w', encoding='utf8').write('a,b\n1,2\n')
 
 
-CACHE = {}
-
-
-def steady(ctx):
-    """The library host sometimes answers with a bot check instead of the file: ask again, so this test judges our pages."""
-    def serve(route):
-        u = route.request.url
-        for _ in range(12):
-            if u in CACHE: break
-            r = route.fetch()
-            if r.status == 200: CACHE[u] = (r.headers, r.body())
-        if u in CACHE: route.fulfill(status=200, headers=CACHE[u][0], body=CACHE[u][1])
-        else: route.abort()
-    ctx.route('https://cdn.jsdelivr.net/**', serve)
-
-
 def ready(page, path):
     page.goto(BASE + path + '/'); page.wait_for_load_state('load'); page.wait_for_timeout(1200)
 
@@ -52,7 +36,7 @@ def result(page, k, name, timeout=240000):
 # every tool that has such a page, run once from one of them
 done = set()
 with browser() as ctx:
-    steady(ctx); page = ctx.new_page(); errs = js_errors(page)
+    page = ctx.new_page(); errs = js_errors(page)
     for d in pages:
         k = re.search(r'data-default-tool="([^"]*)', read(d))[1]
         if k in done: continue
@@ -70,8 +54,6 @@ with browser() as ctx:
         page.wait_for_timeout(300); page.click(f'#btn-{k}', timeout=20000)
         result(page, k, f'{d} ({k})')
     check(len(done) == 18, f'{len(done)} different tools tried')
-    # A library the host would not hand to a background worker is not a fault in these pages (each tool still had to make its file).
-    errs = [e for e in errs if 'dynamically imported module: https://cdn.jsdelivr.net/' not in e]
     check(not errs, f'no script errors {errs[:3]}')
 
 
@@ -83,7 +65,7 @@ def table(data, name='t'):
 
 
 with browser() as ctx:
-    steady(ctx); page = ctx.new_page()
+    page = ctx.new_page()
     thai = 'ชื่อ,เมือง\nสมชาย,กรุงเทพ\n'
     for name, enc in (('utf-8', 'utf-8'), ('utf-8-mark', 'utf-8-sig'), ('utf-16', 'utf-16'), ('thai-874', 'cp874')):
         t = table(thai.encode(enc), name); check('กรุงเทพ' in t and 'เมือง' in t, f'Thai text from {name}')
@@ -98,7 +80,7 @@ book = openpyxl.Workbook(); sheet = book.active; sheet.append(['date', 'price', 
 for cell, fmt in (('A2', 'dd/mm/yyyy'), ('B2', '#,##0.00'), ('C2', '0%')): sheet[cell].number_format = fmt
 xlsx = os.path.join(OUT, 'book.xlsx'); book.save(xlsx)
 with browser() as ctx:
-    steady(ctx); page = ctx.new_page(); ready(page, 'excel-to-pdf'); page.set_input_files('#file-excel2pdf', xlsx); page.wait_for_timeout(300); page.click('#btn-excel2pdf')
+    page = ctx.new_page(); ready(page, 'excel-to-pdf'); page.set_input_files('#file-excel2pdf', xlsx); page.wait_for_timeout(300); page.click('#btn-excel2pdf')
     out = result(page, 'excel2pdf', 'Excel file'); t = ''.join(p.get_text() for p in fitz.open(out)) if out else ''
     check(all(v in t for v in ('01/02/2026', '1,234.50', '5%')), 'Excel dates and numbers print as the sheet shows them')
 finish('test_subpages')

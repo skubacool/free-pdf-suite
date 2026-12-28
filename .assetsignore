@@ -17,3 +17,5 @@ node_modules
 /vite.config.js
 /tailwind.config.cjs
 /wrangler.jsonc
+# over the 25 MB limit for one file (the speech tool then fetches it from jsDelivr on this copy only)
+/assets/vendor/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm

@@ -9,7 +9,7 @@
 // byte offsets are stable, then hash every byte except the placeholder, sign the
 // digest with node-forge, and write the signature into the placeholder.
 import { loadSiteFont } from '../sitefonts.js';
-const FORGE_URL = 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js';
+const FORGE_URL = '/assets/vendor/npm/node-forge@1.3.1/dist/forge.min.js';
 const pad10 = (n) => String(n).padStart(10, '0');
 
 const indexOfBytes = (hay, needle, from = 0) => {

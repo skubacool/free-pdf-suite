@@ -46,7 +46,7 @@ export function initTextDiff() {
   const loadDiffLib = () => new Promise((resolve) => {
     if (window.Diff) { resolve(); return; }
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js';
+    script.src = '/assets/vendor/npm/diff@5.2.0/dist/diff.min.js';
     script.onload = resolve;
     document.head.appendChild(script);
   });
