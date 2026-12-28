@@ -95,7 +95,14 @@ document.addEventListener('DOMContentLoaded', () => {
     { label: 'Unicode', url: LATIN_FONT_URL, subset: false, test: () => true },
   ];
 
+  // A font that can write `text`: one if one has all its letters, else several that act as one.
+  // Right-to-left and Hindi text always goes the second way, which also places their dots and vowel marks.
   const getUnicodeFont = async (doc, text = '') => {
+    const font = await oneFont(doc, text);
+    if (!font.__unsupported.length && !/[\u0590-\u097F\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(text)) return font;
+    return (await mixedFonts(String(text), (s) => oneFont(doc, s), font)).asFont();
+  };
+  const oneFont = async (doc, text = '') => {
     if (typeof fontkit === 'undefined') throw new Error('Font engine still loading - please try again in a moment.');
     doc.registerFontkit(fontkit);
     const pick = SCRIPT_FONTS.find((f) => f.test(text)) || SCRIPT_FONTS[SCRIPT_FONTS.length - 1];
@@ -130,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
     //     Cyrillic blank, so this one is embedded intact
     const use = pick.trim ? await subsetFont(bytes, ASCII + String(text || '')) : bytes;
     const embedded = await doc.embedFont(use, { subset: pick.subset });
-    try { embedded.__unsupported = unsupported; } catch (_) {}
+    embedded.__unsupported = unsupported;
     return embedded;
   };
 
@@ -2767,17 +2774,14 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         const thai = hasUnicode(raw);
         const font = thai ? await getUnicodeFont(doc, raw) : await doc.embedFont(StandardFonts.Helvetica);
         const PW = 595.28, PH = 841.89, M = 56, size = 11.5, lineH = size * 1.5;
-        // One font cannot draw every script: where it would leave blanks, use several.
-        // Right-to-left text goes this way too, so that numbers in it are not printed back to front.
-        const mix = thai && ((font.__unsupported && font.__unsupported.length) || /[\u0590-\u097F\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(raw)) ? await mixedFonts(raw, (s) => getUnicodeFont(doc, s), font) : null;
+        const mix = font.__mix;   // several scripts: it also knows where a line may break
         let page = doc.addPage([PW, PH]); let y = PH - M;
         for (const para of raw.split('\n')) {
           const text = thai ? adjustThai(para) : toWinAnsi(para);
           if (!text.trim()) { y -= lineH * 0.7; if (y < M) { page = doc.addPage([PW, PH]); y = PH - M; } continue; }
           for (const ln of mix ? mix.wrap(text.replace(/\r/g, ''), PW - 2 * M, size) : wrapText(text, font, size, PW - 2 * M)) {
             if (y < M + size) { page = doc.addPage([PW, PH]); y = PH - M; }
-            if (mix) mix.draw(page, ln, { x: M, y: y - size, size, color: rgb(0.1, 0.1, 0.15) });
-            else page.drawText(ln, { x: M, y: y - size, size, font, color: rgb(0.1, 0.1, 0.15) });
+            page.drawText(ln, { x: M, y: y - size, size, font, color: rgb(0.1, 0.1, 0.15) });
             y -= lineH;
           }
         }
