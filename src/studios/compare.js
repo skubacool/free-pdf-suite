@@ -40,7 +40,7 @@ const CSS = `
 
 async function pdfjs() {
   const L = window.pdfjsLib; if (!L) throw new Error(t('The PDF reader is still loading. Try again in a moment.', 'กำลังโหลดตัวอ่าน PDF ลองใหม่อีกครั้ง'));
-  if (!L.GlobalWorkerOptions.workerSrc) L.GlobalWorkerOptions.workerSrc = (`https://cdn.jsdelivr.net/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
+  if (!L.GlobalWorkerOptions.workerSrc) L.GlobalWorkerOptions.workerSrc = (`/assets/vendor/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
   return L;
 }
 async function render(doc, n, width) {

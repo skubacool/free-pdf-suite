@@ -334,7 +334,7 @@ export function initPhotoStudio(host) {
   // ------------------------------------------------------------------ open / new
   async function decode(file) {
     if (/\.(heic|heif)$/i.test(file.name) || /heic|heif/i.test(file.type)) {
-      if (!window.heic2any) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js'; s.onload = res; s.onerror = () => rej(new Error(t('Could not load the HEIC reader.', 'โหลดตัวอ่าน HEIC ไม่ได้'))); document.head.appendChild(s); });
+      if (!window.heic2any) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/assets/vendor/npm/heic2any@0.0.4/dist/heic2any.min.js'; s.onload = res; s.onerror = () => rej(new Error(t('Could not load the HEIC reader.', 'โหลดตัวอ่าน HEIC ไม่ได้'))); document.head.appendChild(s); });
       let b = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.95 }); if (Array.isArray(b)) b = b[0]; file = b;
     }
     try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (_) {

@@ -6,7 +6,7 @@
 /* global PDFLib, fontkit */
 import { installThaiMarks } from '../thaitext.js';
 import { loadSiteFont } from '../sitefonts.js';
-const CDN = 'https://cdn.jsdelivr.net/npm/';
+const CDN = '/assets/vendor/npm/';
 const SITE = new URL('../../', self.location.href).href;
 let encLib = null;
 
@@ -18,7 +18,7 @@ function need(name) {
     need('pdf');
     const std = self.PDFLib;
     self.PDFLib = undefined;
-    importScripts(`${CDN}@cantoo/pdf-lib/dist/pdf-lib.min.js`);
+    importScripts(`${CDN}@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js`);
     encLib = self.PDFLib; self.PDFLib = std;
   }
 }
@@ -37,7 +37,7 @@ async function fontFor(doc, text) {
   const key = thai ? 'thai' : 'noto';
   if (!fontCache[key]) {
     const local = thai ? 'fonts/g/NotoSansThai_700Bold.ttf' : 'fonts/g/NotoSans_700Bold.ttf';
-    const cdn = thai ? `${CDN}@expo-google-fonts/noto-sans-thai/NotoSansThai_700Bold.ttf` : `${CDN}@expo-google-fonts/noto-sans/NotoSans_700Bold.ttf`;
+    const cdn = thai ? `/fonts/g/NotoSansThai_700Bold.ttf` : `/fonts/g/NotoSans_700Bold.ttf`;
     try { fontCache[key] = await fetchBytes(SITE + local); } catch (_) { fontCache[key] = await fetchBytes(cdn); }
   }
   return doc.embedFont(fontCache[key], { subset: thai });

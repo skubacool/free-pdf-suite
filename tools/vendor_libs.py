@@ -1,0 +1,80 @@
+"""Copy the open-source libraries the tools load into assets/vendor/npm/, so visitors get them from upmypdf.com.
+Each package is fetched at a fixed version from the npm registry (npm checks its integrity); its licence goes with it.
+Run from the repo root:  python -X utf8 tools/vendor_libs.py"""
+import os, shutil, subprocess, sys, tarfile, tempfile, urllib.request
+
+OUT = 'assets/vendor/npm'
+ORT_WEB = '1.31.0-dev.20260914-8d85527a0'   # the runtime @huggingface/transformers 4.3.2 asks for
+PACKAGES = {
+    'pdf-lib@1.17.1': ['dist/pdf-lib.min.js'],
+    '@cantoo/pdf-lib@2.11.1': ['dist/pdf-lib.min.js'],
+    '@pdf-lib/fontkit@1.1.1': ['dist/fontkit.umd.min.js'],
+    'pdfjs-dist@4.10.38': ['build/pdf.min.mjs', 'build/pdf.worker.min.mjs'],
+    'pdfjs-dist@3.11.174': ['build/pdf.min.js', 'build/pdf.worker.min.js'],
+    'jszip@3.10.1': ['dist/jszip.min.js'],
+    'mammoth@1.6.0': ['mammoth.browser.min.js'],
+    'marked@4.3.0': ['marked.min.js'],
+    'xlsx@0.18.5': ['dist/xlsx.full.min.js'],
+    'pptxgenjs@3.12.0': ['dist/pptxgen.bundle.js'],
+    'utif@3.1.0': ['UTIF.js'],
+    'heic2any@0.0.4': ['dist/heic2any.min.js'],
+    'qrcode@1.4.4': ['build/qrcode.min.js'],
+    'node-forge@1.3.1': ['dist/forge.min.js'],
+    'diff@5.2.0': ['dist/diff.min.js'],
+    'upng-js@2.1.0': ['UPNG.js'],
+    'pako@1.0.11': ['dist/pako.min.js'],
+    'regenerator-runtime@0.14.1': ['runtime.js'],
+    'tesseract.js@5.1.1': ['dist/tesseract.min.js', 'dist/worker.min.js'],
+    'tesseract.js-core@5.1.1': ['tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'],
+    'onnxruntime-web@1.20.1': ['dist/ort.wasm.min.mjs', 'dist/ort-wasm-simd-threaded.mjs', 'dist/ort-wasm-simd-threaded.wasm'],
+    '@huggingface/transformers@4.3.2': ['dist/transformers.min.js'],
+    f'onnxruntime-web@{ORT_WEB}': ['dist/ort-wasm-simd-threaded.asyncify.mjs', 'dist/ort-wasm-simd-threaded.asyncify.wasm',
+                                   'dist/ort-wasm-simd-threaded.mjs', 'dist/ort-wasm-simd-threaded.wasm'],   # the second pair is Safari's
+}
+
+# single files that live outside the npm/ folder: (package, file inside it) -> where it goes
+FLAT = {
+    ('@tesseract.js-data/eng@1.0.0', '4.0.0_best_int/eng.traineddata.gz'): 'assets/vendor/tessdata/eng.traineddata.gz',
+    ('@tesseract.js-data/tha@1.0.0', '4.0.0_best_int/tha.traineddata.gz'): 'assets/vendor/tessdata/tha.traineddata.gz',
+    ('@expo-google-fonts/noto-sans-arabic@0.4.3', '400Regular/NotoSansArabic_400Regular.ttf'): 'assets/vendor/fonts/NotoSansArabic_400Regular.ttf',
+    ('@expo-google-fonts/noto-sans-hebrew@0.4.1', '400Regular/NotoSansHebrew_400Regular.ttf'): 'assets/vendor/fonts/NotoSansHebrew_400Regular.ttf',
+    ('@expo-google-fonts/noto-sans-devanagari@0.4.2', '400Regular/NotoSansDevanagari_400Regular.ttf'): 'assets/vendor/fonts/NotoSansDevanagari_400Regular.ttf',
+}
+# Chinese characters: not on npm, taken from the font's own repository at a fixed commit (SIL Open Font License)
+CJK = ('https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/', {
+    'OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf': 'assets/vendor/fonts/NotoSansCJKsc-Regular.otf', 'LICENSE': 'assets/vendor/fonts/NotoSansCJK-LICENSE.txt'})
+
+
+def fetch(npm, spec, tmp):
+    name = subprocess.run([npm, 'pack', spec, '--silent', '--pack-destination', tmp], capture_output=True, text=True, check=True).stdout.strip().split('\n')[-1]
+    with tarfile.open(os.path.join(tmp, name)) as tar:
+        return {m.name.split('/', 1)[1]: tar.extractfile(m).read() for m in tar.getmembers() if m.isfile()}
+
+
+def put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as out: out.write(data)
+
+
+def main():
+    npm = shutil.which('npm')
+    with tempfile.TemporaryDirectory() as tmp:
+        for spec, files in PACKAGES.items():
+            dest = f'{OUT}/{spec}'
+            if all(os.path.exists(f'{dest}/{f}') for f in files): continue
+            members = fetch(npm, spec, tmp)
+            licences = [p for p in members if '/' not in p and p.upper().startswith(('LICENSE', 'LICENCE', 'NOTICE', 'COPYING'))]
+            for f in files + licences: put(f'{dest}/{f}', members[f])
+            print(spec, 'licence' if licences else 'NO LICENCE FILE')
+        for (spec, inside), path in FLAT.items():
+            if os.path.exists(path): continue
+            members = fetch(npm, spec, tmp)
+            put(path, members[inside])
+            for f in members:
+                if f.startswith('LICENSE'): put(f'{os.path.dirname(path)}/{spec.split("/")[1].split("@")[0]}-{f}.txt', members[f])
+    for url, path in CJK[1].items():
+        if not os.path.exists(path): put(path, urllib.request.urlopen(CJK[0] + url).read())
+
+
+if __name__ == '__main__':
+    main()

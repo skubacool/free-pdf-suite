@@ -2,13 +2,13 @@
  * Strategy:
  *  - Same-origin (pages, app.js, tailwind.css, icons): NETWORK-FIRST so every
  *    deploy is picked up immediately; fall back to cache only when offline.
- *  - jsdelivr libraries (version-pinned, immutable): cache-first for speed/offline.
+ *  - libraries (the site's copies and jsdelivr, version-pinned): cache-first for speed/offline.
  * This avoids the classic PWA trap where cache-first serves stale app.js forever. */
-const CACHE = 'upmypdf-v12';
+const CACHE = 'upmypdf-v13';
 const CORE = [
   '/',
   '/offline.html',
-  '/app.js?v=54',
+  '/app.js?v=55',
   '/tailwind.css?v=12',
   '/assets/js/consent.js?v=1',
   '/assets/home.css?v=1',
@@ -19,12 +19,12 @@ const CORE = [
   '/favicon.png',
   '/icon-192.png',
   '/apple-touch-icon.png',
-  'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
-  'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',
-  'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
-  'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',
+  '/assets/vendor/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+  '/assets/vendor/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  '/assets/vendor/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+  '/assets/vendor/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',
+  '/assets/vendor/npm/jszip@3.10.1/dist/jszip.min.js',
+  '/assets/vendor/npm/mammoth@1.6.0/mammoth.browser.min.js',
 ];
 // Tools that need no connection at all: kept on the device after the first visit (see src/topbar.js).
 const LIGHT = ['baht-text', 'tax-calculator', 'date-calculator', 'land-area-converter', 'thai-keyboard-fixer', 'text-tools', 'loan-calculator', 'percentage-calculator', 'unit-converter', 'password-generator', 'income-tax-calculator', 'overtime-severance-calculator', 'electricity-cost-calculator', 'fuel-cost-calculator', 'random-picker', 'online-timer', 'meeting-time-planner', 'savings-calculator', 'gpa-calculator', 'bmi-calculator'];
@@ -58,7 +58,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   // Version-pinned CDN libraries are immutable — cache-first.
-  if (url.host === 'cdn.jsdelivr.net') {
+  if (url.host === 'cdn.jsdelivr.net' || url.pathname.startsWith('/assets/vendor/npm/')) {
     e.respondWith(
       caches.match(req).then((cached) => cached ||
         fetch(req).then((r) => {

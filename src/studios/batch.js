@@ -8,7 +8,7 @@ import { pagesToSearchablePdf } from './ocrpdf.js';
 const $ = (s, r = document) => r.querySelector(s);
 const TH = (document.documentElement.lang || 'en').startsWith('th');
 const t = (en, th) => (TH && th ? th : en);
-const CDN = 'https://cdn.jsdelivr.net/npm/';
+const CDN = '/assets/vendor/npm/';
 
 // ---------------------------------------------------------------- the steps
 const DPI = [[96, t('96 – screen', '96 – ดูบนจอ')], [150, t('150 – standard', '150 – มาตรฐาน')], [200, t('200 – print', '200 – พิมพ์')]];
@@ -89,7 +89,7 @@ function loadScript(src, name) {
 }
 async function pdfjs() {
   const lib = await loadScript(`${CDN}pdfjs-dist@3.11.174/build/pdf.min.js`, 'pdfjsLib');
-  if (!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = (`https://cdn.jsdelivr.net/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
+  if (!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = (`/assets/vendor/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
   return lib;
 }
 const base = (n) => (n || 'file').replace(/\.[^./\\]+$/, '');

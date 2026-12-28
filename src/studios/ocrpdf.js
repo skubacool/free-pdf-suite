@@ -1,8 +1,9 @@
 // Searchable PDF from page pictures, in the browser: Tesseract.js reads each picture and
 // writes a one-page PDF (picture + invisible text); the pages are joined with pdf-lib and
 // put back to their real page size. Used by the Scanner and by Batch. No upload: Tesseract
-// and its Thai/English language data come from jsDelivr, like on the OCR tool page.
-const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+// and its Thai/English language data come from this site, like on the OCR tool page.
+import { TESS as TESS_FILES } from '../tools/tess.js';
+const TESS = '/assets/vendor/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 
 function loadScript(src, globalName) {
   if (window[globalName]) return Promise.resolve(window[globalName]);
@@ -17,7 +18,7 @@ function loadScript(src, globalName) {
 /** A reusable reader: const r = await ocrReader('tha+eng', onLog); await r.read(canvas); r.end(); */
 export async function ocrReader(lang = 'tha+eng', onLog) {
   const Tesseract = await loadScript(TESS, 'Tesseract');
-  const worker = await Tesseract.createWorker(lang, 1, { logger: (m) => { if (onLog) onLog(m); } });
+  const worker = await Tesseract.createWorker(lang, 1, { ...TESS_FILES, logger: (m) => { if (onLog) onLog(m); } });
   return {
     async read(canvas, wantPdf = true) {
       const { data } = await worker.recognize(canvas, {}, wantPdf ? { pdf: true } : undefined);

@@ -138,7 +138,7 @@ export function initPdfEditor() {
       cantoo = new Promise((resolve, reject) => {
         const orig = window.PDFLib;
         const sc = document.createElement('script');
-        sc.src = 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib/dist/pdf-lib.min.js';
+        sc.src = '/assets/vendor/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js';
         sc.onload = () => { const lib = window.PDFLib; window.PDFLib = orig; lib && lib !== orig ? resolve(lib) : reject(new Error('Could not load the decryption library.')); };
         sc.onerror = () => { window.PDFLib = orig; cantoo = null; reject(new Error('Could not load the decryption library — check your connection.')); };
         document.head.appendChild(sc);

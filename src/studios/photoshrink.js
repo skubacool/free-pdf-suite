@@ -4,8 +4,8 @@
 //   JPG  -> re-encoded at the highest quality that still saves at least ~10 %, metadata dropped
 //   WebP -> the same, as WebP
 // Every result is compared with the original; the original wins if nothing smaller is found.
-const UPNG_URL = 'https://cdn.jsdelivr.net/npm/upng-js@2.1.0/UPNG.js';
-const PAKO_URL = 'https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js';
+const UPNG_URL = '/assets/vendor/npm/upng-js@2.1.0/UPNG.js';
+const PAKO_URL = '/assets/vendor/npm/pako@1.0.11/dist/pako.min.js';
 const loadScript = (src) => new Promise((res, rej) => { if ([...document.scripts].some((s) => s.src === src)) { const t = setInterval(() => { if ((src === PAKO_URL && window.pako) || (src === UPNG_URL && window.UPNG)) { clearInterval(t); res(); } }, 50); setTimeout(() => clearInterval(t), 15000); return; } const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('The compressor could not be loaded (offline?).')); document.head.appendChild(s); });
 export async function loadUpng() { if (!window.pako) await loadScript(PAKO_URL); if (!window.UPNG) await loadScript(UPNG_URL); return window.UPNG; }
 

@@ -34,7 +34,7 @@ P = {
  'pdf-link-inspector': ('Check and change links in a PDF', 'Lists every link with its page and address, so you can correct or remove it.', ['Choose a PDF', 'Change an address in the list or remove the link', 'Press Save Edited Links and download'], [('Can I check whether a link is safe?', 'You see the real address before you click it. If it does not match the text on the page, do not open it.'), ('Does removing a link remove the text?', 'No. The words stay and can no longer be clicked.'), ('Why is an address on the page not in the list?', 'It may be plain text. Many PDF programs make web addresses clickable even when the file has no link.')]),
  'pdf-dimensions': ('Check and change PDF page sizes', 'Shows the size of every page and makes them all A4, A3, A5, Letter or Legal.', ['Choose a PDF and read the page sizes', 'Pick the new size, scaling and direction', 'Press Resize and download'], [('How do I turn Letter pages into A4?', 'Choose A4 and "Fit & Center". The content is scaled a little and nothing is cut off.'), ('What does "Keep size" do?', 'The content stays the same size and the page around it changes.'), ('Why are my pages different sizes?', 'Files joined from several places often are. Resizing gives every page the same size, which prints better.')]),
 }
-EXTRA = {'markdown-to-pdf': ['<script defer src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>'], 'compare-pdf': ['<script defer src="../assets/js/compare.js?v=1"></script>']}
+EXTRA = {'markdown-to-pdf': ['<script defer src="/assets/vendor/npm/marked@4.3.0/marked.min.js"></script>'], 'compare-pdf': ['<script defer src="../assets/js/compare.js?v=1"></script>']}
 def build():
     for slug, v in P.items():
         if not v: continue

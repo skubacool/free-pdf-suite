@@ -1,8 +1,16 @@
 // Speech to text on this device (module worker). The recording never leaves the computer:
 // only the speech model is downloaded, once, and the browser keeps it.
-import { pipeline, env, WhisperTextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+import { pipeline, env, WhisperTextStreamer } from '/assets/vendor/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 
 env.allowLocalModels = false;
+// The engine's own files: the library names them on jsDelivr, so point the same names at the site's copy.
+// Where the copy lacks them (the big file is left off the Cloudflare mirror) the library's own addresses stay.
+let engine = null;
+const findEngine = () => (engine ||= (async () => {
+  const theirs = env.backends.onnx.wasm.wasmPaths;
+  const ours = Object.fromEntries(Object.entries(theirs || {}).map(([k, u]) => [k, new URL(String(u).replace('https://cdn.jsdelivr.net/npm/', '/assets/vendor/npm/'), self.location.href).href]));
+  if (ours.wasm && (await fetch(ours.wasm, { method: 'HEAD' }).catch(() => null))?.ok) env.backends.onnx.wasm.wasmPaths = ours;
+})());
 let pipe = null, loaded = '';
 const MODELS = {
   quick: { id: 'onnx-community/whisper-base', cpu: 'q8', gpu: { encoder_model: 'fp32', decoder_model_merged: 'q4' } },
@@ -14,6 +22,7 @@ async function load(model, m, gpu) {
   const key = `${model}:${gpu}`;
   if (loaded === key) return;
   if (pipe) { const old = pipe; pipe = null; loaded = ''; try { await old.dispose(); } catch (_) { /* a failed graphics session may not close cleanly */ } }
+  await findEngine();
   const files = {};
   pipe = await pipeline('automatic-speech-recognition', m.id, {
     device: gpu ? 'webgpu' : 'wasm', dtype: gpu ? m.gpu : m.cpu,

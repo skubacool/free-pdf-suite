@@ -118,7 +118,7 @@ async function openFiles(files) {
 async function addQr() {
   const inp = h('input', { class: 'st-input', type: 'text', placeholder: 'https://' });
   if (!(await dialog(T('QR code', 'คิวอาร์โค้ด'), field(T('Web address or text', 'ที่อยู่เว็บหรือข้อความ'), inp))) || !inp.value.trim()) return;
-  await loadScript('https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js');
+  await loadScript('/assets/vendor/npm/qrcode@1.4.4/build/qrcode.min.js');
   const q = window.QRCode.create(inp.value.trim(), { errorCorrectionLevel: 'M' }), n = q.modules.size; let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.modules.data[y * n + x]) d += `M${x} ${y}L${x + 1} ${y}L${x + 1} ${y + 1}L${x} ${y + 1}Z`;
   const g = new F.Group([new F.Rect({ left: 0, top: 0, width: n + 8, height: n + 8, fill: '#ffffff', strokeWidth: 0 }), new F.Path(d, { left: 4, top: 4, fill: '#000000', strokeWidth: 0 })]);

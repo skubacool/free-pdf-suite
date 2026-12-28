@@ -83,10 +83,10 @@ export const loadScript = (src) => scripts[src] || (scripts[src] = new Promise((
   document.head.append(s);
 }));
 export const VENDOR = '/assets/vendor/';
-export async function jszip() { if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'); return window.JSZip; }
+export async function jszip() { if (!window.JSZip) await loadScript('/assets/vendor/npm/jszip@3.10.1/dist/jszip.min.js'); return window.JSZip; }
 export async function pdflib() {
-  if (!window.PDFLib) await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
-  if (!window.fontkit) await loadScript('https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js');
+  if (!window.PDFLib) await loadScript('/assets/vendor/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+  if (!window.fontkit) await loadScript('/assets/vendor/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js');
   return window.PDFLib;
 }
 
@@ -198,7 +198,7 @@ export const readData = (blob) => new Promise((res, rej) => { const r = new File
 export const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(T('This picture could not be opened.', 'เปิดรูปนี้ไม่ได้'))); i.src = src; });
 export async function imageFile(file) {
   if (/\.(heic|heif)$/i.test(file.name) || /hei[cf]/i.test(file.type)) {
-    if (!window.heic2any) await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+    if (!window.heic2any) await loadScript('/assets/vendor/npm/heic2any@0.0.4/dist/heic2any.min.js');
     let b = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.95 }); if (Array.isArray(b)) b = b[0];
     return new File([b], `${baseName(file.name)}.jpg`, { type: 'image/jpeg' });
   }

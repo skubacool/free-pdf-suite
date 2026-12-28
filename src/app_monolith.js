@@ -5,6 +5,7 @@
 import { loadSiteFont, siteFontBytes } from './sitefonts.js';
 import { cutOut, qualityPicker } from './tools/bgremove.js';
 import { csvText, wrapCell, fitColumns } from './tools/sheetpdf.js';
+import { TESS } from './tools/tess.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------- helpers
@@ -12,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
   pdfjsLib.GlobalWorkerOptions.workerSrc =
-    (`https://cdn.jsdelivr.net/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
+    (`/assets/vendor/npm/pdfjs-dist@${(window.pdfjsLib && window.pdfjsLib.version) || '3.11.174'}/build/pdf.worker.min.${parseInt((window.pdfjsLib && window.pdfjsLib.version) || '3', 10) >= 4 ? 'mjs' : 'js'}`);
   const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
 
   const fmtBytes = (n) => {
@@ -39,17 +40,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // Unicode (Thai/CJK) text support: pdf-lib standard fonts cannot encode Unicode, so
   // when text contains Unicode characters we embed Noto Sans Thai or Noto Sans CJK via fontkit.
   // The fonts are fetched once and cached for the session; subsetting keeps the saved PDF small.
-  const UNICODE_FONT_URL = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-thai/NotoSansThai_400Regular.ttf';
-  const CJK_FONT_URL = 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf';
-  const LATIN_FONT_URL = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans/NotoSans_400Regular.ttf';
-  const ARABIC_FONT_URL = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-arabic/NotoSansArabic_400Regular.ttf';
-  const HEBREW_FONT_URL = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-hebrew/NotoSansHebrew_400Regular.ttf';
-  const DEVANAGARI_FONT_URL = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-devanagari/NotoSansDevanagari_400Regular.ttf';
+  const UNICODE_FONT_URL = '/fonts/g/NotoSansThai_400Regular.ttf';
+  const CJK_FONT_URL = '/assets/vendor/fonts/NotoSansCJKsc-Regular.otf';
+  const LATIN_FONT_URL = '/fonts/g/NotoSans_400Regular.ttf';
+  const ARABIC_FONT_URL = '/assets/vendor/fonts/NotoSansArabic_400Regular.ttf';
+  const HEBREW_FONT_URL = '/assets/vendor/fonts/NotoSansHebrew_400Regular.ttf';
+  const DEVANAGARI_FONT_URL = '/assets/vendor/fonts/NotoSansDevanagari_400Regular.ttf';
   // fontkit 1.1.1's Arabic/Indic shapers are transpiled generators referencing a
   // global `regeneratorRuntime` that its UMD bundle does not ship. Without this
   // polyfill they throw 'regeneratorRuntime is not defined' and the tool dies, so
   // it is loaded on demand the first time such a script is used.
-  const REGENERATOR_URL = 'https://cdn.jsdelivr.net/npm/regenerator-runtime@0.14.1/runtime.js';
+  const REGENERATOR_URL = '/assets/vendor/npm/regenerator-runtime@0.14.1/runtime.js';
   const fontBytesCache = {}; // url -> ArrayBuffer
   const parsedFonts = {};    // url -> fontkit font, reused for glyph-coverage checks
 
@@ -1376,7 +1377,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       encryptLibPromise = new Promise((resolve, reject) => {
         const orig = window.PDFLib;
         const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib/dist/pdf-lib.min.js';
+        s.src = '/assets/vendor/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js';
         s.onload = () => {
           const lib = window.PDFLib;
           window.PDFLib = orig;
@@ -1806,7 +1807,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       if (!tessPromise) {
         tessPromise = new Promise((resolve, reject) => {
           const sc = document.createElement('script');
-          sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          sc.src = '/assets/vendor/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
           sc.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR engine failed to initialize.')));
           sc.onerror = () => { tessPromise = null; reject(new Error('Could not load the OCR engine — check your connection and try again.')); };
           document.head.appendChild(sc);
@@ -1854,6 +1855,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         killWorker();
         // Dedicated worker with a logger mapping the lifecycle to readable progress.
         ocrWorker = await Tesseract.createWorker(lang, 1, {
+          ...TESS,
           logger: (m) => {
             if (m.status === 'recognizing text') {
               setStatus('ocr', `Recognizing text ${Math.round((m.progress || 0) * 100)}% — page ${ocrState._page || 1} of ${total}…`);
@@ -2508,7 +2510,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       hideResult('pdf2ppt');
       try {
         setStatus('pdf2ppt', 'Loading PowerPoint engine…');
-        await loadScriptOnce('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js', 'PptxGenJS');
+        await loadScriptOnce('/assets/vendor/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js', 'PptxGenJS');
         const Pptx = window.PptxGenJS || window.pptxgen;
         if (!Pptx) throw new Error('PowerPoint engine failed to initialize.');
         const src = await loadPdfJs(await f.arrayBuffer());
@@ -2572,7 +2574,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       hideResult('pdf2excel');
       try {
         setStatus('pdf2excel', 'Loading spreadsheet engine…');
-        const XLSX = await loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX');
+        const XLSX = await loadScriptOnce('/assets/vendor/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX');
         const src = await loadPdfJs(await f.arrayBuffer());
         const wb = XLSX.utils.book_new();
         let anyText = false;
@@ -2617,7 +2619,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
       hideResult('excel2pdf');
       try {
         setStatus('excel2pdf', 'Loading spreadsheet engine…');
-        const XLSX = await loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX');
+        const XLSX = await loadScriptOnce('/assets/vendor/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX');
         // CSV cells stay exactly as typed: no lost leading zeros, no dates turned into numbers.
         const csv = /\.csv$/i.test(f.name);
         const wb = csv ? XLSX.read(csvText(await f.arrayBuffer()), { type: 'string', raw: true })
@@ -4160,7 +4162,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
             embeddedImage = await out.embedPng(data);
           } else if (ext === 'tiff' || ext === 'tif') {
             // Browsers can't decode TIFF via <img>; use the UTIF decoder (lazy).
-            const UTIF = await loadScriptOnce('https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js', 'UTIF');
+            const UTIF = await loadScriptOnce('/assets/vendor/npm/utif@3.1.0/UTIF.js', 'UTIF');
             const ifds = UTIF.decode(data);
             UTIF.decodeImage(data, ifds[0]);
             const rgba = UTIF.toRGBA8(ifds[0]);
@@ -5019,7 +5021,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   // non-core dependency is a HEIC decoder, lazily loaded the first time an
   // .heic/.heif file is opened. Nothing is ever uploaded — every pixel is
   // processed in this browser tab, matching the rest of the suite.
-  const HEIC_LIB = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+  const HEIC_LIB = '/assets/vendor/npm/heic2any@0.0.4/dist/heic2any.min.js';
   const isHeicFile = (f) => /\.(heic|heif)$/i.test(f.name) || /image\/(heic|heif)/i.test(f.type);
   const isImageFile = (f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name);
 
@@ -5429,7 +5431,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   if ($('#dz-imgocr')) {
     let file = null;
     const loadTesseract = () => window.Tesseract ? Promise.resolve(window.Tesseract)
-      : loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'Tesseract');
+      : loadScriptOnce('/assets/vendor/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'Tesseract');
     setupDropzone('imgocr', ([f]) => {
       if (!f || !isImageFile(f)) { setStatus('imgocr', '❌ Please choose an image file.', 'error'); return; }
       file = f; $('#picked-imgocr').textContent = `Selected: ${f.name}`;
@@ -5442,6 +5444,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
         const Tesseract = await loadTesseract();
         const lang = ($('#lang-imgocr') && $('#lang-imgocr').value) || 'eng';
         const worker = await Tesseract.createWorker(lang, 1, {
+          ...TESS,
           logger: (m) => { if (m.status === 'recognizing text') setStatus('imgocr', `Recognizing text ${Math.round((m.progress || 0) * 100)}%…`); }
         });
         const img = await loadImageEl(file);

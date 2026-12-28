@@ -10,7 +10,7 @@ export function initQRCode() {
   const loadQRLib = () => qrLib || (qrLib = new Promise((resolve, reject) => {
     if (window.QRCode) { resolve(); return; }
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js';
+    script.src = '/assets/vendor/npm/qrcode@1.4.4/build/qrcode.min.js';
     script.onload = resolve;
     script.onerror = () => { qrLib = null; reject(new Error('Could not load the QR code library. Check your connection and try again.')); };
     document.head.appendChild(script);
