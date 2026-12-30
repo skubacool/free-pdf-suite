@@ -8,6 +8,9 @@ remove-image-background image-color-palette favicon-generator watermark-image jp
 merge-pdf split-pdf rotate-pdf delete-pages-pdf organize-pdf compress-pdf compress-pdf-to-size unlock-pdf protect-pdf pdf-to-jpg pdf-to-png pdf-to-webp extract-images-pdf
 reverse-pdf-pages duplicate-pdf-pages interleave-pdf divide-pdf-pages resize-pdf grayscale-pdf invert-pdf-colors flip-mirror-pdf crop-pdf n-up-pdf zip-pdf-files
 remove-pdf-metadata remove-blank-pages pdf-tools photo-tools'''.split())
+# These write text or read fonts. lean_pages copies its script list from a light page, so the library is put back here.
+NEED = set('''add-cover-page add-image-to-pdf change-pdf-bg-color compare-pdf create-booklet-pdf embed-files-in-pdf extract-pdf-attachments html-to-pdf markdown-to-pdf
+pdf-dimensions pdf-form-filler pdf-inspector pdf-link-inspector pdf-to-scanned-look single-long-page split-pdf-horizontally svg-to-pdf xml-to-pdf'''.split())
 n = 0
 for p in [p.replace('\\', '/') for p in glob.glob('**/index.html', recursive=True)]:
     if p.split('/')[0] in ('es', 'id', 'pt', 'vi', 'node_modules', 'scratch'): continue
@@ -16,6 +19,7 @@ for p in [p.replace('\\', '/') for p in glob.glob('**/index.html', recursive=Tru
     if 'app.js?v=' in s:
         has = FONT in s
         if slug == '' or slug in LIGHT: s = re.sub(r'[ \t]*<script[^>]*fontkit\.umd\.min\.js"[^>]*></script>\r?\n?', '', s)
-        elif not has and p.startswith("th/") and FONT in open(f"{slug}/index.html", encoding="utf8").read(): s = re.sub(r'(<script defer src="[^"]*app\.js\?v=)', lambda m: f'<script defer src="{FONT}"></script>\n  {m[1]}', s, count=1)
+        elif not has and (slug in NEED or p.startswith("th/")) and (slug in NEED or FONT in open(f"{slug}/index.html", encoding="utf8").read()): s = re.sub(r'(<script defer src="[^"]*app\.js\?v=)', lambda m: f'<script defer src="{FONT}"></script>\n  {m[1]}', s, count=1)
     if s != raw: open(p, 'w', encoding='utf8', newline='').write(s); n += 1
+for x in NEED: assert FONT in open(f'{x}/index.html', encoding='utf8').read(), x
 print(n, 'pages made lighter')

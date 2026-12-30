@@ -4642,6 +4642,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
 
         setStatus('xml2pdf', 'Generating PDF report…');
         const out = await PDFDocument.create();
+        if (typeof fontkit === 'undefined') await loadScriptOnce('/assets/vendor/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js', 'fontkit');
         out.registerFontkit(fontkit);
         
         const fontReg = await out.embedFont(StandardFonts.Helvetica);
