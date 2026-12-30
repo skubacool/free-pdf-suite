@@ -2,6 +2,7 @@
 // background worker (so the page never freezes), with per-file progress, pause, retry and
 // a ZIP of the results. Steps that need pdf.js or Tesseract (pages to pictures, OCR) run on
 // the page but one file at a time. Nothing is uploaded.
+import { moreLangs } from '../tools/tess.js';
 import { shelfAdd, shelfList, shelfFile, takeShelfParam, openInStudio, fmtBytes, kindOf } from '../shelf.js';
 import { pagesToSearchablePdf } from './ocrpdf.js';
 
@@ -24,7 +25,7 @@ export const STEPS = {
   'pdf.removeannots': { kind: 'pdf', label: t('Remove comments and markups', 'ลบคอมเมนต์และไฮไลต์'), params: [{ k: 'keepLinks', label: t('Keep links', 'เก็บลิงก์ไว้'), type: 'check', def: true }] },
   'pdf.cleanmeta': { kind: 'pdf', label: t('Remove hidden details (author, title…)', 'ลบข้อมูลแฝง (ผู้เขียน ชื่อเรื่อง…)'), params: [] },
   'pdf.setmeta': { kind: 'pdf', label: t('Set title and author', 'ตั้งชื่อเรื่องและผู้เขียน'), params: [{ k: 'title', label: t('Title ({name} = file name)', 'ชื่อเรื่อง ({name} = ชื่อไฟล์)'), type: 'text', def: '{name}' }, { k: 'author', label: t('Author', 'ผู้เขียน'), type: 'text', def: '' }] },
-  'pdf.ocr': { kind: 'pdf', main: true, label: t('Make text searchable (OCR)', 'ทำให้ค้นหาข้อความได้ (OCR)'), help: t('Reads scanned pages. Slow: about 5–15 s a page.', 'อ่านหน้าที่สแกน ใช้เวลาประมาณ 5–15 วินาทีต่อหน้า'), params: [{ k: 'lang', label: t('Language', 'ภาษา'), type: 'select', opts: [['tha+eng', 'ไทย + English'], ['eng', 'English'], ['tha', 'ไทย']], def: 'tha+eng' }] },
+  'pdf.ocr': { kind: 'pdf', main: true, label: t('Make text searchable (OCR)', 'ทำให้ค้นหาข้อความได้ (OCR)'), help: t('Reads scanned pages. Slow: about 5–15 s a page.', 'อ่านหน้าที่สแกน ใช้เวลาประมาณ 5–15 วินาทีต่อหน้า'), params: [{ k: 'lang', label: t('Language', 'ภาษา'), type: 'select', opts: [['tha+eng', 'ไทย + English'], ['eng', 'English'], ['tha', 'ไทย'], ...moreLangs()], def: 'tha+eng' }] },
   'pdf.toimages': { kind: 'pdf', main: true, label: t('Pages to pictures', 'แปลงหน้าเป็นรูป'), params: [{ k: 'format', label: t('Format', 'ชนิด'), type: 'select', opts: [['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WebP']], def: 'jpg' }, { k: 'scale', label: t('Size', 'ขนาด'), type: 'select', opts: [[1.5, t('Screen', 'จอ')], [2, t('Standard', 'มาตรฐาน')], [3, t('Large', 'ใหญ่')]], def: 2 }] },
   'pdf.protect': { kind: 'pdf', label: t('Protect with a password', 'ใส่รหัสผ่าน'), params: [{ k: 'user', label: t('Password to open', 'รหัสผ่านเปิดไฟล์'), type: 'password', def: '' }, { k: 'allowPrint', label: t('Allow printing', 'อนุญาตให้พิมพ์'), type: 'check', def: true }, { k: 'allowCopy', label: t('Allow copying text', 'อนุญาตให้คัดลอก'), type: 'check', def: false }] },
   'img.resize': { kind: 'image', label: t('Resize pictures', 'ปรับขนาดรูป'), params: [{ k: 'mode', label: t('How', 'วิธี'), type: 'select', opts: [['fit', t('Fit inside a box', 'ให้พอดีกรอบ')], ['percent', t('Percent', 'เปอร์เซ็นต์')]], def: 'fit' }, { k: 'width', label: t('Max width (px)', 'กว้างสุด (px)'), type: 'number', def: 1600, when: { mode: 'fit' } }, { k: 'height', label: t('Max height (px)', 'สูงสุด (px)'), type: 'number', def: 1600, when: { mode: 'fit' } }, { k: 'percent', label: '%', type: 'number', def: 50, when: { mode: 'percent' } }] },

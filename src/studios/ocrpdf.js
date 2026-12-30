@@ -27,7 +27,7 @@ export async function ocrReader(lang = 'tha+eng', onLog) {
     async confidence(canvas) {
       const { data } = await worker.recognize(canvas);
       // letters in confidently read real words: upside-down or sideways text gives few
-      const good = (data.words || []).filter((w) => w.confidence >= 70 && /[A-Za-z\u0E00-\u0E7F0-9]{2,}/.test(w.text)).reduce((n, w) => n + w.text.length, 0);
+      const good = (data.words || []).filter((w) => w.confidence >= 70 && (/[\p{L}\p{M}\p{N}]{2,}/u.test(w.text) || /[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(w.text))).reduce((n, w) => n + w.text.length, 0);
       return { confidence: data.confidence || 0, words: (data.words || []).length, good };
     },
     end() { try { worker.terminate(); } catch (_) { /* already gone */ } },

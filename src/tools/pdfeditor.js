@@ -32,6 +32,7 @@ import { inspectPdf, cleanPdf, reportHtml } from './pesecurity.js';
 import { STAMPS, drawStamp, todayIso, loadStampFont, stampDate } from './pestamp.js';
 import { checkSignatures } from './pesig.js';
 import { shelfAdd, takeShelfParam, openInStudio } from '../shelf.js';
+import { offerShare } from '../sharefile.js';
 import { listRecent, getRecent, putRecent, removeRecent, clearRecent, findRecentId, recentEnabled, setRecentEnabled } from './perecent.js';
 
 const NUMERIC = /^[\s\d,.\-+%()฿$]+(บาท|THB|Baht)?\s*$/i;
@@ -2778,6 +2779,7 @@ export function initPdfEditor() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    offerShare(blob, name);
   }
   async function save(as = false) {
     await endEdit(true); await queue;

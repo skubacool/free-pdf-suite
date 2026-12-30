@@ -24,6 +24,7 @@ const ENTRIES = {
   'thaiui': 'src/studios/thaiui.js',
   'everyday': 'src/studios/everyday.js',
   'everyday-files': 'src/studios/everyday-files.js',
+  'forms': 'src/studios/forms.js',
   'imgopt': 'src/studios/imgopt.js',
   'imgopt-worker': 'src/studios/imgopt-worker.js',
 };

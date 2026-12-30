@@ -41,6 +41,12 @@ Krub (12 files) - SIL Open Font License 1.1
   Copyright 2018 The Krub Project Authors (https://github.com/cadsondemak/Krub)
 Lato (10 files) - SIL Open Font License 1.1
   Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic with Reserved Font Name "Lato". Licensed under the SIL Open Font License, Version 1.1.
+Arimo (2 files) - SIL Open Font License 1.1
+  Copyright 2020 The Arimo Project Authors (https://github.com/googlefonts/arimo). Letters outside Latin, Greek and Cyrillic, and layout tables, removed.
+Carlito (2 files) - SIL Open Font License 1.1
+  Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito). Letters outside Latin, Greek and Cyrillic, and layout tables, removed.
+Tinos (2 files) - SIL Open Font License 1.1
+  Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos). Letters outside Latin, Greek and Cyrillic, and layout tables, removed.
 Lora (8 files) - SIL Open Font License 1.1
   Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
 Maitree (6 files) - SIL Open Font License 1.1

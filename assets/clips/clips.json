@@ -1,0 +1,22 @@
+{
+ "compress-image-en": 14.3,
+ "compress-image-th": 14.3,
+ "compress-pdf-en": 14.8,
+ "compress-pdf-th": 14.8,
+ "jpg-to-pdf-en": 14.8,
+ "jpg-to-pdf-th": 14.8,
+ "merge-pdf-en": 14.8,
+ "merge-pdf-th": 14.8,
+ "pdf-to-word-en": 14.8,
+ "pdf-to-word-th": 14.8,
+ "powerpoint-to-pdf-en": 14.2,
+ "powerpoint-to-pdf-th": 14.2,
+ "promptpay-qr-en": 15.3,
+ "promptpay-qr-th": 15.3,
+ "quotation-invoice-maker-en": 20.0,
+ "quotation-invoice-maker-th": 20.0,
+ "sign-pdf-en": 19.1,
+ "sign-pdf-th": 19.1,
+ "withholding-tax-certificate-en": 20.8,
+ "withholding-tax-certificate-th": 20.8
+}

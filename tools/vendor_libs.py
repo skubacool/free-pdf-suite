@@ -37,6 +37,16 @@ PACKAGES = {
 FLAT = {
     ('@tesseract.js-data/eng@1.0.0', '4.0.0_best_int/eng.traineddata.gz'): 'assets/vendor/tessdata/eng.traineddata.gz',
     ('@tesseract.js-data/tha@1.0.0', '4.0.0_best_int/tha.traineddata.gz'): 'assets/vendor/tessdata/tha.traineddata.gz',
+    ('@tesseract.js-data/chi_sim@1.0.0', '4.0.0_best_int/chi_sim.traineddata.gz'): 'assets/vendor/tessdata/chi_sim.traineddata.gz',
+    ('@tesseract.js-data/chi_tra@1.0.0', '4.0.0_best_int/chi_tra.traineddata.gz'): 'assets/vendor/tessdata/chi_tra.traineddata.gz',
+    ('@tesseract.js-data/jpn@1.0.0', '4.0.0_best_int/jpn.traineddata.gz'): 'assets/vendor/tessdata/jpn.traineddata.gz',
+    ('@tesseract.js-data/kor@1.0.0', '4.0.0_best_int/kor.traineddata.gz'): 'assets/vendor/tessdata/kor.traineddata.gz',
+    ('@tesseract.js-data/deu@1.0.0', '4.0.0_best_int/deu.traineddata.gz'): 'assets/vendor/tessdata/deu.traineddata.gz',
+    ('@tesseract.js-data/fra@1.0.0', '4.0.0_best_int/fra.traineddata.gz'): 'assets/vendor/tessdata/fra.traineddata.gz',
+    ('@tesseract.js-data/spa@1.0.0', '4.0.0_best_int/spa.traineddata.gz'): 'assets/vendor/tessdata/spa.traineddata.gz',
+    ('@tesseract.js-data/por@1.0.0', '4.0.0_best_int/por.traineddata.gz'): 'assets/vendor/tessdata/por.traineddata.gz',
+    ('@tesseract.js-data/ind@1.0.0', '4.0.0_best_int/ind.traineddata.gz'): 'assets/vendor/tessdata/ind.traineddata.gz',
+    ('@tesseract.js-data/vie@1.0.0', '4.0.0_best_int/vie.traineddata.gz'): 'assets/vendor/tessdata/vie.traineddata.gz',
     ('@expo-google-fonts/noto-sans-arabic@0.4.3', '400Regular/NotoSansArabic_400Regular.ttf'): 'assets/vendor/fonts/NotoSansArabic_400Regular.ttf',
     ('@expo-google-fonts/noto-sans-hebrew@0.4.1', '400Regular/NotoSansHebrew_400Regular.ttf'): 'assets/vendor/fonts/NotoSansHebrew_400Regular.ttf',
     # TrueType, not the OpenType original: pdf-lib cannot index that format and the letters came out blank

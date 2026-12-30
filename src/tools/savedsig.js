@@ -5,9 +5,9 @@ const KEY = 'upmypdf-signature'; // listed and removable on the My data page
 export const savedSignature = () => { try { const v = localStorage.getItem(KEY) || ''; return v.startsWith('data:image/png') ? v : ''; } catch (_) { return ''; } };
 
 // empty margins cut off and no larger than it needs to be
-async function tidy(url) {
+export async function tidy(url, w = 800, h = 400) {
   const img = new Image(); img.src = url; await img.decode();
-  const s = Math.min(1, 800 / img.naturalWidth, 400 / img.naturalHeight);
+  const s = Math.min(1, w / img.naturalWidth, h / img.naturalHeight);
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, c.width, c.height);
   const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
@@ -17,6 +17,8 @@ async function tidy(url) {
   t.getContext('2d').drawImage(c, x0 - 4, y0 - 4, t.width, t.height, 0, 0, t.width, t.height);
   return t.toDataURL('image/png');
 }
+
+export const saveSignature = async (url) => { try { localStorage.setItem(KEY, await tidy(url)); return true; } catch (_) { return false; } };
 
 /** Adds "use my saved signature" and "save this signature" just before `before`.
     `use(dataUrl)` puts the saved one to work; call `keep(dataUrl)` when a signature is applied. */

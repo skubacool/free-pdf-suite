@@ -10,18 +10,18 @@ import * as R from './rules.js';
 
 const MM = 96 / 25.4, PT = 96 / 72;
 /** A page to draw on, in millimetres and points. */
-function sheet(F, w, hh, font = 'Sarabun') {
+export function sheet(F, w, hh, font = 'Sarabun') {
   const c = new F.StaticCanvas(undefined, { width: w * MM, height: hh * MM, backgroundColor: '#fff', renderOnAddRemove: false });
   const text = (t, x, y, wd, size, o = {}) => { const b = new F.ThaiBox(String(t) || ' ', { left: x * MM, top: y * MM, width: wd * MM, fontSize: size * PT, fontFamily: o.font || font, fontWeight: o.bold ? 'bold' : 'normal', fill: o.color || '#12233F', textAlign: o.align || 'left', lineHeight: o.lh || 1.15 }); if (o.one) { let s = b.fontSize; while ((b.textLines.length > 1 || b.width > wd * MM + 1) && s > 5) { s -= 0.5; b.set({ fontSize: s, width: wd * MM }); b.initDimensions(); } } c.add(b); return b.height / MM; };
   const rect = (x, y, wd, ht, o = {}) => c.add(new F.Rect({ left: x * MM, top: y * MM, width: wd * MM, height: ht * MM, fill: o.fill || 'transparent', stroke: o.stroke || null, strokeWidth: o.stroke ? (o.sw || 0.75) : 0 }));
   const picture = (im, x, y, wd, ht, al = 'left') => { const k = Math.min((wd * MM) / im.naturalWidth, (ht * MM) / im.naturalHeight), i = new F.FabricImage(im, { scaleX: k, scaleY: k, top: y * MM }); i.set({ left: x * MM + (al === 'right' ? wd * MM - im.naturalWidth * k : 0) }); c.add(i); };
   return { c, w, h: hh, text, rect, picture, line: (x, y, wd, col = '#C9D2DE', t = 0.25) => rect(x, y, wd, t, { fill: col }), page: () => ({ canvas: c, w: w * MM, h: hh * MM, bg: '#ffffff' }) };
 }
-const measure = (F, t, wd, size, bold, font = 'Sarabun') => new F.ThaiBox(String(t) || ' ', { width: wd * MM, fontSize: size * PT, fontFamily: font, fontWeight: bold ? 'bold' : 'normal', lineHeight: 1.15 }).height / MM;
-async function save(sheets, name) { const p = progress(T('Making the PDF', 'กำลังสร้าง PDF')); try { const gen = function* () { for (const s of sheets) { s.c.renderAll(); yield s.page(); s.c.dispose(); } }; download(new Blob([await toPdf(gen(), { title: name })], { type: 'application/pdf' }), `${name}.pdf`); } catch (e) { fail(e); } finally { p.close(); } }
+export const measure = (F, t, wd, size, bold, font = 'Sarabun') => new F.ThaiBox(String(t) || ' ', { width: wd * MM, fontSize: size * PT, fontFamily: font, fontWeight: bold ? 'bold' : 'normal', lineHeight: 1.15 }).height / MM;
+export async function save(sheets, name) { const p = progress(T('Making the PDF', 'กำลังสร้าง PDF')); try { const gen = function* () { for (const s of sheets) { s.c.renderAll(); yield s.page(); s.c.dispose(); } }; download(new Blob([await toPdf(gen(), { title: name })], { type: 'application/pdf' }), `${name}.pdf`); } catch (e) { fail(e); } finally { p.close(); } }
 /** Preview pictures of finished sheets. */
-function preview(host, sheets, many = 3) { host.replaceChildren(...sheets.slice(0, many).map((s, i) => { s.c.renderAll(); return h('img', { src: s.c.toDataURL({ multiplier: 1.3 }), alt: `${T('Page', 'หน้า')} ${i + 1}` }); })); sheets.forEach((s) => s.c.dispose()); }
-const later = (f, ms = 250) => { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; };
+export function preview(host, sheets, many = 3) { host.replaceChildren(...sheets.slice(0, many).map((s, i) => { s.c.renderAll(); return h('img', { src: s.c.toDataURL({ multiplier: 1.3 }), alt: `${T('Page', 'หน้า')} ${i + 1}` }); })); sheets.forEach((s) => s.c.dispose()); }
+export const later = (f, ms = 250) => { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; };
 
 // ---- quotation, invoice, receipt ----
 const KINDS = { quote: ['Quotation', 'ใบเสนอราคา', 'QT'], invoice: ['Invoice', 'ใบแจ้งหนี้', 'INV'], tax: ['Tax Invoice / Receipt', 'ใบกำกับภาษี / ใบเสร็จรับเงิน', 'TX'], receipt: ['Receipt', 'ใบเสร็จรับเงิน', 'RE'], bill: ['Billing Note', 'ใบวางบิล', 'BL'], delivery: ['Delivery Note', 'ใบส่งของ', 'DN'], po: ['Purchase Order', 'ใบสั่งซื้อ', 'PO'] };

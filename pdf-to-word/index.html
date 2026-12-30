@@ -81,7 +81,7 @@
 
   <link rel="preload" href="/fonts/ui/IBMPlexSansThai-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/ui/IBMPlexSansThai-700.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/tailwind.css?v=12" />
+  <link rel="stylesheet" href="/tailwind.css?v=13" />
   <style>
     ::selection { background:#1F5FBF; color:#fff; }
     .ad-box { border:1px solid #E2E8F0; background:#F8FAFC; position:relative; }
@@ -122,10 +122,9 @@
 
   <script defer src="/assets/vendor/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script type="module" src="../assets/js/pdfjs4.js"></script>
-  <script defer src="/assets/vendor/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <script defer src="/assets/vendor/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="/assets/vendor/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-  <script defer src="../app.js?v=58"></script>
+  <script defer src="../app.js?v=59"></script>
   <script type="module" src="../nhost.js"></script>
 </head>
 
@@ -724,6 +723,9 @@
             </div>
           </div>
 
+          <!-- clip --><section class="mt-10"><h2 class="text-2xl font-bold">See how in 15 seconds</h2>
+          <video class="mt-4 w-full rounded-xl border border-slate-200" style="max-width:720px;aspect-ratio:8/5;background:#EEF2F7" controls muted playsinline preload="none" width="960" height="600" poster="/assets/clips/pdf-to-word-en.webp?v=1" aria-label="How to use PDF to Word"><source src="/assets/clips/pdf-to-word-en.mp4?v=1" type="video/mp4" /></video></section>
+          <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "How to use PDF to Word", "description": "Extract PDF text into an editable Word file.", "thumbnailUrl": "https://upmypdf.com/assets/clips/pdf-to-word-en.webp", "uploadDate": "2026-12-30T00:00:00+07:00", "duration": "PT15S", "contentUrl": "https://upmypdf.com/assets/clips/pdf-to-word-en.mp4", "inLanguage": "en"}</script><!-- /clip -->
           <article class="mt-10 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
             <h2 class="text-2xl font-bold">What PDF to Word Can — and Can't — Do</h2>
             <p class="mt-4 text-slate-600 leading-relaxed">PDF was designed to be a final, fixed format, which is exactly why getting editable text back out of it is genuinely useful: you can reuse a paragraph from a report, update an old quote, or quote a contract clause without retyping it. This tool rebuilds each page as a real Word (.docx) document: paragraphs with the original font family, size, weight and colour, aligned columns as real tables, and pictures placed in reading order. It does not attempt a pixel-perfect clone, because PDF and Word lay text out in fundamentally different ways. Multi-column page layouts, text boxes and table borders are simplified, so expect a clean, editable draft rather than an identical copy.</p>

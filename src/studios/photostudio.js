@@ -3,6 +3,7 @@
 // adjustments with curves, levels and a histogram (WebGL, CPU fallback); brush, eraser,
 // clone, heal, selections (rectangle, ellipse, lasso, magic wand); crop, resize, rotate;
 // undo/redo; export to PNG/JPG/WebP/PDF; projects saved as .upphoto files or to the shelf.
+import { offerShare } from '../sharefile.js';
 import { loadSiteFont, fontOptions } from '../sitefonts.js';
 import { BLENDS, BLEND_NAMES, mk, clone, defaultAdjust, isIdentity, buildLuts, adjustPixels, histogram, magicWand, maskBounds, healDab, fitPixels, curveTable } from './photoengine.js';
 import { glAdjust } from './photogl.js';
@@ -967,7 +968,7 @@ export function initPhotoStudio(host) {
     const w = d.querySelector('#ps-rw'), h = d.querySelector('#ps-rh'), lk = d.querySelector('#ps-rlock'); const ar = st.doc.w / st.doc.h;
     w.oninput = () => { if (lk.checked) h.value = Math.max(1, Math.round(w.value / ar)); }; h.oninput = () => { if (lk.checked) w.value = Math.max(1, Math.round(h.value * ar)); };
   }
-  const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.parentNode && a.parentNode.removeChild(a); }, 4000); };
+  const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.parentNode && a.parentNode.removeChild(a); }, 4000); offerShare(blob, name); };
   const toBlob = (c, type, q) => new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error(t('The picture could not be saved (too large for this device?).', 'บันทึกรูปไม่ได้ (อาจใหญ่เกินสำหรับอุปกรณ์นี้)')))), type, q));
   function fullComposite() {
     // full size: adjustments on the CPU when the picture is larger than the graphics chip allows

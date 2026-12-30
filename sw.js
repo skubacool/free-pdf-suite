@@ -4,15 +4,15 @@
  *    deploy is picked up immediately; fall back to cache only when offline.
  *  - libraries (the site's copies and jsdelivr, version-pinned): cache-first for speed/offline.
  * This avoids the classic PWA trap where cache-first serves stale app.js forever. */
-const CACHE = 'upmypdf-v16';
+const CACHE = 'upmypdf-v17';
 const CORE = [
   '/',
   '/offline.html',
-  '/app.js?v=58',
-  '/tailwind.css?v=12',
+  '/app.js?v=59',
+  '/tailwind.css?v=13',
   '/assets/js/consent.js?v=1',
   '/assets/home.css?v=1',
-  '/assets/icons.svg?v=1',
+  '/assets/icons.svg?v=2',
   '/fonts/ui/IBMPlexSansThai-400.woff2',
   '/fonts/ui/IBMPlexSansThai-700.woff2',
   '/manifest.webmanifest',
@@ -20,11 +20,7 @@ const CORE = [
   '/icon-192.png',
   '/apple-touch-icon.png',
   '/assets/vendor/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-  '/assets/vendor/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-  '/assets/vendor/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
-  '/assets/vendor/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',
   '/assets/vendor/npm/jszip@3.10.1/dist/jszip.min.js',
-  '/assets/vendor/npm/mammoth@1.6.0/mammoth.browser.min.js',
 ];
 // Tools that need no connection at all: kept on the device after the first visit (see src/topbar.js).
 const LIGHT = ['baht-text', 'tax-calculator', 'date-calculator', 'land-area-converter', 'thai-keyboard-fixer', 'text-tools', 'loan-calculator', 'percentage-calculator', 'unit-converter', 'password-generator', 'income-tax-calculator', 'overtime-severance-calculator', 'electricity-cost-calculator', 'fuel-cost-calculator', 'random-picker', 'online-timer', 'meeting-time-planner', 'savings-calculator', 'gpa-calculator', 'bmi-calculator'];
@@ -33,7 +29,7 @@ const keep = (u) => fetch(new Request(u, { mode: u.startsWith('http') ? 'cors' :
 self.addEventListener('message', (e) => {
   const l = e.data && e.data.keep; if (l !== 'en' && l !== 'th') return;
   const p = l === 'th' ? '/th/' : '/';
-  e.waitUntil((async () => { for (const u of [p, `/assets/tools-${l}.json?v=1`, '/assets/studio.css?v=2', '/assets/apps.css?v=4', '/assets/js/everyday.js?v=2', '/assets/js/pdfjs4.js', ...LIGHT.map((x) => `${p}${x}/`)]) if (!(await caches.match(u))) await keep(u); })());
+  e.waitUntil((async () => { for (const u of [p, `/assets/tools-${l}.json?v=2`, '/assets/studio.css?v=2', '/assets/apps.css?v=5', '/assets/js/everyday.js?v=3', '/assets/js/pdfjs4.js', ...LIGHT.map((x) => `${p}${x}/`)]) if (!(await caches.match(u))) await keep(u); })());
 });
 
 self.addEventListener('install', (e) => {
@@ -56,6 +52,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.startsWith('/assets/clips/')) return; // short videos are played in pieces: leave them to the browser
 
   // Version-pinned CDN libraries are immutable — cache-first.
   if (url.host === 'cdn.jsdelivr.net' || url.pathname.startsWith('/assets/vendor/npm/')) {

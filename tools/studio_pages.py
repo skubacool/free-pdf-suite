@@ -169,7 +169,7 @@ def batch_page(lang):
   </dialog>
 </main>
 {footer(lang, depth)}
-<script src="{up}assets/js/batch.js?v=1"></script>
+<script src="{up}assets/js/batch.js?v=4"></script>
 </body>
 </html>
 """

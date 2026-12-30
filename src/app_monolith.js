@@ -5,7 +5,8 @@
 import { loadSiteFont, siteFontBytes } from './sitefonts.js';
 import { cutOut, qualityPicker } from './tools/bgremove.js';
 import { csvText, wrapCell, fitColumns } from './tools/sheetpdf.js';
-import { TESS } from './tools/tess.js';
+import { TESS, fillLangs } from './tools/tess.js';
+import { shareButton } from './sharefile.js';
 import { mixedFonts } from './tools/mixfont.js';
 import { subsetFont } from './tools/hbsubset.js';
 
@@ -103,7 +104,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return (await mixedFonts(String(text), (s) => oneFont(doc, s), font)).asFont();
   };
   const oneFont = async (doc, text = '') => {
-    if (typeof fontkit === 'undefined') throw new Error('Font engine still loading - please try again in a moment.');
+    // pages that rarely write text do not load it up front (tools/slim.py)
+    if (typeof fontkit === 'undefined') await loadScriptOnce('/assets/vendor/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js', 'fontkit');
     doc.registerFontkit(fontkit);
     const pick = SCRIPT_FONTS.find((f) => f.test(text)) || SCRIPT_FONTS[SCRIPT_FONTS.length - 1];
     if (pick.needsShaper && typeof regeneratorRuntime === 'undefined') {
@@ -392,6 +394,12 @@ document.addEventListener('DOMContentLoaded', () => {
         b.addEventListener('click', () => { hideResult(tool); const dz = document.getElementById(`dz-${tool}`); if (dz) dz.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
         dl.insertAdjacentElement('afterend', b);
       }
+    }
+    if (res) {
+      res.querySelectorAll('.up-share').forEach((b) => b.remove());
+      const dl = res.querySelector('[id^="dl-"]'), r = results[tool];
+      const s = dl && r && shareButton(r.blob, r.filename, 'btn border border-brand-600 text-brand-700 rounded-xl px-5 py-3 font-semibold hover:bg-brand-50');
+      if (s) dl.insertAdjacentElement('afterend', s);
     }
     chainButtons(tool);
   }
@@ -983,7 +991,8 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
     hideResult('word2pdf');
     try {
       setStatus('word2pdf', 'Reading document…');
-      const { value: html } = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() });
+      await loadScriptOnce('/assets/vendor/npm/mammoth@1.6.0/mammoth.browser.min.js', 'mammoth');
+      const { value: html } = await window.mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() });
       const dom = new DOMParser().parseFromString(html, 'text/html');
 
       const blocks = [];
@@ -1814,6 +1823,8 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   // ================================================================== OCR
   // Extracts text from scanned PDFs with Tesseract.js, loaded on demand and run
   // through a dedicated Web Worker that is explicitly terminated after the job.
+  fillLangs($('#lang-ocr'));
+  fillLangs($('#lang-imgocr'));
   if ($('#dz-ocr')) {
     const ocrState = { file: null };
     let tessPromise = null;
@@ -4631,6 +4642,7 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
 
         setStatus('xml2pdf', 'Generating PDF report…');
         const out = await PDFDocument.create();
+        if (typeof fontkit === 'undefined') await loadScriptOnce('/assets/vendor/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js', 'fontkit');
         out.registerFontkit(fontkit);
         
         const fontReg = await out.embedFont(StandardFonts.Helvetica);
