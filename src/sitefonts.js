@@ -13,6 +13,8 @@ export const SITE_FONTS = [
   N('THKodchasal', 'TH Kodchasal'), N('THMaliGrade6', 'TH Mali Grade 6'), N('THChakraPetch', 'TH Chakra Petch'), N('THBaijam', 'TH Baijam'), N('THFahkwang', 'TH Fahkwang'), N('CSChatThai', 'CS ChatThai', 'otf'), N('CSChatThaiUI', 'CS ChatThai UI', 'otf'),
   E('Inter', 'Inter'), E('Roboto', 'Roboto'), E('RobotoCondensed', 'Roboto Condensed'), E('OpenSans', 'Open Sans'), E('NotoSans', 'Noto Sans'), E('Montserrat', 'Montserrat'), E('Poppins', 'Poppins'), E('Lato', 'Lato'), E('Nunito', 'Nunito'), E('Raleway', 'Raleway'),
   E('Rubik', 'Rubik'), E('WorkSans', 'Work Sans'), E('SourceSans3', 'Source Sans 3'), E('PTSans', 'PT Sans'), E('Oswald', 'Oswald'), E('PlayfairDisplay', 'Playfair Display'), E('Lora', 'Lora'),
+  // Same letter widths as the usual office fonts, for files that name those fonts (PowerPoint to PDF). Not in any menu.
+  ...['Carlito', 'Arimo', 'Tinos'].map((id) => G(id, id, { thai: false, group: 'match' })),
 ];
 export const THAI_RANGE = 'U+0E00-0E7F';
 export const THAI_FALLBACK = 'Sarabun'; // Thai typed in an English font is always drawn in this one

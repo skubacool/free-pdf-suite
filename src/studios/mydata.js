@@ -68,7 +68,7 @@ const LS_LABELS = {
   'upmypdf-shelf-off': ['Shelf switched off', 'ปิดชั้นเก็บไฟล์'], upmypdf_ad_turn: ['Which house ad was shown last (this tab)', 'โฆษณาที่แสดงล่าสุด (แท็บนี้)'],
 };
 const KV_LABELS = {
-  brand: ['Brand kit', 'ชุดแบรนด์'], design: ['Unfinished design', 'งานออกแบบที่ยังไม่เสร็จ'], 'docs-draft': ['Document draft (invoice, receipt…)', 'ร่างเอกสาร (ใบแจ้งหนี้ ใบเสร็จ…)'],
+  brand: ['Brand kit', 'ชุดแบรนด์'], design: ['Unfinished design', 'งานออกแบบที่ยังไม่เสร็จ'], 'wht-draft': ['Withholding tax certificate draft', 'ร่างหนังสือรับรองหัก ณ ที่จ่าย'], 'forms-draft': ['Office form draft', 'ร่างแบบฟอร์มสำนักงาน'], 'resume-draft': ['Resume draft', 'ร่างเรซูเม่'], 'docs-draft': ['Document draft (invoice, receipt…)', 'ร่างเอกสาร (ใบแจ้งหนี้ ใบเสร็จ…)'],
   'parcel-from': ['Sender on parcel labels', 'ผู้ส่งบนใบปะหน้าพัสดุ'], imgopt: ['Image Optimizer settings', 'การตั้งค่าย่อรูปสำหรับเว็บ'],
 };
 const kvLabel = (k) => { const l = KV_LABELS[k] || (/design|auto/i.test(k) ? KV_LABELS.design : 0); return /^handoff:/.test(k) ? (TH ? 'ไฟล์ที่รอเปิด' : 'Waiting to open') : l ? l[TH ? 1 : 0] : k; };

@@ -1,5 +1,6 @@
 // Shared parts of the creative studios (design, video, audio, recorder, subtitles, vector,
 // photo developer, brand kit): language, small DOM helpers, fonts, brand kit, file hand-over.
+import { offerShare } from '../sharefile.js';
 import { SITE_FONTS, siteFont, siteFontBytes, loadSiteFont, fontOptions, THAI_RANGE, THAI_FALLBACK } from '../sitefonts.js';
 import { openInStudio } from '../shelf.js';
 
@@ -93,6 +94,7 @@ export async function pdflib() {
 export function download(blob, name) {
   const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  offerShare(blob, name);
 }
 export const baseName = (n) => (n || 'file').replace(/\.[^.]+$/, '');
 export const safeName = (n) => (n || 'file').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 120) || 'file';

@@ -46,7 +46,7 @@ export async function toPdf(pages, { title = '', bleed = 0, scale = 0.75 } = {})
     images.set(src, im); return im;
   };
 
-  for (const pg of pages) {
+  for await (const pg of pages) {
     const page = doc.addPage([(pg.w + bleed * 2) * scale, (pg.h + bleed * 2) * scale]);
     if (bleed) page.setTrimBox(bleed * scale, bleed * scale, pg.w * scale, pg.h * scale);
     const H = page.getHeight(), put = (...s) => page.pushOperators(...s.map(op)), base = [scale, 0, 0, -scale, bleed * scale, H - bleed * scale];

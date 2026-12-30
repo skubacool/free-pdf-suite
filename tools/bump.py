@@ -5,6 +5,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 import build_home as B
 EXTRA = ['studio', 'my-data', 'pdf-workspace', 'free-adobe-acrobat-alternative', 'free-ilovepdf-alternative', 'free-smallpdf-alternative']
 FILES = {'app[.]js': B.V['app'], 'tailwind[.]css': B.V['tailwind'], 'apps[.]css': 4}
+# Built tools in assets/js: raise the number here whenever the built file changes, so browsers fetch the new one.
+STUDIO = {'audio': 4, 'brandkit': 3, 'design': 4, 'everyday-files': 3, 'everyday': 3, 'forms': 1, 'hub': 2, 'imgopt': 4, 'mydata': 6, 'photodev': 4, 'photostudio': 5, 'recorder': 3, 'subtitles': 4, 'vector': 4, 'video': 4}
+FILES.update({f'/assets/js/{n}[.]js': v for n, v in STUDIO.items()})
 SUB = [os.path.dirname(p).replace('\\', '/') for t in B.CAT for p in glob.glob(t['slug'] + '/*/index.html')]  # e.g. compress-pdf/under-2mb
 changed, no_nav = 0, []
 for d in dict.fromkeys([t['slug'] for t in B.CAT] + EXTRA + SUB):

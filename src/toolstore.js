@@ -9,6 +9,6 @@ export const recents = () => get('upmypdf_recent').map((r) => slugOf(r && r.url)
 export const used = (slug, name) => { const url = location.pathname, l = get('upmypdf_recent').filter((r) => r && slugOf(r.url) !== slug); l.unshift({ name, url }); put('upmypdf_recent', l.slice(0, 8)); };
 let list = null;
 /** [{ s: slug, n: name, d: what it does, i: icon, g: group, u: address, k: key for passing a file }] */
-export const tools = () => list || (list = fetch(`/assets/tools-${TH ? 'th' : 'en'}.json?v=1`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { list = null; throw e; }));
-export const icon = (n, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="/assets/icons.svg?v=1#${n}"/></svg>`;
+export const tools = () => list || (list = fetch(`/assets/tools-${TH ? 'th' : 'en'}.json?v=2`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { list = null; throw e; }));
+export const icon = (n, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="/assets/icons.svg?v=2#${n}"/></svg>`;
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
