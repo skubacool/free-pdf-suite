@@ -9,7 +9,7 @@ const CORE = [
   '/',
   '/offline.html',
   '/app.js?v=59',
-  '/tailwind.css?v=12',
+  '/tailwind.css?v=13',
   '/assets/js/consent.js?v=1',
   '/assets/home.css?v=1',
   '/assets/icons.svg?v=2',
@@ -29,7 +29,7 @@ const keep = (u) => fetch(new Request(u, { mode: u.startsWith('http') ? 'cors' :
 self.addEventListener('message', (e) => {
   const l = e.data && e.data.keep; if (l !== 'en' && l !== 'th') return;
   const p = l === 'th' ? '/th/' : '/';
-  e.waitUntil((async () => { for (const u of [p, `/assets/tools-${l}.json?v=2`, '/assets/studio.css?v=2', '/assets/apps.css?v=4', '/assets/js/everyday.js?v=3', '/assets/js/pdfjs4.js', ...LIGHT.map((x) => `${p}${x}/`)]) if (!(await caches.match(u))) await keep(u); })());
+  e.waitUntil((async () => { for (const u of [p, `/assets/tools-${l}.json?v=2`, '/assets/studio.css?v=2', '/assets/apps.css?v=5', '/assets/js/everyday.js?v=3', '/assets/js/pdfjs4.js', ...LIGHT.map((x) => `${p}${x}/`)]) if (!(await caches.match(u))) await keep(u); })());
 });
 
 self.addEventListener('install', (e) => {
@@ -52,6 +52,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.startsWith('/assets/clips/')) return; // short videos are played in pieces: leave them to the browser
 
   // Version-pinned CDN libraries are immutable — cache-first.
   if (url.host === 'cdn.jsdelivr.net' || url.pathname.startsWith('/assets/vendor/npm/')) {

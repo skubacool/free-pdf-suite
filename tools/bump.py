@@ -4,7 +4,7 @@ import glob, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import build_home as B
 EXTRA = ['studio', 'my-data', 'pdf-workspace', 'free-adobe-acrobat-alternative', 'free-ilovepdf-alternative', 'free-smallpdf-alternative']
-FILES = {'app[.]js': B.V['app'], 'tailwind[.]css': B.V['tailwind'], 'apps[.]css': 4}
+FILES = {'app[.]js': B.V['app'], 'tailwind[.]css': B.V['tailwind'], 'apps[.]css': 5}
 # Built tools in assets/js: raise the number here whenever the built file changes, so browsers fetch the new one.
 STUDIO = {'audio': 4, 'brandkit': 3, 'design': 4, 'everyday-files': 3, 'everyday': 3, 'forms': 1, 'hub': 2, 'imgopt': 4, 'mydata': 6, 'photodev': 4, 'photostudio': 5, 'recorder': 3, 'subtitles': 4, 'vector': 4, 'video': 4}
 FILES.update({f'/assets/js/{n}[.]js': v for n, v in STUDIO.items()})

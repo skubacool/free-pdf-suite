@@ -33,6 +33,8 @@ with browser() as ctx:
     go('heic-to-pdf'); page.set_input_files('#app input[type=file]', [a, b]); page.locator('#p-list button').nth(2).click(); check(page.locator('#p-list li').first.inner_text().startswith('f_b.png'), 'the order can be changed')
     page.click('#p-go'); page.wait_for_selector('#k-dl', timeout=30000); p, n = get('#k-dl', 'f_photos.pdf'); doc = fitz.open(p); check(len(doc) == 2 and doc[0].rect.height > doc[0].rect.width and doc[1].rect.width > doc[1].rect.height, f'2 pages, tall then wide ({n})')
 
+    page.reload(); page.wait_for_selector('#app[data-ready]'); page.set_input_files('#app input[type=file]', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sample.heic')); page.click('#p-go'); page.wait_for_selector('#k-dl', timeout=90000); p, n = get('#k-dl', 'f_heic.pdf'); px = fitz.open(p)[0].get_pixmap(dpi=40).pixel; c = px(230, 90); check(n == 'sample.pdf' and c[2] > c[0] + 40, f'a real HEIC photo opens, sky is blue {c}')
+
     # signature
     go('signature-maker'); page.click('#s-go'); page.wait_for_timeout(500); check(page.locator('#s-img').count() == 0, 'an empty pad makes no signature')
     c = page.locator('#s-pad'); c.scroll_into_view_if_needed(); x = c.bounding_box(); page.mouse.move(x['x'] + 60, x['y'] + 80); page.mouse.down(); [page.mouse.move(x['x'] + 60 + i * 9, x['y'] + 80 + (30 if i % 6 < 3 else -30)) for i in range(30)]; page.mouse.up()
@@ -52,6 +54,8 @@ with browser() as ctx:
     page.wait_for_timeout(500); shot('forms_wht.png'); p, n = get('#d-go', 'f_wht.pdf'); doc = fitz.open(p); t = doc[0].get_text(); check(len(doc) == 2, 'two copies'); check('300.00' in t and '10,000.00' in t and 'ตัวอย่างการค้า' in t, f'the numbers are on the form {n}'); doc[0].get_pixmap(dpi=110).save(os.path.join(OUT, 'forms_wht_page.png'))
     page.reload(); page.wait_for_selector('#app[data-ready]'); page.wait_for_timeout(1200); check(page.input_value('#w-to-name') == 'นายสมชาย ใจดี', 'the draft comes back'); page.click('#w-next'); page.wait_for_timeout(300); check(page.input_value('#w-to-name') == '' and page.input_value('#w-from-name') != '', 'next certificate keeps the payer')
 
+    page.get_by_role('button', name='เพิ่มรายการ').click(); e = page.locator('#app [data-entry]').nth(1); e.locator('[data-f=type]').select_option('6'); page.locator('#app [data-entry]').nth(1).locator('[data-f=what]').fill('ค่าทดสอบ'); page.locator('#app [data-entry]').nth(1).locator('[data-f=amount]').fill('2000'); page.locator('#app [data-entry]').nth(1).locator('[data-f=tax]').fill('55.50'); page.wait_for_timeout(900); w = page.evaluate('window.__wht'); check(w['tax'] == 5550, f'a second payment with its own tax {w}')
+
     # office forms, both languages
     go('office-forms')
     for lang in ('en', 'th'):
@@ -70,9 +74,9 @@ with browser() as ctx:
 
     # resume
     go('resume-maker'); page.fill('#r-name', 'Mali Example'); f('title').fill('Accountant'); f('phone').fill('080 000 0000'); f('about').fill('Eight years in accounting for trading companies. ' * 4); page.set_input_files('[data-pic=photo]', b); page.wait_for_timeout(500)
-    rows = page.locator('#app .k-stack input:not([data-f]):not([type=file]):not([type=color])'); [rows.nth(i).fill(v) for i, v in enumerate(('Senior accountant', 'Example Trading', '2020 - 2026', 'Closed the books every month'))]
+    e = page.locator('#app [data-entry]').first; [e.locator(f'[data-f={k}]').fill(v) for k, v in (('a', 'Senior accountant'), ('b', 'Example Trading'), ('when', '2020 - 2026'), ('d', 'Closed the books every month\nTrained two new staff'))]
     f('skills').fill('Excel\nภาษีมูลค่าเพิ่ม'); f('langs').fill('Thai\nEnglish'); page.wait_for_timeout(1200); shot('forms_resume.png')
     for look in ('side', 'plain'):
-        page.select_option('#r-look', look); page.wait_for_timeout(700); p, n = get('#d-go', f'f_resume_{look}.pdf'); doc = fitz.open(p); t = doc[0].get_text(); check(all(w in t for w in ('Mali Example', 'Senior accountant', 'Excel')) and len(doc[0].get_images()) >= 1, f'resume {look} has text and photo ({n})'); doc[0].get_pixmap(dpi=70).save(os.path.join(OUT, f'forms_resume_{look}.png'))
+        page.select_option('#r-look', look); page.wait_for_timeout(700); p, n = get('#d-go', f'f_resume_{look}.pdf'); doc = fitz.open(p); t = doc[0].get_text(); check(all(w in t for w in ('Mali Example', 'Senior accountant', 'Trained two', 'Excel')) and len(doc[0].get_images()) >= 1, f'resume {look} has text and photo ({n})'); doc[0].get_pixmap(dpi=70).save(os.path.join(OUT, f'forms_resume_{look}.png'))
     check(not errs, f'no script errors {errs[:3]}'); check(not net.uploads(), 'no uploads')
 finish('test_forms')
