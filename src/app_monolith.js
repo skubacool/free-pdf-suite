@@ -5,7 +5,7 @@
 import { loadSiteFont, siteFontBytes } from './sitefonts.js';
 import { cutOut, qualityPicker } from './tools/bgremove.js';
 import { csvText, wrapCell, fitColumns } from './tools/sheetpdf.js';
-import { TESS } from './tools/tess.js';
+import { TESS, fillLangs } from './tools/tess.js';
 import { mixedFonts } from './tools/mixfont.js';
 import { subsetFont } from './tools/hbsubset.js';
 
@@ -1814,6 +1814,8 @@ setTimeout(() => { try { page.cleanup(); } catch(e){} }, 0);
   // ================================================================== OCR
   // Extracts text from scanned PDFs with Tesseract.js, loaded on demand and run
   // through a dedicated Web Worker that is explicitly terminated after the job.
+  fillLangs($('#lang-ocr'));
+  fillLangs($('#lang-imgocr'));
   if ($('#dz-ocr')) {
     const ocrState = { file: null };
     let tessPromise = null;

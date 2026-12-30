@@ -15,6 +15,10 @@ for f in glob.glob(os.path.join(ROOT, 'assets', 'js', '*.js')) + [os.path.join(R
             if not os.path.isfile(ROOT + p): missing.append((os.path.basename(f), p))
 check(len(seen) > 10 and not missing, f'{len(seen)} library addresses, all on the site {missing[:4]}')
 
+langs = re.findall(r"\['([a-z_]{3,7})', '", open(os.path.join(ROOT, 'src', 'tools', 'tess.js'), encoding='utf8').read()) + ['eng', 'tha']
+lost = [l for l in langs if not os.path.isfile(os.path.join(ROOT, 'assets', 'vendor', 'tessdata', l + '.traineddata.gz'))]
+check(len(langs) >= 12 and not lost, f'every language offered for reading pictures is on the site {len(langs)} {lost}')
+
 pic = os.path.join(OUT, 'words.png')
 im = Image.new('RGB', (900, 200), 'white')
 ImageDraw.Draw(im).text((40, 60), 'Invoice Total 4417', fill='black', font=ImageFont.load_default(size=64)); im.save(pic)
@@ -26,6 +30,13 @@ with browser() as ctx:
     page.set_input_files('#file-imgocr', pic); page.wait_for_timeout(500); page.click('#btn-imgocr')
     ok = wait_for(page, "document.querySelector('#panel-imgocr').innerText.includes('4417') || [...document.querySelectorAll('#panel-imgocr textarea')].some((t) => t.value.includes('4417'))", 180000)
     check(ok is True, 'picture text is read with the site\'s own engine and language data')
+    offered = page.evaluate("[...document.querySelector('#lang-imgocr').options].map((o) => o.value)")
+    check(set(offered) == set(langs), f'the menu offers exactly those languages {sorted(set(offered) ^ set(langs))}')
+    zh = os.path.join(OUT, 'zh.png'); im = Image.new('RGB', (900, 200), 'white')
+    ImageDraw.Draw(im).text((40, 60), '发票金额 4417', fill='black', font=ImageFont.truetype(os.path.join(ROOT, 'assets', 'vendor', 'fonts', 'NotoSansSC_400Regular.ttf'), 64)); im.save(zh)
+    page.set_input_files('#file-imgocr', zh); page.select_option('#lang-imgocr', 'chi_sim'); page.wait_for_timeout(500); page.click('#btn-imgocr')
+    ok = wait_for(page, "[...document.querySelectorAll('#panel-imgocr textarea')].some((t) => /发.?票/.test(t.value))", 180000)
+    check(ok is True, 'Chinese is read from a picture')
     # reading the text back proves nothing: a file can hold the letters and still print blank, so look at the ink
     def ink(doc, line):
         r = fitz.Rect(50, 56 + line * 17.25, 545, 56 + (line + 1) * 17.25)

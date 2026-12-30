@@ -2,6 +2,7 @@
 // one PDF, optionally made searchable (OCR) and opened straight in PDF Studio.
 // Review screen: every page shows its cleaned preview; "Adjust corners" lets the person drag
 // the four page corners on the photo. Everything runs in this tab; nothing is uploaded.
+import { fillLangs } from './tess.js';
 import { detectCorners, detectByEdges, fullFrame, quadSize, warpQuad, rotate90, rotateSmall, detectSkew, enhance, scaled, mkCanvas } from './scanimg.js';
 import { pagesToSearchablePdf, ocrReader } from '../studios/ocrpdf.js';
 import { shelfAdd, takeShelfParam, openInStudio } from '../shelf.js';
@@ -33,6 +34,7 @@ export function initScanner() {
   optBox.appendChild(extra);
   const sizeSel = $('#size-scan');
   if (sizeSel && !sizeSel.querySelector('option[value="letter"]')) sizeSel.insertAdjacentHTML('beforeend', '<option value="letter">Letter</option>');
+  fillLangs($('#ocrlang-scan'));
   const syncOcr = () => { $('#ocrlangwrap-scan').style.display = $('#ocr-scan').checked ? '' : 'none'; };
   $('#ocr-scan').addEventListener('change', syncOcr); syncOcr();
 

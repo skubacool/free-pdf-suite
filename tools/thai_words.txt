@@ -661,6 +661,322 @@ Fit to photo|พอดีกับรูป
 Create PDF|สร้าง PDF
 Capture with the camera or add photos, then export a clean PDF.|ถ่ายด้วยกล้องหรือเพิ่มรูป แล้วบันทึกเป็น PDF ที่สะอาดตา
 Scan to PDF|สแกนเป็น PDF
+Add Cover Page|เพิ่มหน้าปก
+Title|ชื่อเรื่อง
+Document Subtitle|ชื่อรองของเอกสาร
+Choose image|เลือกรูป
+Create and prepend a customized cover page at the beginning of your PDF.|สร้างหน้าปกแล้วใส่ไว้หน้าแรกของ PDF
+Sunset Orange|ส้มพระอาทิตย์ตก
+Navy Corporate|น้ำเงินองค์กร
+Document Title|ชื่อเอกสาร
+Author Name|ชื่อผู้เขียน
+Author|ผู้เขียน
+Minimal White|ขาวเรียบ
+Custom Image Background|ใช้รูปเป็นพื้นหลัง
+Cover Style|แบบหน้าปก
+Subtitle|ชื่อรอง
+Forest Green|เขียวป่า
+Drop a photo here or click to browse|วางรูปที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Crop to a circle with a transparent background.|ตัดเป็นวงกลม พื้นหลังโปร่งใส
+Make Circle|ตัดเป็นวงกลม
+Circle Crop / Avatar|ตัดรูปวงกลม
+The largest centred circle is cropped; corners become transparent (PNG).|ตัดเป็นวงกลมใหญ่ที่สุดจากกลางรูป มุมจะโปร่งใส (PNG)
+Compress to Target Size|ลดให้ไม่เกินที่กำหนด
+Drop a JPG, PNG or WebP image here or click to browse|วางรูป JPG, PNG หรือ WebP ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Target size|ขนาดที่ต้องการ
+Compress Image to Size|ลดขนาดรูปตามที่กำหนด
+Hit a strict file-size limit - e.g. under 240 KB - for portals and forms.|ลดรูปให้ไม่เกินขนาดที่เว็บหรือแบบฟอร์มกำหนด เช่น 240 KB
+Unit|หน่วย
+JPG - smallest, no transparency|JPG ไฟล์เล็กที่สุด ไม่มีพื้นหลังโปร่งใส
+Change image format in your browser. PNG to JPG, or convert to WebP.|เปลี่ยนชนิดไฟล์รูปในเบราว์เซอร์ เช่น PNG เป็น JPG หรือ WebP
+WebP - modern, very small|WebP แบบใหม่ ไฟล์เล็กมาก
+Convert to|แปลงเป็น
+Convert Images|แปลงรูป
+Convert Image|แปลงไฟล์รูป
+PNG - lossless, keeps transparency|PNG ไม่ลดคุณภาพ เก็บพื้นหลังโปร่งใส
+Free|อิสระ
+Aspect ratio:|สัดส่วน:
+Drop an image here or click to browse|วางรูปที่นี่ หรือคลิกเพื่อเลือกไฟล์
+⬇️ Download Cropped Image|⬇️ ดาวน์โหลดรูปที่ตัดแล้ว
+Square 1:1|จัตุรัส 1:1
+Drag on the image to select the crop area|ลากบนรูปเพื่อเลือกส่วนที่ต้องการ
+Drag a box to crop, with optional fixed aspect ratios.|ลากกรอบเพื่อตัดรูป เลือกสัดส่วนตายตัวได้
+Passport 35:45|รูปติดบัตร 35:45
+Crop Image|ครอบตัดรูป
+3:4 (portrait)|3:4 (แนวตั้ง)
+Delete Pages|ลบหน้า
+Pages to delete|หน้าที่จะลบ
+Remove the pages you don't want and keep the rest.|ลบหน้าที่ไม่ต้องการ และเก็บหน้าที่เหลือไว้
+New text|ข้อความใหม่
+Leave colour off to match the original text. Changed lines turn green on the page.|ถ้าไม่เลือกสี จะใช้สีเดิมของข้อความ บรรทัดที่แก้แล้วจะเป็นสีเขียวบนหน้า
+Serif|มีเชิง (Serif)
+Size|ขนาด
+Apply Edits|ใช้การแก้ไข
+Add the original font files (.ttf / .otf)|เพิ่มไฟล์แบบอักษรเดิม (.ttf / .otf)
+⬇️ Download Edited PDF|⬇️ ดาวน์โหลด PDF ที่แก้แล้ว
+Sans-serif|ไม่มีเชิง (Sans-serif)
+Monospace|กว้างเท่ากัน (Monospace)
+Keep position (auto)|คงตำแหน่งเดิม (อัตโนมัติ)
+Click a line to change it, or click an empty spot to add new text in the same font. Only the words you change are replaced; the rest of the page stays exactly as it was.|คลิกบรรทัดเพื่อแก้ หรือคลิกที่ว่างเพื่อเพิ่มข้อความด้วยแบบอักษรเดียวกัน เปลี่ยนเฉพาะคำที่คุณแก้ ส่วนอื่นของหน้าคงเดิม
+Click the text you want to change|คลิกข้อความที่ต้องการแก้
+Align|จัดแนว
+Edit PDF Text|แก้ไขข้อความใน PDF
+Used only in your browser and remembered for next time.|ใช้ในเบราว์เซอร์ของคุณเท่านั้น และจำไว้ใช้ครั้งต่อไป
+Click a line of text on the page, retype it, and download.|คลิกบรรทัดข้อความบนหน้า พิมพ์ใหม่ แล้วดาวน์โหลด
+Use fonts installed on this computer|ใช้แบบอักษรที่ติดตั้งในเครื่องนี้
+Undo this change|ยกเลิกการแก้นี้
+Same as original|เหมือนต้นฉบับ
+Convert to PDF|แปลงเป็น PDF
+Excel to PDF|แปลง Excel เป็น PDF
+Drop an Excel or CSV file here or click to browse|วางไฟล์ Excel หรือ CSV ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Convert Excel or CSV spreadsheets into clean, shareable PDFs.|แปลงตาราง Excel หรือ CSV เป็น PDF ที่เรียบร้อย ส่งต่อได้
+Pull embedded photos and images out of a PDF as PNG files.|ดึงรูปที่อยู่ใน PDF ออกมาเป็นไฟล์ PNG
+Extract Images|ดึงรูป
+⬇️ Download Images|⬇️ ดาวน์โหลดรูป
+Recovers embedded photos and bitmaps. For whole-page images, use PDF to PNG instead.|ดึงรูปที่ฝังอยู่ในไฟล์ ถ้าต้องการภาพทั้งหน้า ให้ใช้ PDF เป็น PNG
+Turn iPhone HEIC/HEIF (and WebP) images into standard JPG files.|แปลงรูป HEIC/HEIF จาก iPhone (และ WebP) เป็น JPG
+HEIC to JPG|แปลง HEIC เป็น JPG
+Drop HEIC, HEIF or WebP images here or click to browse|วางรูป HEIC, HEIF หรือ WebP ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+The first HEIC file loads a small decoder (a few hundred KB); after that it is instant.|ไฟล์ HEIC แรกจะโหลดตัวช่วยขนาดเล็กก่อน (ไม่กี่ร้อย KB) ครั้งต่อไปจะเร็วทันที
+⬇️ Download JPG|⬇️ ดาวน์โหลด JPG
+Portrait|แนวตั้ง
+Landscape|แนวนอน
+Create Collage|สร้างหน้ารวมรูป
+Image Collage to PDF|รวมรูปลงหน้า PDF
+Arrange several photos in a neat grid on one A4 page.|จัดรูปหลายรูปเป็นตารางบนหน้า A4 หน้าเดียว
+Auto - match most of the photos|อัตโนมัติ ตามรูปส่วนใหญ่
+Page orientation|แนวกระดาษ
+JPG, PNG, WebP, GIF - select all of them at once|JPG, PNG, WebP, GIF เลือกทุกรูปพร้อมกัน
+The OCR engine downloads on first use, then runs on your device.|ตัวอ่านข้อความจะดาวน์โหลดในการใช้ครั้งแรก แล้วทำงานในเครื่องของคุณ
+Extract Text|ดึงข้อความ
+Spanish|สเปน
+Recognize and copy the text inside an image.|อ่านและคัดลอกข้อความในรูป
+Thai|ไทย
+Image to Text|แปลงรูปเป็นข้อความ
+Chinese (Simplified)|จีนตัวย่อ
+Vietnamese|เวียดนาม
+English|อังกฤษ
+German|เยอรมัน
+Language|ภาษา
+Portuguese|โปรตุเกส
+Indonesian|อินโดนีเซีย
+French|ฝรั่งเศส
+Extracted text|ข้อความที่ได้
+Recognized text appears here|ข้อความที่อ่านได้จะแสดงที่นี่
+Grid|ตาราง
+Drop two or more images here or click to browse|วางรูปสองรูปขึ้นไปที่นี่ หรือคลิกเพื่อเลือกไฟล์
+JPG, PNG or WebP - they merge in the order you add them|JPG, PNG หรือ WebP รวมตามลำดับที่เพิ่ม
+Output format|ชนิดไฟล์ที่ได้
+⬇️ Download Merged Image|⬇️ ดาวน์โหลดรูปที่รวมแล้ว
+Layout|การจัดวาง
+Transparent background (PNG only)|พื้นหลังโปร่งใส (PNG เท่านั้น)
+Merge Images|รวมรูป
+Combine several images into one - vertical, horizontal or grid.|รวมหลายรูปเป็นรูปเดียว แนวตั้ง แนวนอน หรือตาราง
+Spacing (px)|ระยะห่าง (px)
+Side by side (left to right)|วางข้างกัน (ซ้ายไปขวา)
+Stacked vertically (one above the other)|ต่อกันแนวตั้ง (บนลงล่าง)
+PNG - lossless, supports transparency|PNG ไม่ลดคุณภาพ รองรับพื้นหลังโปร่งใส
+JPG - smaller file|JPG ไฟล์เล็กกว่า
+Background|พื้นหลัง
+Columns|จำนวนคอลัมน์
+Pages per sheet|จำนวนหน้าต่อแผ่น
+Create N-up PDF|รวมหลายหน้าในแผ่นเดียว
+2 per sheet — A4 landscape|2 หน้าต่อแผ่น A4 แนวนอน
+Place 2 or 4 pages on each sheet — save paper and make handouts.|วาง 2 หรือ 4 หน้าบนแต่ละแผ่น ประหยัดกระดาษ เหมาะกับเอกสารแจก
+4 per sheet — A4 portrait|4 หน้าต่อแผ่น A4 แนวตั้ง
+N-up PDF|หลายหน้าต่อแผ่น
+Apply & Generate PDF|ใช้และสร้าง PDF
+Organize PDF|จัดเรียงหน้า PDF
+Drag pages to reorder them, or remove pages you don't need.|ลากหน้าเพื่อเรียงใหม่ หรือลบหน้าที่ไม่ต้องการ
+Drop a PDF form here or click to browse|วางฟอร์ม PDF ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+PDF Form Filler|กรอกฟอร์ม PDF
+Automatically extract fillable fields in your PDF and fill them out in an easy-to-use form.|หาช่องกรอกใน PDF ให้อัตโนมัติ แล้วกรอกผ่านแบบฟอร์มที่ใช้ง่าย
+Document Fields:|ช่องกรอกในเอกสาร:
+Fill PDF Form|กรอกฟอร์ม PDF
+Drop your target PDF here or click to browse|วาง PDF ที่ต้องการใส่หัวจดหมายที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Apply Letterhead|ใส่หัวจดหมาย
+PDF Letterhead Overlay|ใส่หัวจดหมายบน PDF
+On top of content|ทับเนื้อหา
+Apply a template (letterhead, border, logo) on top of every page. Supports PDF or image templates.|ใส่หัวจดหมาย กรอบ หรือโลโก้ลงทุกหน้า ใช้แม่แบบเป็น PDF หรือรูปก็ได้
+Drop your template (PDF or image) here or click to browse|วางแม่แบบ (PDF หรือรูป) ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Layer|ลำดับชั้น
+Behind content|หลังเนื้อหา
+Use a 1-page PDF template, or a JPG/PNG letterhead image|ใช้แม่แบบ PDF หนึ่งหน้า หรือรูปหัวจดหมาย JPG/PNG
+Convert each PDF page into a high-quality, lossless PNG image.|แปลงแต่ละหน้าของ PDF เป็นรูป PNG คมชัด ไม่ลดคุณภาพ
+PDF to PNG|แปลง PDF เป็น PNG
+Quality|คุณภาพ
+Standard (1.5×)|มาตรฐาน (1.5×)
+Convert to PNG|แปลงเป็น PNG
+High (2.5×)|สูง (2.5×)
+Extract all the text from a PDF into a plain .txt file.|ดึงข้อความทั้งหมดจาก PDF เป็นไฟล์ .txt
+Result text|ข้อความที่ได้
+⬇️ Download .txt|⬇️ ดาวน์โหลด .txt
+PDF to Text|แปลง PDF เป็นข้อความ
+Fit Page to Image size|หน้าเท่าขนาดรูป
+Page Layout|รูปแบบหน้า
+PNG to PDF Converter|แปลง PNG เป็น PDF
+Drop PNG files here or click to browse|วางไฟล์ PNG ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Convert PNGs to PDF|แปลง PNG เป็น PDF
+Convert PNG image files into a single, clean PDF document.|รวมไฟล์รูป PNG เป็น PDF ไฟล์เดียว
+QR Code Content (URL or Text)|ลิงก์หรือข้อความใน QR Code
+QR Code Generator|สร้าง QR Code
+Create a QR code and stamp it onto a PDF, or just download the QR image.|สร้าง QR Code แล้วประทับลงบน PDF หรือดาวน์โหลดเป็นรูปอย่างเดียวก็ได้
+⬇️ Download Result|⬇️ ดาวน์โหลดผลลัพธ์
+Live Preview|ตัวอย่าง
+Generate QR Code|สร้าง QR Code
+Optional: Drop a PDF to stamp the QR code onto|ไม่บังคับ: วาง PDF ที่ต้องการประทับ QR Code
+The first run downloads the AI model (5 or 44 MB, depending on the quality you choose) and may take a minute. After that it is much faster, and it all runs on your device.|ครั้งแรกจะดาวน์โหลดโมเดล AI (5 หรือ 44 MB ตามคุณภาพที่เลือก) อาจใช้เวลาหนึ่งนาที ครั้งต่อไปจะเร็วขึ้นมาก และทุกอย่างทำงานในเครื่องของคุณ
+⬇️ Download PNG|⬇️ ดาวน์โหลด PNG
+Remove Background|ลบพื้นหลัง
+Auto-detect the subject and erase the background to transparency.|หาตัวแบบให้อัตโนมัติ แล้วลบพื้นหลังให้โปร่งใส
+Height (px)|สูง (px)
+Width in pixels (keep aspect ratio)|กำหนดความกว้างเป็นพิกเซล (คงสัดส่วน)
+Resize by|ปรับตาม
+Change image dimensions exactly, keeping aspect ratio by default.|เปลี่ยนขนาดรูปตามที่กำหนด โดยคงสัดส่วนเดิมไว้
+Resize Images|ปรับขนาดรูป
+Width (px)|กว้าง (px)
+Height in pixels (keep aspect ratio)|กำหนดความสูงเป็นพิกเซล (คงสัดส่วน)
+Drop images here or click to browse|วางรูปที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Exact width × height (pixels)|กำหนดกว้าง × สูง (พิกเซล)
+Resize Image|ปรับขนาดรูป
+Percentage|เปอร์เซ็นต์
+Scale (%)|ขนาด (%)
+Change a PDF's page size to A4, Letter, Legal, A3 or A5.|เปลี่ยนขนาดหน้า PDF เป็น A4, Letter, Legal, A3 หรือ A5
+Resize PDF|เปลี่ยนขนาดหน้า
+New page size|ขนาดหน้าใหม่
+Action|การทำงาน
+Apply|ใช้
+Rotate 90° counter-clockwise|หมุน 90° ทวนเข็มนาฬิกา
+Rotate 90° clockwise|หมุน 90° ตามเข็มนาฬิกา
+Rotate 180°|หมุน 180°
+Flip vertical|พลิกบนล่าง
+Rotate by 90/180/270 degrees, or flip horizontally/vertically.|หมุน 90/180/270 องศา หรือพลิกซ้ายขวา บนล่าง
+Rotate & Flip Image|หมุนและพลิกรูป
+Flip horizontal (mirror)|พลิกซ้ายขวา (กลับด้าน)
+⬇️ Download Sealed PDF|⬇️ ดาวน์โหลด PDF ที่ประทับตราแล้ว
+Upload your corporate seal or stamp image, then click on the page preview to place it exactly where you want.|เลือกรูปตราประทับบริษัท แล้วคลิกบนตัวอย่างหน้าเพื่อวางตรงที่ต้องการ
+A transparent PNG works best for round seals and stamps.|รูป PNG พื้นหลังโปร่งใสเหมาะกับตราประทับที่สุด
+Company Seal|ตราบริษัท
+Apply Seal & Generate PDF|ประทับตราและสร้าง PDF
+1 — Upload your seal image|1. เลือกรูปตราประทับ
+Choose a seal image (PNG or JPG)|เลือกรูปตราประทับ (PNG หรือ JPG)
+Turn plain text or a .txt file into a clean, paginated PDF.|แปลงข้อความหรือไฟล์ .txt เป็น PDF ที่แบ่งหน้าเรียบร้อย
+Paste or type your text here…|วางหรือพิมพ์ข้อความที่นี่…
+Drop a .txt file here, or just type below|วางไฟล์ .txt ที่นี่ หรือพิมพ์ด้านล่าง
+Text to PDF|แปลงข้อความเป็น PDF
+Color|สี
+Text|ข้อความ
+Fill forms and add text, dates or notes. Click the preview to place each text item.|กรอกแบบฟอร์ม เพิ่มข้อความ วันที่ หรือหมายเหตุ คลิกบนตัวอย่างเพื่อวางแต่ละข้อความ
+Type on PDF|พิมพ์ข้อความบน PDF
+Apply Text & Generate PDF|ใส่ข้อความและสร้าง PDF
+Type text, then click the page|พิมพ์ข้อความ แล้วคลิกบนหน้า
+Page|หน้า
+⬇️ Download|⬇️ ดาวน์โหลด
+Diagonal, centre|เฉียง กลางรูป
+Size (%)|ขนาด (%)
+Bottom-right corner|มุมขวาล่าง
+Opacity (%)|ความเข้ม (%)
+Overlay text - diagonal, tiled or corner - with size, opacity and colour.|วางข้อความแบบเฉียง เต็มรูป หรือมุมภาพ ปรับขนาด ความเข้ม และสีได้
+Placement|ตำแหน่ง
+Watermark Image|ใส่ลายน้ำรูป
+Tiled (repeated)|เต็มรูป (ซ้ำ)
+WebP to PDF Converter|แปลง WebP เป็น PDF
+Drop WebP files here or click to browse|วางไฟล์ WebP ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Standard A4 page (with margin)|หน้า A4 (มีขอบ)
+Convert WebPs to PDF|แปลง WebP เป็น PDF
+Convert WebP image files into a single PDF document.|รวมไฟล์รูป WebP เป็น PDF ไฟล์เดียว
+Convert a .docx document into a clean, shareable PDF.|แปลงเอกสาร .docx เป็น PDF ที่เรียบร้อย ส่งต่อได้
+Word to PDF|แปลง Word เป็น PDF
+Drop a .docx file here or click to browse|วางไฟล์ .docx ที่นี่ หรือคลิกเพื่อเลือกไฟล์
+Type your text above, then click on the page to place it. Repeat as needed.|พิมพ์ข้อความด้านบน แล้วคลิกบนหน้าเพื่อวาง ทำซ้ำได้
+Type some text in the box first, then click the page.|พิมพ์ข้อความในช่องก่อน แล้วคลิกบนหน้า
+Writing text into PDF…|กำลังใส่ข้อความลง PDF…
+❌ Please choose a .docx file (legacy .doc is not supported).|❌ กรุณาเลือกไฟล์ .docx (ไม่รองรับ .doc รุ่นเก่า)
+Reading document…|กำลังอ่านเอกสาร…
+Laying out PDF…|กำลังจัดหน้า PDF…
+Packing images into a ZIP…|กำลังรวมรูปเป็น ZIP…
+Adding page numbers…|กำลังใส่เลขหน้า…
+Type the watermark text first — e.g. CONFIDENTIAL or DRAFT.|พิมพ์ข้อความลายน้ำก่อน เช่น สำเนา หรือ ร่าง
+Stamping watermark…|กำลังใส่ลายน้ำ…
+At least one page must remain.|ต้องเหลืออย่างน้อยหนึ่งหน้า
+Rendering page thumbnails…|กำลังสร้างภาพย่อ…
+Rebuilding PDF in the new order…|กำลังสร้าง PDF ตามลำดับใหม่…
+Cropping pages…|กำลังตัดขอบหน้า…
+Arranging pages…|กำลังจัดหน้า…
+❌ Please choose a PNG or JPG seal image.|❌ กรุณาเลือกรูปตราประทับ PNG หรือ JPG
+Upload your seal image, then click on the page where it should go.|เลือกรูปตราประทับ แล้วคลิกบนหน้าตรงที่ต้องการวาง
+Stamping seal…|กำลังประทับตรา…
+Drag across the page to mark areas to hide. Click a box to remove it.|ลากบนหน้าเพื่อเลือกส่วนที่จะปิด คลิกกรอบเพื่อเอาออก
+Applying redactions…|กำลังปิดข้อมูล…
+Loading PowerPoint engine…|กำลังโหลดตัวสร้าง PowerPoint…
+Building .pptx…|กำลังสร้าง .pptx…
+❌ Please choose an .xlsx, .xls or .csv file.|❌ กรุณาเลือกไฟล์ .xlsx, .xls หรือ .csv
+Extracting text…|กำลังดึงข้อความ…
+Paste or type some text first.|วางหรือพิมพ์ข้อความก่อน
+Building PDF…|กำลังสร้าง PDF…
+Resizing pages…|กำลังเปลี่ยนขนาดหน้า…
+Generating cover page…|กำลังสร้างหน้าปก…
+Scanning pages for empty space…|กำลังหาหน้าว่าง…
+Scanning form fields…|กำลังหาช่องกรอก…
+Filling PDF form fields…|กำลังกรอกฟอร์ม…
+❌ Please choose image files.|❌ กรุณาเลือกไฟล์รูป
+❌ Please choose an image file.|❌ กรุณาเลือกไฟล์รูป
+❌ Please choose HEIC, HEIF or WebP images.|❌ กรุณาเลือกรูป HEIC, HEIF หรือ WebP
+❌ Enter a target size greater than 0.|❌ ใส่ขนาดที่มากกว่า 0
+Loading OCR engine…|กำลังโหลดตัวอ่านข้อความ…
+✅ Copied to clipboard.|✅ คัดลอกแล้ว
+Loading files…|กำลังเปิดไฟล์…
+❌ Please choose JPG, PNG or WebP images.|❌ กรุณาเลือกรูป JPG, PNG หรือ WebP
+Cleared — add images again.|ล้างแล้ว เพิ่มรูปใหม่ได้เลย
+Merging…|กำลังรวม…
+❌ Please enter header and/or footer text.|❌ กรุณาใส่ข้อความหัวหรือท้ายกระดาษ
+Processing PDF...|กำลังทำ PDF…
+Generating...|กำลังสร้าง…
+✅ Success!|✅ เสร็จแล้ว
+Creating collage...|กำลังจัดรูป…
+❌ None of these images could be read (HEIC? convert it with HEIC to JPG first).|❌ อ่านรูปเหล่านี้ไม่ได้ (ถ้าเป็น HEIC ให้แปลงเป็น JPG ก่อน)
+⚠️ No editable text found on this page. If it is a scan, run it through OCR first (Make Searchable) and come back.|⚠️ ไม่พบข้อความที่แก้ได้ในหน้านี้ ถ้าเป็นเอกสารสแกน ให้ทำ OCR ก่อนแล้วกลับมา
+Click any line of text to change it, or click an empty spot to add new text in the same font.|คลิกบรรทัดใดก็ได้เพื่อแก้ หรือคลิกที่ว่างเพื่อเพิ่มข้อความด้วยแบบอักษรเดียวกัน
+❌ Those files are not usable .ttf or .otf fonts.|❌ ไฟล์เหล่านี้ใช้เป็นแบบอักษร .ttf หรือ .otf ไม่ได้
+Applying your edits…|กำลังใช้การแก้ไข…
+Pick a field type, then drag on the page where it should go (or just click for a default size).|เลือกชนิดช่อง แล้วลากบนหน้าตรงที่ต้องการ (หรือคลิกเพื่อใช้ขนาดปกติ)
+Looking for blanks…|กำลังหาช่องว่าง…
+Building the form…|กำลังสร้างฟอร์ม…
+Loading signing engine…|กำลังโหลดตัวเซ็นเอกสาร…
+Opening your certificate…|กำลังเปิดใบรับรอง…
+Creating your certificate…|กำลังสร้างใบรับรอง…
+Preparing the document…|กำลังเตรียมเอกสาร…
+Signing…|กำลังเซ็น…
+Searching the text…|กำลังค้นหาข้อความ…
+⚠️ This PDF has no text to search (it looks like a scan). Run it through OCR first, then come back.|⚠️ PDF นี้ไม่มีข้อความให้ค้นหา (น่าจะเป็นเอกสารสแกน) ให้ทำ OCR ก่อนแล้วกลับมา
+Choose what to look for, then press Find.|เลือกสิ่งที่ต้องการหา แล้วกดค้นหา
+Redacting…|กำลังปิดข้อมูล…
+You must keep at least one page.|ต้องเก็บไว้อย่างน้อยหนึ่งหน้า
+❌ You must keep at least one page.|❌ ต้องเก็บไว้อย่างน้อยหนึ่งหน้า
+❌ This PDF is password-protected — unlock it first.|❌ PDF นี้มีรหัสผ่าน กรุณาปลดล็อกก่อน
+Open in Photo Studio →|เปิดใน Photo Studio →
+👁️ Preview — your result|👁️ ตัวอย่างผลลัพธ์
+Result preview|ตัวอย่างผลลัพธ์
+Drag pages to reorder (or use ◀ ▶). ⟳ rotates, ⧉ duplicates, ✕ removes a page.|ลากหน้าเพื่อเรียงใหม่ (หรือใช้ ◀ ▶) ⟳ หมุน ⧉ ทำซ้ำ ✕ ลบหน้า
+➕ Insert PDF or pictures|➕ แทรก PDF หรือรูป
+⟳ Rotate all|⟳ หมุนทุกหน้า
+⬜ Add blank page|⬜ เพิ่มหน้าว่าง
+QR Code generated as PNG.|สร้าง QR Code เป็น PNG แล้ว
+QR Code added to the first page of the PDF.|ใส่ QR Code ในหน้าแรกของ PDF แล้ว
+⬇️ Download QR Image|⬇️ ดาวน์โหลดรูป QR
+Form filled successfully|กรอกฟอร์มเรียบร้อยแล้ว
+HTML document converted successfully|แปลง HTML เรียบร้อยแล้ว
+No fields yet — pick a type above, then drag on the page.|ยังไม่มีช่องกรอก เลือกชนิดด้านบน แล้วลากบนหน้า
+🔤 Text box|🔤 ช่องข้อความ
+☑️ Check box|☑️ ช่องติ๊ก
+🔘 Radio button|🔘 ปุ่มเลือกหนึ่งข้อ
+📝 Multi-line|📝 หลายบรรทัด
+🔽 Drop-down|🔽 รายการเลือก
+Field name|ชื่อช่อง
+Options|ตัวเลือก
+Choice label|ชื่อตัวเลือก
+Choice|ตัวเลือก
+Required|จำเป็นต้องกรอก
 re:^Close (.+)$|ปิด $1
 re:^Page (\d+)$|หน้า $1
 re:^Page (\d+) of (\d+)$|หน้า $1 จาก $2
@@ -685,6 +1001,53 @@ re:^Found (\d+) .*$|พบ $1 รายการ
 re:^Remove (.+) from the list$|ลบ $1 ออกจากรายการ
 re:^Could not open this file: (.+)$|เปิดไฟล์นี้ไม่ได้: $1
 re:^Could not open the file: (.+)$|เปิดไฟล์ไม่ได้: $1
+re:^Rendering page (\d+) of (\d+)…$|กำลังสร้างภาพหน้า $1 จาก $2…
+re:^Converting page (\d+) of (\d+)…$|กำลังแปลงหน้า $1 จาก $2…
+re:^Scanning page (\d+) of (\d+)…$|กำลังอ่านหน้า $1 จาก $2…
+re:^Analyzing page (\d+) of (\d+)…$|กำลังตรวจหน้า $1 จาก $2…
+re:^Adding slide (\d+) of (\d+)…$|กำลังเพิ่มสไลด์ $1 จาก $2…
+re:^Overlaying page (\d+) of (\d+)…$|กำลังใส่หัวจดหมายหน้า $1 จาก $2…
+re:^Resizing (\d+) of (\d+)…$|กำลังปรับขนาดรูป $1 จาก $2…
+re:^Converting (\d+) of (\d+)…$|กำลังแปลงรูป $1 จาก $2…
+re:^Loading image (\d+) of (\d+)…$|กำลังเปิดรูป $1 จาก $2…
+re:^Recognizing text (\d+)%…$|กำลังอ่านข้อความ $1%…
+re:^Optimizing… \(pass (\d+)\)$|กำลังลดขนาด… (รอบที่ $1)
+re:^Removing (\d+) pages?…$|กำลังลบ $1 หน้า…
+re:^Saving PDF with (\d+) page\(s\)…$|กำลังบันทึก PDF $1 หน้า…
+re:^(\d+) blank page\(s\) removed$|ลบหน้าว่างแล้ว $1 หน้า
+re:^✅ Cropped to (\d+)×(\d+)px\.$|✅ ตัดรูปแล้ว ขนาด $1×$2 px
+re:^✅ Circular (\d+)×\d+px PNG with transparent corners\.$|✅ ได้รูปวงกลม PNG ขนาด $1×$1 px มุมโปร่งใส
+re:^✅ Merged (\d+) images into (\d+)×(\d+)px\.$|✅ รวม $1 รูปแล้ว ขนาด $2×$3 px
+re:^✅ Final size (.+) \(target (.+)\)$|✅ ได้ขนาด $1 (กำหนดไว้ $2)
+re:^⚠️ Final size (.+) \(target (.+)\) — smallest achievable at readable quality\.$|⚠️ ได้ขนาด $1 (กำหนดไว้ $2) เล็กที่สุดเท่าที่ยังดูได้
+re:^Resized to (\w+) · (\d+) pages$|เปลี่ยนเป็น $1 แล้ว · $2 หน้า
+re:^(\d+) images converted$|แปลงแล้ว $1 รูป
+re:^(\d+) images selected — merged in the order added\.$|เลือกแล้ว $1 รูป จะรวมตามลำดับที่เพิ่ม
+re:^(\d+) (?:box|boxes) marked$|เลือกไว้ $1 จุด
+re:^(\d+) removed · (\d+) of (\d+) pages kept · (.+)$|ลบ $1 หน้า · เหลือ $2 จาก $3 หน้า · $4
+re:^(\d+) pages numbered · (.+)$|ใส่เลขหน้าแล้ว $1 หน้า · $2
+re:^(\d+) areas? redacted · flattened · (.+)$|ปิดข้อมูลแล้ว $1 จุด · เปลี่ยนเป็นภาพ · $2
+re:^(\d+) match(?:es)? redacted on (\d+) pages? · (.+)$|ปิดข้อมูลแล้ว $1 จุด ใน $2 หน้า · $3
+re:^(\d+) pages total$|รวม $1 หน้า
+re:^Processed (\d+) pages\.$|ทำแล้ว $1 หน้า
+re:^Collage of (\d+) images? \((.+) grid\)\.$|จัด $1 รูป เป็นตาราง $2
+re:^Collage of (\d+) images? \((.+) grid\)\. Skipped: (.+)\.$|จัด $1 รูป เป็นตาราง $2 ข้าม: $3
+re:^(\d+) fillable fields? · (.+)$|ช่องกรอก $1 ช่อง · $2
+re:^(\d+) fields?$|$1 ช่อง
+re:^(\d+) images? · (.+)$|$1 รูป · $2
+re:^(\d+) slides? · (.+)$|$1 สไลด์ · $2
+re:^(\d+) pages? · (.+) of text$|$1 หน้า · ข้อความ $2
+re:^Signed by (.+) · self-signed: readers will show the signer as “unverified” unless they trust your certificate$|เซ็นโดย $1 · ใบรับรองที่สร้างเอง: โปรแกรมอ่าน PDF จะแสดงว่ายังไม่ได้ยืนยันผู้เซ็น เว้นแต่ผู้รับเชื่อถือใบรับรองของคุณ
+re:^Signed by (.+)$|เซ็นโดย $1
+re:^Text · p(\d+)$|ข้อความ · หน้า $1
+re:^Text area · p(\d+)$|หลายบรรทัด · หน้า $1
+re:^Checkbox · p(\d+)$|ช่องติ๊ก · หน้า $1
+re:^Dropdown · p(\d+)$|รายการเลือก · หน้า $1
+re:^Radio · p(\d+)$|ปุ่มเลือก · หน้า $1
+re:^(.+\.pdf) · (\d+) pages? · (.+)$|$1 · $2 หน้า · $3
+re:^(\d+) pages? · ([\d.]+ [KMG]?B)$|$1 หน้า · $2
+re:^(\d+) sheets · ([\d.]+ [KMG]?B)$|$1 แผ่น · $2
+re:^Selected: (.+) — blank pages unchecked by default$|เลือกแล้ว: $1 หน้าว่างถูกเอาเครื่องหมายออกให้แล้ว
 re:^Selected: (.+)$|เลือกแล้ว: $1
 re:^✅ Opened (.+) — nothing was uploaded\.$|✅ เปิด $1 แล้ว ไม่มีการอัปโหลด
 re:^❌ Error: (.+)$|❌ ผิดพลาด: $1
